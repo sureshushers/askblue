@@ -259,12 +259,17 @@ ${historyRows || '<tr><td colspan="8" class="py-8 text-center text-slate-400">No
     return t;
   }
 
+  var SPINNER_SVG = '<svg class="animate-spin h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">'
+    + '<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>'
+    + '<path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>'
+    + '</svg>';
+
   function triggerRun(testFilter, btn) {
     var token = ensureToken();
     if (!token) return;
-    var original = btn.textContent;
+    var original = btn.innerHTML;
     btn.disabled = true;
-    btn.textContent = 'Triggering…';
+    btn.innerHTML = SPINNER_SVG + '<span>Running…</span>';
     fetch('/api/trigger', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -281,7 +286,7 @@ ${historyRows || '<tr><td colspan="8" class="py-8 text-center text-slate-400">No
       .catch(function (err) { toast('Network error: ' + err, false); })
       .finally(function () {
         btn.disabled = false;
-        btn.textContent = original;
+        btn.innerHTML = original;
       });
   }
 
