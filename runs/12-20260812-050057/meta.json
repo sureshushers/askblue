@@ -1,0 +1,15 @@
+{
+  "dir": "12-20260812-050057",
+  "sha": "b0c818e",
+  "ref": "master",
+  "runId": "31565027757",
+  "timestamp": "2026-08-12T05:00:57.448Z",
+  "status": "passed",
+  "stats": {
+    "durationMs": 29593,
+    "passed": 7,
+    "failed": 0,
+    "flaky": 0,
+    "skipped": 0
+  }
+}
