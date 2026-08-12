@@ -54,8 +54,7 @@ const runDirs = fs
     .readdirSync(runsRoot, { withFileTypes: true })
     .filter((d) => d.isDirectory())
     .map((d) => d.name)
-    .sort()
-    .reverse();
+    .sort((a, b) => parseInt(b, 10) - parseInt(a, 10));
 
 const runs = runDirs.map((dir) => {
     const metaPath = path.join(runsRoot, dir, 'meta.json');
