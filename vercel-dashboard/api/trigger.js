@@ -4,21 +4,9 @@
 // (copied in by the publish-pages job) so it lives at /api/trigger on the
 // dashboard's own domain.
 
-const crypto = require('crypto');
+const { checkCredentials } = require('./_auth');
 
 const TAG_PATTERN = /^@[A-Za-z0-9_-]+$/;
-
-function safeEqual(a, b) {
-    const bufA = Buffer.from(String(a));
-    const bufB = Buffer.from(String(b));
-    if (bufA.length !== bufB.length) {
-        // Still run a comparison of equal-length buffers so the timing
-        // doesn't leak the correct length either.
-        crypto.timingSafeEqual(bufA, bufA);
-        return false;
-    }
-    return crypto.timingSafeEqual(bufA, bufB);
-}
 
 module.exports = async (req, res) => {
     if (req.method !== 'POST') {
@@ -28,18 +16,9 @@ module.exports = async (req, res) => {
 
     const { username, password, testFilter } = req.body || {};
 
-    if (!process.env.DASHBOARD_USERNAME || !process.env.DASHBOARD_PASSWORD) {
-        res.status(500).json({ error: 'Server is not configured (missing DASHBOARD_USERNAME/DASHBOARD_PASSWORD).' });
-        return;
-    }
-
-    if (
-        !username ||
-        !password ||
-        !safeEqual(username, process.env.DASHBOARD_USERNAME) ||
-        !safeEqual(password, process.env.DASHBOARD_PASSWORD)
-    ) {
-        res.status(401).json({ error: 'Invalid username or password.' });
+    const authResult = checkCredentials(username, password);
+    if (!authResult.ok) {
+        res.status(authResult.status).json({ error: authResult.error });
         return;
     }
 

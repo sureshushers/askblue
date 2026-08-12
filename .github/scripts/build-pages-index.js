@@ -152,11 +152,33 @@ const html = `<!doctype html>
         <span class="text-xl">🩺</span>
         <span class="font-semibold tracking-tight">AskBlue Test Reports</span>
       </div>
-      <a href="https://github.com/sureshushers/askblue/actions" target="_blank" rel="noopener" class="text-sm text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">GitHub Actions ↗</a>
+      <div class="flex items-center gap-4">
+        <a href="https://github.com/sureshushers/askblue/actions" target="_blank" rel="noopener" class="text-sm text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">GitHub Actions ↗</a>
+        <button id="signOutBtn" class="hidden text-sm text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">Sign out</button>
+      </div>
     </div>
   </header>
 
-  <main class="mx-auto max-w-6xl px-4 sm:px-6 py-8 space-y-8">
+  <div id="loginGate" class="mx-auto max-w-sm px-4 py-16 sm:py-24">
+    <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm p-6">
+      <h1 class="font-semibold text-lg">Sign in</h1>
+      <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Sign in to view test reports and trigger runs.</p>
+      <form id="loginForm" class="mt-4 space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1" for="loginUsername">Username</label>
+          <input id="loginUsername" type="text" autocomplete="username" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1" for="loginPassword">Password</label>
+          <input id="loginPassword" type="password" autocomplete="current-password" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <p id="loginError" class="hidden text-sm text-rose-600 dark:text-rose-400"></p>
+        <button type="submit" id="loginSubmit" class="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50">Sign in</button>
+      </form>
+    </div>
+  </div>
+
+  <main id="dashboardApp" class="hidden mx-auto max-w-6xl px-4 sm:px-6 py-8 space-y-8">
 
     <section class="grid grid-cols-1 sm:grid-cols-4 gap-4">
       <div class="sm:col-span-2 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm">
@@ -183,7 +205,6 @@ const html = `<!doctype html>
     <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
       <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800">
         <h2 class="font-semibold">Run tests</h2>
-        <button id="credBtn" class="text-xs text-slate-400 hover:text-slate-700 dark:hover:text-slate-200">Sign in</button>
       </div>
       <div class="p-5 space-y-3">
         <button id="runAllBtn" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed">
@@ -221,27 +242,6 @@ ${historyRows || '<tr><td colspan="8" class="py-8 text-center text-slate-400">No
 
   </main>
 
-  <div id="credModal" class="fixed inset-0 z-20 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-    <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl p-6">
-      <h3 class="font-semibold text-lg">Dashboard sign-in</h3>
-      <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Required to trigger test runs.</p>
-      <form id="credForm" class="mt-4 space-y-3">
-        <div>
-          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1" for="credUsername">Username</label>
-          <input id="credUsername" type="text" autocomplete="username" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1" for="credPassword">Password</label>
-          <input id="credPassword" type="password" autocomplete="current-password" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-        </div>
-        <div class="flex items-center justify-end gap-2 pt-2">
-          <button type="button" id="credCancel" class="rounded-md px-3 py-1.5 text-sm text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">Cancel</button>
-          <button type="submit" class="rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-indigo-500">Save</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <div id="toast" class="toast fixed bottom-6 right-6 max-w-sm rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 px-4 py-3 text-sm shadow-lg opacity-0 translate-y-2 pointer-events-none"></div>
 
 <script>
@@ -258,32 +258,10 @@ ${historyRows || '<tr><td colspan="8" class="py-8 text-center text-slate-400">No
     localStorage.setItem(USERNAME_KEY, username);
     localStorage.setItem(PASSWORD_KEY, password);
   }
-
-  var credModal = document.getElementById('credModal');
-  function openCredModal() {
-    document.getElementById('credUsername').value = localStorage.getItem(USERNAME_KEY) || '';
-    document.getElementById('credPassword').value = '';
-    credModal.classList.remove('hidden');
-    credModal.classList.add('flex');
-    document.getElementById('credUsername').focus();
+  function clearCreds() {
+    localStorage.removeItem(USERNAME_KEY);
+    localStorage.removeItem(PASSWORD_KEY);
   }
-  function closeCredModal() {
-    credModal.classList.add('hidden');
-    credModal.classList.remove('flex');
-  }
-
-  document.getElementById('credBtn').addEventListener('click', openCredModal);
-  document.getElementById('credCancel').addEventListener('click', closeCredModal);
-  credModal.addEventListener('click', function (e) { if (e.target === credModal) closeCredModal(); });
-  document.getElementById('credForm').addEventListener('submit', function (e) {
-    e.preventDefault();
-    var username = document.getElementById('credUsername').value.trim();
-    var password = document.getElementById('credPassword').value;
-    if (!username || !password) return;
-    setCreds(username, password);
-    closeCredModal();
-    toast('Signed in as ' + username + '.', true);
-  });
 
   function toast(message, ok) {
     var el = document.getElementById('toast');
@@ -299,14 +277,92 @@ ${historyRows || '<tr><td colspan="8" class="py-8 text-center text-slate-400">No
     }, 4000);
   }
 
-  function ensureCreds() {
-    var creds = getCreds();
-    if (!creds) {
-      toast('Sign in first (top-right of the Run tests panel).', false);
-      openCredModal();
-      return null;
+  var loginGate = document.getElementById('loginGate');
+  var dashboardApp = document.getElementById('dashboardApp');
+  var signOutBtn = document.getElementById('signOutBtn');
+  var loginError = document.getElementById('loginError');
+  var loginSubmit = document.getElementById('loginSubmit');
+  var testMenuLoaded = false;
+
+  function showLogin(message) {
+    dashboardApp.classList.add('hidden');
+    loginGate.classList.remove('hidden');
+    signOutBtn.classList.add('hidden');
+    if (message) {
+      loginError.textContent = message;
+      loginError.classList.remove('hidden');
     }
-    return creds;
+  }
+
+  function showDashboard() {
+    loginGate.classList.add('hidden');
+    dashboardApp.classList.remove('hidden');
+    signOutBtn.classList.remove('hidden');
+    if (!testMenuLoaded) {
+      testMenuLoaded = true;
+      loadTestMenu();
+    }
+  }
+
+  function verify(username, password) {
+    return fetch('/api/verify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: username, password: password }),
+    }).then(function (r) { return r.json().then(function (body) { return { ok: r.ok, body: body }; }); });
+  }
+
+  document.getElementById('loginForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var username = document.getElementById('loginUsername').value.trim();
+    var password = document.getElementById('loginPassword').value;
+    if (!username || !password) return;
+    loginError.classList.add('hidden');
+    loginSubmit.disabled = true;
+    loginSubmit.textContent = 'Signing in…';
+    verify(username, password)
+      .then(function (res) {
+        if (res.ok) {
+          setCreds(username, password);
+          showDashboard();
+        } else {
+          loginError.textContent = (res.body && res.body.error) || 'Invalid username or password.';
+          loginError.classList.remove('hidden');
+        }
+      })
+      .catch(function () {
+        loginError.textContent = 'Network error - could not reach the server.';
+        loginError.classList.remove('hidden');
+      })
+      .finally(function () {
+        loginSubmit.disabled = false;
+        loginSubmit.textContent = 'Sign in';
+      });
+  });
+
+  signOutBtn.addEventListener('click', function () {
+    clearCreds();
+    document.getElementById('loginUsername').value = '';
+    document.getElementById('loginPassword').value = '';
+    showLogin();
+  });
+
+  // On load: if we have stored creds, silently verify them (covers a
+  // rotated password) before revealing the dashboard; otherwise show login.
+  var stored = getCreds();
+  if (stored) {
+    verify(stored.username, stored.password).then(function (res) {
+      if (res.ok) {
+        showDashboard();
+      } else {
+        clearCreds();
+        showLogin('Your session is no longer valid - please sign in again.');
+      }
+    }).catch(function () {
+      showLogin('Could not verify your session - please sign in again.');
+    });
+  } else {
+    showLogin();
   }
 
   var SPINNER_SVG = '<svg class="animate-spin h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">'
@@ -315,8 +371,11 @@ ${historyRows || '<tr><td colspan="8" class="py-8 text-center text-slate-400">No
     + '</svg>';
 
   function triggerRun(testFilter, btn) {
-    var creds = ensureCreds();
-    if (!creds) return;
+    var creds = getCreds();
+    if (!creds) {
+      showLogin('Please sign in again.');
+      return;
+    }
     var original = btn.innerHTML;
     btn.disabled = true;
     btn.innerHTML = SPINNER_SVG + '<span>Running…</span>';
@@ -331,7 +390,10 @@ ${historyRows || '<tr><td colspan="8" class="py-8 text-center text-slate-400">No
           toast('Run triggered' + (testFilter ? ' for ' + testFilter : ' (full suite)') + '. Check GitHub Actions in a minute.', true);
         } else {
           toast('Failed: ' + (res.body && res.body.error ? res.body.error : 'unknown error'), false);
-          if (res.body && /username or password/i.test(res.body.error || '')) openCredModal();
+          if (res.body && /username or password/i.test(res.body.error || '')) {
+            clearCreds();
+            showLogin('Your session is no longer valid - please sign in again.');
+          }
         }
       })
       .catch(function (err) { toast('Network error: ' + err, false); })
@@ -345,29 +407,31 @@ ${historyRows || '<tr><td colspan="8" class="py-8 text-center text-slate-400">No
     triggerRun(null, this);
   });
 
-  fetch('test-catalog.json')
-    .then(function (r) { return r.json(); })
-    .then(function (catalog) {
-      var menu = document.getElementById('testMenu');
-      catalog.forEach(function (t) {
-        var row = document.createElement('div');
-        row.className = 'flex items-center justify-between gap-3 rounded-lg border border-slate-200 dark:border-slate-800 px-3 py-2';
-        var label = document.createElement('span');
-        label.className = 'text-sm text-slate-700 dark:text-slate-300 truncate';
-        label.textContent = t.title;
-        label.title = t.title + ' (' + t.tag + ')';
-        var btn = document.createElement('button');
-        btn.className = 'shrink-0 inline-flex items-center gap-1 rounded-md bg-slate-100 dark:bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700';
-        btn.textContent = '▶ Run';
-        btn.addEventListener('click', function () { triggerRun(t.tag, btn); });
-        row.appendChild(label);
-        row.appendChild(btn);
-        menu.appendChild(row);
+  function loadTestMenu() {
+    fetch('test-catalog.json')
+      .then(function (r) { return r.json(); })
+      .then(function (catalog) {
+        var menu = document.getElementById('testMenu');
+        catalog.forEach(function (t) {
+          var row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-3 rounded-lg border border-slate-200 dark:border-slate-800 px-3 py-2';
+          var label = document.createElement('span');
+          label.className = 'text-sm text-slate-700 dark:text-slate-300 truncate';
+          label.textContent = t.title;
+          label.title = t.title + ' (' + t.tag + ')';
+          var btn = document.createElement('button');
+          btn.className = 'shrink-0 inline-flex items-center gap-1 rounded-md bg-slate-100 dark:bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700';
+          btn.textContent = '▶ Run';
+          btn.addEventListener('click', function () { triggerRun(t.tag, btn); });
+          row.appendChild(label);
+          row.appendChild(btn);
+          menu.appendChild(row);
+        });
+      })
+      .catch(function () {
+        document.getElementById('testMenu').innerHTML = '<p class="text-sm text-slate-400">Test catalog unavailable.</p>';
       });
-    })
-    .catch(function () {
-      document.getElementById('testMenu').innerHTML = '<p class="text-sm text-slate-400">Test catalog unavailable.</p>';
-    });
+  }
 })();
 </script>
 
