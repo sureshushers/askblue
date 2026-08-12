@@ -5,13 +5,14 @@
     "memberQuestion": "Are you currently enrolled in the Blue Cross and Blue Shield Service Benefit Plan?",
     "continueButton": "Continue",
     "planButtons": {
-      "blueStandard": "Yes, I have Blue Standard",
+      "blueStandard": "Yes, I have Blue Stanrd",
       "blueBasic": "Yes, I have Blue Basic",
       "blueFocus": "Yes, I have Blue Focus",
       "unsure": "Yes, Unsure what plan I have",
       "notAMember": "No, I'm not a Member"
     }
   },
+  
   "intro": {
     "letsGetStarted": "Let's Get Started",
     "confidentialMessage": "Your answers will be kept confidential and will not be used to increase premiums or reduce coverage.",
