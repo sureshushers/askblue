@@ -10,21 +10,20 @@ export class HealthNeedsPage {
 
     readonly rdoEnrolledInProgram: Locator;
     readonly rdoChronicCondition: Locator;
-    readonly rdoFrequentDoctorVisits: Locator;
     readonly btnNext: Locator;
 
     constructor(public readonly page: Page) {
         this.page = page;
         this.rdoEnrolledInProgram = page.getByLabel('Are you currently enrolled in').getByRole('radio', { name: 'Yes' });
-        this.rdoChronicCondition = page.getByLabel('Do you have a chronic').getByRole('radio', { name: 'Yes' });
-        this.rdoFrequentDoctorVisits = page.getByRole('radio', { name: 'I often visit my doctor' });
+        // The chronic-condition question folds visit frequency into the "Yes" answer itself
+        // (there's no separate frequent-visits question), so pick that variant specifically.
+        this.rdoChronicCondition = page.getByLabel('Do you have a chronic').getByRole('radio', { name: 'Yes, my condition requires frequent visits with my healthcare providers.' });
         this.btnNext = page.getByRole('button', { name: 'Next' });
     }
 
     async answerAllYes() {
         await this.rdoEnrolledInProgram.click();
         await this.rdoChronicCondition.click();
-        await this.rdoFrequentDoctorVisits.click();
     }
 
     async clickNext() {

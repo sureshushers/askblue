@@ -157,6 +157,11 @@ export class AboutYouSection{
         await expect.soft(this.rdoRetired, 'Retired radio button should be visible and enabled').toBeVisible()
         await expect.soft(this.rdoRetired, 'Retired radio button should be unchecked by default').toBeChecked({checked:false})
 
+        // The Agency question only renders once both the Program and Employment
+        // Status questions are answered (it doesn't apply to PSHB/postal employees).
+        await this.rdoFederalEmployeesHealth.click();
+        await this.rdoEmployed.click();
+
         await expect.soft(this.txtAgency, 'Federal Agency Question text check').toBeVisible()
         await expect.soft(this.rdoDepartmentOfDefense, 'Department of Defense radio button should be visible and enabled').toBeVisible()
         await expect.soft(this.rdoDepartmentOfEnengy, 'Department of Energy radio button should be visible and enabled.').toBeVisible();

@@ -17,7 +17,9 @@ export class UpcomingCarePage {
         this.page = page;
         this.rdoSeeingSpecialist = page.getByRole('radio', { name: 'Yes, I plan on seeing a' });
         this.rdoUpcomingProcedure = page.getByRole('radio', { name: 'Yes, I have an upcoming' });
-        this.rdoGivingBirth = page.getByRole('radio', { name: 'Yes, I plan on giving birth' });
+        // Two variants exist ("in the next year." vs "...and plan on using Assisted
+        // Reproductive Technology"); the plain substring matches both, so pin the exact text.
+        this.rdoGivingBirth = page.getByRole('radio', { name: 'Yes, I plan on giving birth in the next year.' });
         this.btnNext = page.getByRole('button', { name: 'Next' });
     }
 
