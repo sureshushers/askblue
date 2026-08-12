@@ -53,7 +53,7 @@ test('AboutYou Page- Questions Validation.', {tag: '@AboutYouPageQuestionsSectio
     
 })
 
-test("Progress -New", {tag:"@Non member navigation"},async({aboutyouPageNonMember}) =>{
+test("Progress -New", {tag:"@NonMemberNavigation"},async({aboutyouPageNonMember}) =>{
     await aboutyouPageNonMember;
     await aboutyouPageNonMember.getAllPageDetails()
     

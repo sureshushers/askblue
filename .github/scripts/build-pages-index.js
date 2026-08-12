@@ -1,83 +1,324 @@
 #!/usr/bin/env node
-// Rebuilds gh-pages/index.html by scanning gh-pages/runs/*/meta.json.
-// Usage: node build-pages-index.js <pagesDir> <newRunDir> <sha> <ref> <runId>
+// Rebuilds gh-pages/index.html: a dashboard summarizing every published run
+// (status, duration, pass rate) plus a token-gated panel to trigger new runs.
+//
+// Usage: node build-pages-index.js <pagesDir> <newRunDir> <sha> <ref> <runId> <statsFile>
 const fs = require('fs');
 const path = require('path');
 
-const [, , pagesDir, newRunDir, sha, ref, runId] = process.argv;
+const [, , pagesDir, newRunDir, sha, ref, runId, statsFile] = process.argv;
 
 const runsRoot = path.join(pagesDir, 'runs');
 fs.mkdirSync(runsRoot, { recursive: true });
 
+function readStats() {
+    if (!statsFile || !fs.existsSync(statsFile)) return null;
+    try {
+        const { stats } = JSON.parse(fs.readFileSync(statsFile, 'utf8'));
+        return stats || null;
+    } catch {
+        return null;
+    }
+}
+
+function statusFromStats(stats) {
+    if (!stats) return 'unknown';
+    if (stats.unexpected > 0) return 'failed';
+    if (stats.flaky > 0) return 'flaky';
+    return 'passed';
+}
+
 if (newRunDir) {
-  const meta = {
-    dir: path.basename(newRunDir),
-    sha: (sha || '').slice(0, 7),
-    ref: ref || '',
-    runId: runId || '',
-    timestamp: new Date().toISOString(),
-  };
-  fs.writeFileSync(path.join(pagesDir, newRunDir, 'meta.json'), JSON.stringify(meta, null, 2));
+    const stats = readStats();
+    const meta = {
+        dir: path.basename(newRunDir),
+        sha: (sha || '').slice(0, 7),
+        ref: ref || '',
+        runId: runId || '',
+        timestamp: new Date().toISOString(),
+        status: statusFromStats(stats),
+        stats: stats
+            ? {
+                  durationMs: Math.round(stats.duration || 0),
+                  passed: stats.expected || 0,
+                  failed: stats.unexpected || 0,
+                  flaky: stats.flaky || 0,
+                  skipped: stats.skipped || 0,
+              }
+            : null,
+    };
+    fs.writeFileSync(path.join(pagesDir, newRunDir, 'meta.json'), JSON.stringify(meta, null, 2));
 }
 
 const runDirs = fs
-  .readdirSync(runsRoot, { withFileTypes: true })
-  .filter((d) => d.isDirectory())
-  .map((d) => d.name)
-  .sort()
-  .reverse();
+    .readdirSync(runsRoot, { withFileTypes: true })
+    .filter((d) => d.isDirectory())
+    .map((d) => d.name)
+    .sort()
+    .reverse();
 
-const rows = runDirs
-  .map((dir) => {
+const runs = runDirs.map((dir) => {
     const metaPath = path.join(runsRoot, dir, 'meta.json');
-    let m = { sha: '', ref: '', timestamp: '' };
+    let m = { dir, sha: '', ref: '', timestamp: '', status: 'unknown', stats: null };
     if (fs.existsSync(metaPath)) {
-      try {
-        m = JSON.parse(fs.readFileSync(metaPath, 'utf8'));
-      } catch {
-        // ignore unreadable metadata, still list the run by folder name
-      }
+        try {
+            m = { ...m, ...JSON.parse(fs.readFileSync(metaPath, 'utf8')) };
+        } catch {
+            // ignore unreadable metadata, still list the run by folder name
+        }
     }
-    const date = m.timestamp ? `${new Date(m.timestamp).toISOString().replace('T', ' ').slice(0, 19)} UTC` : '';
-    return `      <tr>
-        <td><a href="runs/${dir}/index.html">${dir}</a></td>
-        <td>${m.ref || ''}</td>
-        <td>${m.sha || ''}</td>
-        <td>${date}</td>
-      </tr>`;
-  })
-  .join('\n');
+    return m;
+});
 
-const latest = runDirs[0];
+const latest = runs[0] || null;
+const totalRuns = runs.length;
+const runsWithStats = runs.filter((r) => r.stats);
+const passRate = runsWithStats.length
+    ? Math.round(
+          (runsWithStats.filter((r) => r.status === 'passed').length / runsWithStats.length) * 100
+      )
+    : null;
+
+function formatDuration(ms) {
+    if (ms == null) return '—';
+    if (ms < 1000) return `${Math.round(ms)}ms`;
+    const totalSeconds = ms / 1000;
+    if (totalSeconds < 60) return `${totalSeconds.toFixed(1)}s`;
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = Math.round(totalSeconds % 60);
+    return `${minutes}m ${seconds}s`;
+}
+
+function formatDate(iso) {
+    if (!iso) return '—';
+    return new Date(iso).toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
+}
+
+const STATUS_STYLES = {
+    passed: { label: 'Passed', dot: 'bg-emerald-500', pill: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20 dark:bg-emerald-500/10 dark:text-emerald-400 dark:ring-emerald-500/30' },
+    failed: { label: 'Failed', dot: 'bg-rose-500', pill: 'bg-rose-50 text-rose-700 ring-rose-600/20 dark:bg-rose-500/10 dark:text-rose-400 dark:ring-rose-500/30' },
+    flaky: { label: 'Flaky', dot: 'bg-amber-500', pill: 'bg-amber-50 text-amber-700 ring-amber-600/20 dark:bg-amber-500/10 dark:text-amber-400 dark:ring-amber-500/30' },
+    unknown: { label: 'Unknown', dot: 'bg-slate-400', pill: 'bg-slate-100 text-slate-600 ring-slate-500/20 dark:bg-slate-500/10 dark:text-slate-400 dark:ring-slate-500/30' },
+};
+
+function statusPill(status) {
+    const s = STATUS_STYLES[status] || STATUS_STYLES.unknown;
+    return `<span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset ${s.pill}"><span class="h-1.5 w-1.5 rounded-full ${s.dot}"></span>${s.label}</span>`;
+}
+
+function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+const historyRows = runs
+    .map((r) => {
+        const counts = r.stats
+            ? `<span class="text-emerald-600 dark:text-emerald-400">${r.stats.passed}✓</span>${r.stats.failed ? ` <span class="text-rose-600 dark:text-rose-400">${r.stats.failed}✗</span>` : ''}${r.stats.flaky ? ` <span class="text-amber-600 dark:text-amber-400">${r.stats.flaky}⚠</span>` : ''}`
+            : '—';
+        return `
+        <tr class="border-b border-slate-100 dark:border-slate-800 last:border-0 hover:bg-slate-50 dark:hover:bg-slate-800/50">
+          <td class="py-3 pl-4 pr-2">${statusPill(r.status)}</td>
+          <td class="py-3 px-2 font-mono text-xs text-slate-500 dark:text-slate-400">#${escapeHtml(r.dir.split('-')[0])}</td>
+          <td class="py-3 px-2 text-slate-700 dark:text-slate-300">${escapeHtml(r.ref) || '—'}</td>
+          <td class="py-3 px-2 font-mono text-xs text-slate-500 dark:text-slate-400">${escapeHtml(r.sha) || '—'}</td>
+          <td class="py-3 px-2 text-slate-500 dark:text-slate-400">${counts}</td>
+          <td class="py-3 px-2 text-slate-500 dark:text-slate-400">${formatDuration(r.stats && r.stats.durationMs)}</td>
+          <td class="py-3 px-2 text-slate-500 dark:text-slate-400 whitespace-nowrap">${formatDate(r.timestamp)}</td>
+          <td class="py-3 pl-2 pr-4 text-right">
+            <a href="runs/${encodeURIComponent(r.dir)}/index.html" class="inline-flex items-center gap-1 rounded-md bg-slate-900 dark:bg-slate-100 px-2.5 py-1.5 text-xs font-medium text-white dark:text-slate-900 hover:bg-slate-700 dark:hover:bg-white">View report</a>
+          </td>
+        </tr>`;
+    })
+    .join('\n');
+
+const heroStatus = latest ? STATUS_STYLES[latest.status] || STATUS_STYLES.unknown : STATUS_STYLES.unknown;
 
 const html = `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Playwright Test Reports</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AskBlue Test Reports</title>
+<script src="https://cdn.tailwindcss.com"></script>
 <style>
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 900px; margin: 40px auto; padding: 0 20px; color: #1a1a1a; }
-  h1 { font-size: 1.5rem; }
-  table { border-collapse: collapse; width: 100%; margin-top: 1.5rem; }
-  th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid #ddd; }
-  th { background: #f5f5f5; }
-  a { color: #0969da; text-decoration: none; }
-  a:hover { text-decoration: underline; }
-  .latest { font-weight: 600; }
+  body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .toast { transition: opacity .2s ease, transform .2s ease; }
 </style>
 </head>
-<body>
-  <h1>Playwright Test Reports</h1>
-  ${latest ? `<p><a class="latest" href="runs/${latest}/index.html">View latest report (${latest})</a></p>` : '<p>No runs yet.</p>'}
-  <table>
-    <thead><tr><th>Run</th><th>Branch</th><th>Commit</th><th>Date</th></tr></thead>
-    <tbody>
-${rows}
-    </tbody>
-  </table>
+<body class="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+
+  <header class="border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur sticky top-0 z-10">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <span class="text-xl">🩺</span>
+        <span class="font-semibold tracking-tight">AskBlue Test Reports</span>
+      </div>
+      <a href="https://github.com/sureshushers/askblue/actions" target="_blank" rel="noopener" class="text-sm text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">GitHub Actions ↗</a>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl px-4 sm:px-6 py-8 space-y-8">
+
+    <section class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+      <div class="sm:col-span-2 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm">
+        <div class="text-xs font-medium uppercase tracking-wide text-slate-400">Latest run</div>
+        <div class="mt-2 flex items-center gap-3">
+          <span class="h-3 w-3 rounded-full ${heroStatus.dot}"></span>
+          <span class="text-2xl font-semibold">${heroStatus.label}</span>
+        </div>
+        <div class="mt-2 text-sm text-slate-500 dark:text-slate-400">${latest ? `Run #${escapeHtml(latest.dir.split('-')[0])} on ${escapeHtml(latest.ref) || 'unknown branch'} · ${formatDate(latest.timestamp)}` : 'No runs yet'}</div>
+        ${latest ? `<a href="runs/${encodeURIComponent(latest.dir)}/index.html" class="mt-4 inline-flex items-center gap-1 rounded-md bg-slate-900 dark:bg-slate-100 px-3 py-1.5 text-sm font-medium text-white dark:text-slate-900 hover:bg-slate-700 dark:hover:bg-white">View latest report</a>` : ''}
+      </div>
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm">
+        <div class="text-xs font-medium uppercase tracking-wide text-slate-400">Pass rate</div>
+        <div class="mt-2 text-2xl font-semibold">${passRate == null ? '—' : `${passRate}%`}</div>
+        <div class="mt-1 text-sm text-slate-500 dark:text-slate-400">across ${runsWithStats.length} run(s)</div>
+      </div>
+      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm">
+        <div class="text-xs font-medium uppercase tracking-wide text-slate-400">Total runs</div>
+        <div class="mt-2 text-2xl font-semibold">${totalRuns}</div>
+        <div class="mt-1 text-sm text-slate-500 dark:text-slate-400">last ${formatDuration(latest && latest.stats && latest.stats.durationMs)}</div>
+      </div>
+    </section>
+
+    <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800">
+        <h2 class="font-semibold">Run tests</h2>
+        <button id="tokenBtn" class="text-xs text-slate-400 hover:text-slate-700 dark:hover:text-slate-200">Set access token</button>
+      </div>
+      <div class="p-5 space-y-3">
+        <button id="runAllBtn" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed">
+          ▶ Run full regression suite
+        </button>
+        <div id="testMenu" class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2"></div>
+        <p id="statusMsg" class="text-sm text-slate-500 dark:text-slate-400 min-h-[1.25rem]"></p>
+      </div>
+    </section>
+
+    <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800">
+        <h2 class="font-semibold">Run history</h2>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-left text-xs font-medium uppercase tracking-wide text-slate-400 border-b border-slate-100 dark:border-slate-800">
+              <th class="py-2.5 pl-4 pr-2">Status</th>
+              <th class="py-2.5 px-2">Run</th>
+              <th class="py-2.5 px-2">Branch</th>
+              <th class="py-2.5 px-2">Commit</th>
+              <th class="py-2.5 px-2">Tests</th>
+              <th class="py-2.5 px-2">Duration</th>
+              <th class="py-2.5 px-2">Date</th>
+              <th class="py-2.5 pl-2 pr-4"></th>
+            </tr>
+          </thead>
+          <tbody>
+${historyRows || '<tr><td colspan="8" class="py-8 text-center text-slate-400">No runs yet.</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="toast" class="toast fixed bottom-6 right-6 max-w-sm rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 px-4 py-3 text-sm shadow-lg opacity-0 translate-y-2 pointer-events-none"></div>
+
+<script>
+(function () {
+  var TOKEN_KEY = 'askblue-dashboard-token';
+
+  function getToken() { return localStorage.getItem(TOKEN_KEY) || ''; }
+  function setToken(v) { localStorage.setItem(TOKEN_KEY, v); }
+
+  function toast(message, ok) {
+    var el = document.getElementById('toast');
+    el.textContent = message;
+    el.classList.toggle('bg-rose-600', !ok);
+    el.classList.toggle('dark:bg-rose-600', !ok);
+    el.classList.toggle('bg-slate-900', ok);
+    el.classList.toggle('dark:bg-slate-100', ok);
+    el.classList.remove('opacity-0', 'translate-y-2');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () {
+      el.classList.add('opacity-0', 'translate-y-2');
+    }, 4000);
+  }
+
+  document.getElementById('tokenBtn').addEventListener('click', function () {
+    var current = getToken();
+    var next = prompt('Enter the dashboard access token (needed to trigger runs):', current);
+    if (next !== null) setToken(next.trim());
+  });
+
+  function ensureToken() {
+    var t = getToken();
+    if (!t) {
+      toast('Set an access token first (top-right of the Run tests panel).', false);
+      return null;
+    }
+    return t;
+  }
+
+  function triggerRun(testFilter, btn) {
+    var token = ensureToken();
+    if (!token) return;
+    var original = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Triggering…';
+    fetch('/api/trigger', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: token, testFilter: testFilter || undefined }),
+    })
+      .then(function (r) { return r.json().then(function (body) { return { ok: r.ok, body: body }; }); })
+      .then(function (res) {
+        if (res.ok) {
+          toast('Run triggered' + (testFilter ? ' for ' + testFilter : ' (full suite)') + '. Check GitHub Actions in a minute.', true);
+        } else {
+          toast('Failed: ' + (res.body && res.body.error ? res.body.error : 'unknown error'), false);
+        }
+      })
+      .catch(function (err) { toast('Network error: ' + err, false); })
+      .finally(function () {
+        btn.disabled = false;
+        btn.textContent = original;
+      });
+  }
+
+  document.getElementById('runAllBtn').addEventListener('click', function () {
+    triggerRun(null, this);
+  });
+
+  fetch('test-catalog.json')
+    .then(function (r) { return r.json(); })
+    .then(function (catalog) {
+      var menu = document.getElementById('testMenu');
+      catalog.forEach(function (t) {
+        var row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-3 rounded-lg border border-slate-200 dark:border-slate-800 px-3 py-2';
+        var label = document.createElement('span');
+        label.className = 'text-sm text-slate-700 dark:text-slate-300 truncate';
+        label.textContent = t.title;
+        label.title = t.title + ' (' + t.tag + ')';
+        var btn = document.createElement('button');
+        btn.className = 'shrink-0 inline-flex items-center gap-1 rounded-md bg-slate-100 dark:bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700';
+        btn.textContent = '▶ Run';
+        btn.addEventListener('click', function () { triggerRun(t.tag, btn); });
+        row.appendChild(label);
+        row.appendChild(btn);
+        menu.appendChild(row);
+      });
+    })
+    .catch(function () {
+      document.getElementById('testMenu').innerHTML = '<p class="text-sm text-slate-400">Test catalog unavailable.</p>';
+    });
+})();
+</script>
+
 </body>
 </html>
 `;
 
 fs.writeFileSync(path.join(pagesDir, 'index.html'), html);
-console.log(`Index rebuilt with ${runDirs.length} run(s).`);
+console.log(`Dashboard rebuilt with ${runDirs.length} run(s).`);
