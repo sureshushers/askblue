@@ -3,6 +3,11 @@ import { WelcomePage } from "../pageobjects/welcome.page"
 import { IntroPage } from "../pageobjects/intro.page"
 import { FooterSection } from "../pageobjects/footer.section"
 import { AboutYouSection } from "../pageobjects/aboutyou.section"
+import { HealthNeedsPage } from "../pageobjects/healthneeds.page"
+import { UpcomingCarePage } from "../pageobjects/upcomingcare.page"
+import { MedicationNeedsPage } from "../pageobjects/medicationneeds.page"
+import { ProviderPreferencesPage } from "../pageobjects/providerpreferences.page"
+import { ResultsPage } from "../pageobjects/results.page"
 
 type AskBlueFixtures = {
     welcomePage: WelcomePage,
@@ -13,7 +18,12 @@ type AskBlueFixtures = {
     aboutyouPageNonMember:AboutYouSection,
     navigateAsNonMember:WelcomePage,
     navigateAsMember:WelcomePage,
-    
+    healthNeedsPage: HealthNeedsPage,
+    upcomingCarePage: UpcomingCarePage,
+    medicationNeedsPage: MedicationNeedsPage,
+    providerPreferencesPage: ProviderPreferencesPage,
+    resultsPage: ResultsPage,
+
 }
 
 
@@ -72,9 +82,34 @@ export const test = base.extend<AskBlueFixtures>({
    
         await welcomePage.navigateToNextPage(true)
         use(welcomePage);
+    },
+
+    healthNeedsPage: async({page}, use)=>{
+        const healthNeedsPage = new HealthNeedsPage(page);
+        use(healthNeedsPage);
+    },
+
+    upcomingCarePage: async({page}, use)=>{
+        const upcomingCarePage = new UpcomingCarePage(page);
+        use(upcomingCarePage);
+    },
+
+    medicationNeedsPage: async({page}, use)=>{
+        const medicationNeedsPage = new MedicationNeedsPage(page);
+        use(medicationNeedsPage);
+    },
+
+    providerPreferencesPage: async({page}, use)=>{
+        const providerPreferencesPage = new ProviderPreferencesPage(page);
+        use(providerPreferencesPage);
+    },
+
+    resultsPage: async({page}, use)=>{
+        const resultsPage = new ResultsPage(page);
+        use(resultsPage);
     }
 
-   
+
 
 });
 

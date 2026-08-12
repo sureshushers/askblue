@@ -26,7 +26,7 @@ export default defineConfig({
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('')`. */
-    baseURL: 'https://askbluestg.fepblue.org/',
+    baseURL: 'https://askblue.fepblue.org/',
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     // trace: 'on-first-retry',
@@ -47,7 +47,7 @@ export default defineConfig({
         trace: 'on',
         screenshot: 'on',
         channel: "chrome",
-        video: 'on'
+        video: 'off'
       },
     },
     // {
