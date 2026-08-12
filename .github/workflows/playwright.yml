@@ -92,7 +92,7 @@ jobs:
           retention-days: 30
 
   publish-pages:
-    if: ${{ !cancelled() && github.event_name == 'push' && (github.ref_name == 'main' || github.ref_name == 'master') }}
+    if: ${{ !cancelled() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && (github.ref_name == 'main' || github.ref_name == 'master') }}
     needs: [merge-reports]
     runs-on: ubuntu-latest
     permissions:
