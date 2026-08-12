@@ -1,4 +1,5 @@
 import { type Page, type Locator } from "@playwright/test";
+import content from "../test-data/content.json"
 
 /**
  * Medication Needs page - follows the Upcoming Care page in the recommendation flow.
@@ -14,9 +15,9 @@ export class MedicationNeedsPage {
 
     constructor(public readonly page: Page) {
         this.page = page;
-        this.rdoBrandNameDrugs = page.getByRole('radio', { name: 'I prefer access to brand-name' });
-        this.rdoSpecialtyDrugs = page.getByRole('radio', { name: 'Yes, I take specialty drugs.' });
-        this.btnNext = page.getByRole('button', { name: 'Next' });
+        this.rdoBrandNameDrugs = page.getByRole('radio', { name: content.medicationNeeds.brandNameDrugs });
+        this.rdoSpecialtyDrugs = page.getByRole('radio', { name: content.medicationNeeds.specialtyDrugs });
+        this.btnNext = page.getByRole('button', { name: content.common.nextButton });
     }
 
     async answerBrandNameAndSpecialty() {

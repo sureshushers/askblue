@@ -1,4 +1,5 @@
 import { type Page, type Locator } from "@playwright/test";
+import content from "../test-data/content.json"
 
 /**
  * Upcoming Care page - follows the Health Needs page in the recommendation flow.
@@ -15,12 +16,12 @@ export class UpcomingCarePage {
 
     constructor(public readonly page: Page) {
         this.page = page;
-        this.rdoSeeingSpecialist = page.getByRole('radio', { name: 'Yes, I plan on seeing a' });
-        this.rdoUpcomingProcedure = page.getByRole('radio', { name: 'Yes, I have an upcoming' });
+        this.rdoSeeingSpecialist = page.getByRole('radio', { name: content.upcomingCare.seeingSpecialist });
+        this.rdoUpcomingProcedure = page.getByRole('radio', { name: content.upcomingCare.upcomingProcedure });
         // Two variants exist ("in the next year." vs "...and plan on using Assisted
         // Reproductive Technology"); the plain substring matches both, so pin the exact text.
-        this.rdoGivingBirth = page.getByRole('radio', { name: 'Yes, I plan on giving birth in the next year.' });
-        this.btnNext = page.getByRole('button', { name: 'Next' });
+        this.rdoGivingBirth = page.getByRole('radio', { name: content.upcomingCare.givingBirth });
+        this.btnNext = page.getByRole('button', { name: content.common.nextButton });
     }
 
     async answerAllYes() {

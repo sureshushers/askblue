@@ -1,0 +1,101 @@
+{
+  "welcome": {
+    "heroHeader": "Welcome to the AskBlueSM FEP Medical Plan Finder",
+    "secondaryHeader": "Use our product selection tool to get a plan recommendation based on your health care needs.",
+    "memberQuestion": "Are you currently enrolled in the Blue Cross and Blue Shield Service Benefit Plan?",
+    "continueButton": "Continue",
+    "planButtons": {
+      "blueStandard": "Yes, I have Blue Standard",
+      "blueBasic": "Yes, I have Blue Basic",
+      "blueFocus": "Yes, I have Blue Focus",
+      "unsure": "Yes, Unsure what plan I have",
+      "notAMember": "No, I'm not a Member"
+    }
+  },
+  "intro": {
+    "letsGetStarted": "Let's Get Started",
+    "confidentialMessage": "Your answers will be kept confidential and will not be used to increase premiums or reduce coverage.",
+    "fepVideoLink": "Want to learn more? Watch FEP 101.",
+    "member": {
+      "headline": "Do you have the right plan option for your needs?",
+      "thankYou": "Thank you for being a valued Blue Cross and Blue Shield Service Benefit Plan member. Whether your health care needs have changed or you simply want to make sure you're getting the best value for your budget, AskBlue can help.",
+      "instruction": "By answering a few questions, you'll get a recommendation on which plan option is right for you. It only takes a few minutes."
+    },
+    "nonMember": {
+      "heroHeader": "Let's discover which plan option is right for you.",
+      "thankYou": "Choosing the right health care coverage is important. By answering a few questions, AskBlue will give you a recommendation on which plan option is right for your needs.",
+      "instruction": "For 60 years, more federal employees have relied on the Blue Cross and Blue Shield Service Benefit Plan than any other plan. That's because no one else offers the worldwide coverage, innovative health tools and rewarding incentives that help you live life to the fullest. Now let us do the same for you and your family."
+    }
+  },
+  "footer": {
+    "fepBlueOrgLink": "fepblue.org",
+    "benefitPlansLink": "Benefit Plans",
+    "contactUsLink": "Contact Us",
+    "termsAndPrivacyLink": "Terms & Privacy",
+    "rightsAndResponsibilitiesLink": "Rights & Responsibilities",
+    "policiesAndGuidelinesLink": "Policies & Guidelines",
+    "summary": "This is a summary of the features of the Blue Cross and Blue Shield Service Benefit Plan. Before making a final decision, please read the Plan's Federal Employees Health Benefits Program brochures (FEP Blue Standard® and FEP Blue Basic®: RI 71-005; FEP Blue Focus®: RI 71-017) and the Postal Service Health Benefits Program brochures (FEP Blue Standard® and FEP Blue Basic®: RI 71-020; FEP Blue Focus®: RI 71-025). All benefits are subject to the definitions, limitations and exclusions set forth in the brochures.",
+    "civilRights": "The Blue Cross and Blue Shield Service Benefit Plan complies with applicable Federal civil rights laws and does not discriminate on the basis of race, color, national origin, age, disability, or sex.",
+    "spanish": "Para obtener asistencia en español, llame al servicio de atención al cliente al número que aparece en su tarjeta de identificación.",
+    "mandarin": "請撥打您 ID 卡上的客服號碼以尋求中文協助。",
+    "copyright": "© 2026 Blue Cross Blue Shield Association. All rights reserved."
+  },
+  "aboutYou": {
+    "eyeBrow": "AskBlue BCBS FEP Medical Plan Finder",
+    "header1": "First, tell us a little",
+    "header2": "about yourself.",
+    "header3": "If you are a dependent, please answer these questions as though you are the primary contract holder.",
+    "program": {
+      "question": "Are you enrolled through the Federal Employees Health Benefits (FEHB) or Postal Service Health Benefits (PSHB) Program?",
+      "fehb": "Federal Employees Health Benefits (FEHB)",
+      "pshb": "Postal Service Health Benefits (PSHB)"
+    },
+    "employmentStatus": {
+      "question": "What is your current employment status?",
+      "employed": "I'm employed",
+      "retired": "I'm retired or plan to retire"
+    },
+    "agency": {
+      "question": "Tell us the federal agency you're currently working for or retired from.",
+      "departmentOfDefense": "Department of Defense",
+      "departmentOfEnergy": "Department of Energy",
+      "departmentOfVeteransAffairs": "Department of Veterans Affairs",
+      "departmentOfHomelandSecurity": "Department of Homeland Security",
+      "departmentOfCommerce": "Department of Commerce",
+      "environmentalProtectionAgency": "Environmental Protection Agency",
+      "healthAndHumanServices": "Health and Human Services",
+      "other": "Other",
+      "notSure": "I'm Not Sure"
+    },
+    "coverage": {
+      "question": "Who needs health care coverage in your household?",
+      "selfOnly": "Only I need health care coverage.",
+      "selfAndOne": "One other person and I need health care coverage.",
+      "family": "My family and I need health care coverage."
+    },
+    "glossary": {
+      "heading": "Keep in mind",
+      "message": "As you answer the following questions, please be sure to keep your current and future needs in mind."
+    }
+  },
+  "healthNeeds": {
+    "enrolledInProgramLabel": "Are you currently enrolled in",
+    "chronicConditionLabel": "Do you have a chronic",
+    "chronicConditionFrequentVisits": "Yes, my condition requires frequent visits with my healthcare providers."
+  },
+  "upcomingCare": {
+    "seeingSpecialist": "Yes, I plan on seeing a",
+    "upcomingProcedure": "Yes, I have an upcoming",
+    "givingBirth": "Yes, I plan on giving birth in the next year."
+  },
+  "medicationNeeds": {
+    "brandNameDrugs": "I prefer access to brand-name",
+    "specialtyDrugs": "Yes, I take specialty drugs."
+  },
+  "providerPreferences": {
+    "flexibilityToSeeProviders": "I want flexibility to see"
+  },
+  "common": {
+    "nextButton": "Next"
+  }
+}

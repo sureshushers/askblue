@@ -1,4 +1,5 @@
 import {type Page, expect, type Locator} from '@playwright/test'
+import content from '../test-data/content.json'
 
 export class AboutYouSection{
 
@@ -61,58 +62,58 @@ export class AboutYouSection{
 
     constructor(page:Page){
         this.page = page;
-        this.txtEyeBrow = page.getByText('AskBlue BCBS FEP Medical Plan Finder');
-        this.txtHeader1 = page.getByText('First, tell us a little');
-        this.txtHeader2 = page.getByText('about yourself.')
-        this.txtHeader3 = page.getByText('If you are a dependent,');
+        this.txtEyeBrow = page.getByText(content.aboutYou.eyeBrow);
+        this.txtHeader1 = page.getByText(content.aboutYou.header1);
+        this.txtHeader2 = page.getByText(content.aboutYou.header2)
+        this.txtHeader3 = page.getByText(content.aboutYou.header3);
 
         //Program question
-        this.txtProgram = page.getByText('Are you enrolled through the Federal Employees Health Benefits (FEHB) or Postal Service Health Benefits (PSHB) Program?');
-        this.rdoFederalEmployeesHealth = page.getByRole('radio', { name: 'Federal Employees Health Benefits (FEHB)' });
-        this.rdoPostalServiceHealth = page.getByRole('radio', { name: 'Postal Service Health Benefits (PSHB)' });
+        this.txtProgram = page.getByText(content.aboutYou.program.question);
+        this.rdoFederalEmployeesHealth = page.getByRole('radio', { name: content.aboutYou.program.fehb });
+        this.rdoPostalServiceHealth = page.getByRole('radio', { name: content.aboutYou.program.pshb });
 
         //Question 1 - Employment status
-        this.txtEmploymentStatus = page.getByText('What is your current employment status?');
-        this.rdoEmployed = page.getByRole('radio', { name: `I'm employed` });
+        this.txtEmploymentStatus = page.getByText(content.aboutYou.employmentStatus.question);
+        this.rdoEmployed = page.getByRole('radio', { name: content.aboutYou.employmentStatus.employed });
         this.txtEmployed = this.rdoEmployed;
-        this.rdoRetired = page.getByRole('radio', { name: `I'm retired or plan to retire` });
+        this.rdoRetired = page.getByRole('radio', { name: content.aboutYou.employmentStatus.retired });
         this.txtRetired = this.rdoRetired;
 
         //Question 2 - Agency
-        this.txtAgency = page.getByText(`Tell us the federal agency you're currently working for or retired from.`);
-        this.rdoDepartmentOfDefense = page.getByRole('radio', { name: 'Department of Defense' });
+        this.txtAgency = page.getByText(content.aboutYou.agency.question);
+        this.rdoDepartmentOfDefense = page.getByRole('radio', { name: content.aboutYou.agency.departmentOfDefense });
         this.txtDepartmentOfDefense = this.rdoDepartmentOfDefense;
-        this.rdoDepartmentOfEnengy = page.getByRole('radio', { name: 'Department of Energy' });
+        this.rdoDepartmentOfEnengy = page.getByRole('radio', { name: content.aboutYou.agency.departmentOfEnergy });
         this.txtDepartmentOfEnergy = this.rdoDepartmentOfEnengy;
-        this.rdoDepartmentOfVeterans = page.getByRole('radio', { name: 'Department of Veterans Affairs' });
+        this.rdoDepartmentOfVeterans = page.getByRole('radio', { name: content.aboutYou.agency.departmentOfVeteransAffairs });
         this.txtDepartmentOfVeterans = this.rdoDepartmentOfVeterans;
-        this.rdoDepartmentOfHomelandSecurity = page.getByRole('radio', { name: 'Department of Homeland Security' });
+        this.rdoDepartmentOfHomelandSecurity = page.getByRole('radio', { name: content.aboutYou.agency.departmentOfHomelandSecurity });
         this.txtDepartmentOfHomelandSecurity = this.rdoDepartmentOfHomelandSecurity;
-        this.rdoDepartmentOfCommerce = page.getByRole('radio', { name: 'Department of Commerce' });
+        this.rdoDepartmentOfCommerce = page.getByRole('radio', { name: content.aboutYou.agency.departmentOfCommerce });
         this.txtDepartmentOfCommerce = this.rdoDepartmentOfCommerce;
-        this.rdoDepartmentOfEnvironmentalProtection = page.getByRole('radio', { name: 'Environmental Protection Agency' });
+        this.rdoDepartmentOfEnvironmentalProtection = page.getByRole('radio', { name: content.aboutYou.agency.environmentalProtectionAgency });
         this.txtDepartmentOfEnvironmentalProtection = this.rdoDepartmentOfEnvironmentalProtection;
-        this.rdoDepartmentOfHealthService = page.getByRole('radio', { name: 'Health and Human Services' });
+        this.rdoDepartmentOfHealthService = page.getByRole('radio', { name: content.aboutYou.agency.healthAndHumanServices });
         this.txtDepartmentOfHealthService = this.rdoDepartmentOfHealthService;
-        this.rdoOthers = page.getByRole('radio', { name: 'Other', exact: true });
+        this.rdoOthers = page.getByRole('radio', { name: content.aboutYou.agency.other, exact: true });
         this.txtOthers = this.rdoOthers;
-        this.rdoNotSure = page.getByRole('radio', { name: `I'm Not Sure` });
+        this.rdoNotSure = page.getByRole('radio', { name: content.aboutYou.agency.notSure });
         this.txtNotSure = this.rdoNotSure;
 
         //Question 3 - Who needs coverage
-        this.txtWhoNeedsCoverage = page.getByText('Who needs health care coverage in your household?');
-        this.rdoSelfOnly = page.getByRole('radio', { name: 'Only I need health care coverage.' });
+        this.txtWhoNeedsCoverage = page.getByText(content.aboutYou.coverage.question);
+        this.rdoSelfOnly = page.getByRole('radio', { name: content.aboutYou.coverage.selfOnly });
         this.txtSelfOnly = this.rdoSelfOnly;
-        this.rodSelfAndOne = page.getByRole('radio', { name: 'One other person and I need health care coverage.' });
+        this.rodSelfAndOne = page.getByRole('radio', { name: content.aboutYou.coverage.selfAndOne });
         this.txtSelfAndOne = this.rodSelfAndOne;
-        this.rdoFamily = page.getByRole('radio', { name: 'My family and I need health care coverage.' });
+        this.rdoFamily = page.getByRole('radio', { name: content.aboutYou.coverage.family });
         this.txtFamily = this.rdoFamily;
 
         //Glossary Section
-        this.txtKeepInMind = page.getByRole('heading', { name: 'Keep in mind' });
-        this.txtMessage = page.getByText('As you answer the following');
+        this.txtKeepInMind = page.getByRole('heading', { name: content.aboutYou.glossary.heading });
+        this.txtMessage = page.getByText(content.aboutYou.glossary.message);
 
-        this.btnNext = page.getByRole('button', { name: 'Next' });
+        this.btnNext = page.getByRole('button', { name: content.common.nextButton });
 
     }
 
@@ -130,16 +131,16 @@ export class AboutYouSection{
 
     async assertEyeBrow(){
         await expect.soft(this.txtEyeBrow,`AskBlue EyeBrow`).toBeVisible()
-        await expect.soft(this.txtEyeBrow, `AskBlue EyeBrow`).toHaveText(`AskBlue BCBS FEP Medical Plan Finder`)
+        await expect.soft(this.txtEyeBrow, `AskBlue EyeBrow`).toHaveText(content.aboutYou.eyeBrow)
     }
 
     async assertHeroHeader(){
         await expect.soft(this.txtHeader1,`Hero Header 1`).toBeVisible()
-        await expect.soft(this.txtHeader1, `Hero Header 1`).toHaveText(`First, tell us a little`)
+        await expect.soft(this.txtHeader1, `Hero Header 1`).toHaveText(content.aboutYou.header1)
         await expect.soft(this.txtHeader2,`Hero Header 2`).toBeVisible()
-        await expect.soft(this.txtHeader2, `Hero Header 2`).toHaveText(`about yourself.`)
+        await expect.soft(this.txtHeader2, `Hero Header 2`).toHaveText(content.aboutYou.header2)
         await expect.soft(this.txtHeader3,`Secondary Header`).toBeVisible()
-        await expect.soft(this.txtHeader3, `Secondary Header`).toHaveText(`If you are a dependent, please answer these questions as though you are the primary contract holder.`)
+        await expect.soft(this.txtHeader3, `Secondary Header`).toHaveText(content.aboutYou.header3)
 
     }
 
@@ -180,8 +181,8 @@ export class AboutYouSection{
     }
 
     async assertGlossarySection(){
-        await expect.soft(this.txtKeepInMind, 'Glossary Heading text check').toHaveText("Keep in mind");
-        await expect.soft(this.txtMessage, 'Glossary Message text check').toHaveText('As you answer the following questions, please be sure to keep your current and future needs in mind.')
+        await expect.soft(this.txtKeepInMind, 'Glossary Heading text check').toHaveText(content.aboutYou.glossary.heading);
+        await expect.soft(this.txtMessage, 'Glossary Message text check').toHaveText(content.aboutYou.glossary.message)
     }
 
 

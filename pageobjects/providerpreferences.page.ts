@@ -1,4 +1,5 @@
 import { type Page, type Locator } from "@playwright/test";
+import content from "../test-data/content.json"
 
 /**
  * Provider Preferences page - the final question page in the recommendation flow,
@@ -13,8 +14,8 @@ export class ProviderPreferencesPage {
 
     constructor(public readonly page: Page) {
         this.page = page;
-        this.rdoFlexibilityToSeeProviders = page.getByRole('radio', { name: 'I want flexibility to see' });
-        this.btnNext = page.getByRole('button', { name: 'Next' });
+        this.rdoFlexibilityToSeeProviders = page.getByRole('radio', { name: content.providerPreferences.flexibilityToSeeProviders });
+        this.btnNext = page.getByRole('button', { name: content.common.nextButton });
     }
 
     async selectFlexibilityToSeeProviders() {

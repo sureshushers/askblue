@@ -1,4 +1,5 @@
 import { type Page, type Locator } from "@playwright/test";
+import content from "../test-data/content.json"
 
 /**
  * Health Needs page - follows the AboutYou page in the recommendation flow.
@@ -14,11 +15,11 @@ export class HealthNeedsPage {
 
     constructor(public readonly page: Page) {
         this.page = page;
-        this.rdoEnrolledInProgram = page.getByLabel('Are you currently enrolled in').getByRole('radio', { name: 'Yes' });
+        this.rdoEnrolledInProgram = page.getByLabel(content.healthNeeds.enrolledInProgramLabel).getByRole('radio', { name: 'Yes' });
         // The chronic-condition question folds visit frequency into the "Yes" answer itself
         // (there's no separate frequent-visits question), so pick that variant specifically.
-        this.rdoChronicCondition = page.getByLabel('Do you have a chronic').getByRole('radio', { name: 'Yes, my condition requires frequent visits with my healthcare providers.' });
-        this.btnNext = page.getByRole('button', { name: 'Next' });
+        this.rdoChronicCondition = page.getByLabel(content.healthNeeds.chronicConditionLabel).getByRole('radio', { name: content.healthNeeds.chronicConditionFrequentVisits });
+        this.btnNext = page.getByRole('button', { name: content.common.nextButton });
     }
 
     async answerAllYes() {
