@@ -1,9 +1,24 @@
 // Vercel serverless function: triggers a GitHub Actions run of the Playwright
-// workflow, gated behind a shared token so the public dashboard can't be used
-// to spam CI runs. Deployed as part of the gh-pages content (copied in by the
-// publish-pages job) so it lives at /api/trigger on the dashboard's own domain.
+// workflow, gated behind a static username/password so the public dashboard
+// can't be used to spam CI runs. Deployed as part of the gh-pages content
+// (copied in by the publish-pages job) so it lives at /api/trigger on the
+// dashboard's own domain.
+
+const crypto = require('crypto');
 
 const TAG_PATTERN = /^@[A-Za-z0-9_-]+$/;
+
+function safeEqual(a, b) {
+    const bufA = Buffer.from(String(a));
+    const bufB = Buffer.from(String(b));
+    if (bufA.length !== bufB.length) {
+        // Still run a comparison of equal-length buffers so the timing
+        // doesn't leak the correct length either.
+        crypto.timingSafeEqual(bufA, bufA);
+        return false;
+    }
+    return crypto.timingSafeEqual(bufA, bufB);
+}
 
 module.exports = async (req, res) => {
     if (req.method !== 'POST') {
@@ -11,15 +26,20 @@ module.exports = async (req, res) => {
         return;
     }
 
-    const { token, testFilter } = req.body || {};
+    const { username, password, testFilter } = req.body || {};
 
-    if (!process.env.DASHBOARD_TRIGGER_TOKEN) {
-        res.status(500).json({ error: 'Server is not configured (missing DASHBOARD_TRIGGER_TOKEN).' });
+    if (!process.env.DASHBOARD_USERNAME || !process.env.DASHBOARD_PASSWORD) {
+        res.status(500).json({ error: 'Server is not configured (missing DASHBOARD_USERNAME/DASHBOARD_PASSWORD).' });
         return;
     }
 
-    if (!token || token !== process.env.DASHBOARD_TRIGGER_TOKEN) {
-        res.status(401).json({ error: 'Invalid token.' });
+    if (
+        !username ||
+        !password ||
+        !safeEqual(username, process.env.DASHBOARD_USERNAME) ||
+        !safeEqual(password, process.env.DASHBOARD_PASSWORD)
+    ) {
+        res.status(401).json({ error: 'Invalid username or password.' });
         return;
     }
 

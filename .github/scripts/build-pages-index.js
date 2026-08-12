@@ -183,7 +183,7 @@ const html = `<!doctype html>
     <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
       <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800">
         <h2 class="font-semibold">Run tests</h2>
-        <button id="tokenBtn" class="text-xs text-slate-400 hover:text-slate-700 dark:hover:text-slate-200">Set access token</button>
+        <button id="credBtn" class="text-xs text-slate-400 hover:text-slate-700 dark:hover:text-slate-200">Sign in</button>
       </div>
       <div class="p-5 space-y-3">
         <button id="runAllBtn" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed">
@@ -221,14 +221,69 @@ ${historyRows || '<tr><td colspan="8" class="py-8 text-center text-slate-400">No
 
   </main>
 
+  <div id="credModal" class="fixed inset-0 z-20 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl p-6">
+      <h3 class="font-semibold text-lg">Dashboard sign-in</h3>
+      <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Required to trigger test runs.</p>
+      <form id="credForm" class="mt-4 space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1" for="credUsername">Username</label>
+          <input id="credUsername" type="text" autocomplete="username" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1" for="credPassword">Password</label>
+          <input id="credPassword" type="password" autocomplete="current-password" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" id="credCancel" class="rounded-md px-3 py-1.5 text-sm text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">Cancel</button>
+          <button type="submit" class="rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-indigo-500">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="toast" class="toast fixed bottom-6 right-6 max-w-sm rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 px-4 py-3 text-sm shadow-lg opacity-0 translate-y-2 pointer-events-none"></div>
 
 <script>
 (function () {
-  var TOKEN_KEY = 'askblue-dashboard-token';
+  var USERNAME_KEY = 'askblue-dashboard-username';
+  var PASSWORD_KEY = 'askblue-dashboard-password';
 
-  function getToken() { return localStorage.getItem(TOKEN_KEY) || ''; }
-  function setToken(v) { localStorage.setItem(TOKEN_KEY, v); }
+  function getCreds() {
+    var username = localStorage.getItem(USERNAME_KEY) || '';
+    var password = localStorage.getItem(PASSWORD_KEY) || '';
+    return username && password ? { username: username, password: password } : null;
+  }
+  function setCreds(username, password) {
+    localStorage.setItem(USERNAME_KEY, username);
+    localStorage.setItem(PASSWORD_KEY, password);
+  }
+
+  var credModal = document.getElementById('credModal');
+  function openCredModal() {
+    document.getElementById('credUsername').value = localStorage.getItem(USERNAME_KEY) || '';
+    document.getElementById('credPassword').value = '';
+    credModal.classList.remove('hidden');
+    credModal.classList.add('flex');
+    document.getElementById('credUsername').focus();
+  }
+  function closeCredModal() {
+    credModal.classList.add('hidden');
+    credModal.classList.remove('flex');
+  }
+
+  document.getElementById('credBtn').addEventListener('click', openCredModal);
+  document.getElementById('credCancel').addEventListener('click', closeCredModal);
+  credModal.addEventListener('click', function (e) { if (e.target === credModal) closeCredModal(); });
+  document.getElementById('credForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var username = document.getElementById('credUsername').value.trim();
+    var password = document.getElementById('credPassword').value;
+    if (!username || !password) return;
+    setCreds(username, password);
+    closeCredModal();
+    toast('Signed in as ' + username + '.', true);
+  });
 
   function toast(message, ok) {
     var el = document.getElementById('toast');
@@ -244,19 +299,14 @@ ${historyRows || '<tr><td colspan="8" class="py-8 text-center text-slate-400">No
     }, 4000);
   }
 
-  document.getElementById('tokenBtn').addEventListener('click', function () {
-    var current = getToken();
-    var next = prompt('Enter the dashboard access token (needed to trigger runs):', current);
-    if (next !== null) setToken(next.trim());
-  });
-
-  function ensureToken() {
-    var t = getToken();
-    if (!t) {
-      toast('Set an access token first (top-right of the Run tests panel).', false);
+  function ensureCreds() {
+    var creds = getCreds();
+    if (!creds) {
+      toast('Sign in first (top-right of the Run tests panel).', false);
+      openCredModal();
       return null;
     }
-    return t;
+    return creds;
   }
 
   var SPINNER_SVG = '<svg class="animate-spin h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">'
@@ -265,15 +315,15 @@ ${historyRows || '<tr><td colspan="8" class="py-8 text-center text-slate-400">No
     + '</svg>';
 
   function triggerRun(testFilter, btn) {
-    var token = ensureToken();
-    if (!token) return;
+    var creds = ensureCreds();
+    if (!creds) return;
     var original = btn.innerHTML;
     btn.disabled = true;
     btn.innerHTML = SPINNER_SVG + '<span>Running…</span>';
     fetch('/api/trigger', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ token: token, testFilter: testFilter || undefined }),
+      body: JSON.stringify({ username: creds.username, password: creds.password, testFilter: testFilter || undefined }),
     })
       .then(function (r) { return r.json().then(function (body) { return { ok: r.ok, body: body }; }); })
       .then(function (res) {
@@ -281,6 +331,7 @@ ${historyRows || '<tr><td colspan="8" class="py-8 text-center text-slate-400">No
           toast('Run triggered' + (testFilter ? ' for ' + testFilter : ' (full suite)') + '. Check GitHub Actions in a minute.', true);
         } else {
           toast('Failed: ' + (res.body && res.body.error ? res.body.error : 'unknown error'), false);
+          if (res.body && /username or password/i.test(res.body.error || '')) openCredModal();
         }
       })
       .catch(function (err) { toast('Network error: ' + err, false); })
