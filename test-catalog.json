@@ -1,0 +1,44 @@
+[
+  {
+    "title": "Welcome Page Certification",
+    "tag": "@WelcomePage",
+    "file": "askblue.spec.ts",
+    "line": 4
+  },
+  {
+    "title": "Intro Page - Current Member Certification",
+    "tag": "@IntroPage-Member",
+    "file": "askblue.spec.ts",
+    "line": 13
+  },
+  {
+    "title": "Intro Page - Non Member Certification",
+    "tag": "@IntroPage-NonMember",
+    "file": "askblue.spec.ts",
+    "line": 25
+  },
+  {
+    "title": "AboutYou Page- Header & Footer Validation for an existing member.",
+    "tag": "@AboutYouPageHeader",
+    "file": "askblue.spec.ts",
+    "line": 36
+  },
+  {
+    "title": "AboutYou Page- Questions Validation.",
+    "tag": "@AboutYouPageQuestionsSection",
+    "file": "askblue.spec.ts",
+    "line": 47
+  },
+  {
+    "title": "Progress -New",
+    "tag": "@NonMemberNavigation",
+    "file": "askblue.spec.ts",
+    "line": 56
+  },
+  {
+    "title": "Recommendation Flow - Blue Standard, DoD employee, self-only",
+    "tag": "@RecommendationFlow",
+    "file": "logic.spec.ts",
+    "line": 15
+  }
+]
