@@ -1,0 +1,36 @@
+import { type Page, type Locator, expect } from "@playwright/test";
+import content from "../../test-data/vision.content.json";
+
+export class FooterSection {
+
+    readonly lnkDomain: Locator;
+    readonly lnkPlanOptions: Locator;
+    readonly lnkContactUs: Locator;
+    readonly lnkLegal: Locator;
+    readonly txtSummary: Locator;
+    readonly txtTrademark: Locator;
+    readonly txtAssociation: Locator;
+    readonly txtCopyright: Locator;
+
+    constructor(public readonly page: Page) {
+        this.lnkDomain = page.getByRole('link', { name: content.footer.domainLink });
+        this.lnkPlanOptions = page.getByRole('link', { name: content.footer.planOptionsLink });
+        this.lnkContactUs = page.getByRole('link', { name: content.footer.contactUsLink });
+        this.lnkLegal = page.getByRole('link', { name: content.footer.legalLink });
+        this.txtSummary = page.getByText(content.footer.summary);
+        this.txtTrademark = page.getByText(content.footer.trademark);
+        this.txtAssociation = page.getByText(content.footer.association);
+        this.txtCopyright = page.getByText(content.footer.copyright);
+    }
+
+    async assertFooterSection() {
+        await expect.soft(this.lnkDomain, 'Domain link should be visible.').toBeVisible();
+        await expect.soft(this.lnkPlanOptions, 'Plan Options link should be visible.').toBeVisible();
+        await expect.soft(this.lnkContactUs, 'Contact Us link should be visible.').toBeVisible();
+        await expect.soft(this.lnkLegal, 'Legal link should be visible.').toBeVisible();
+        await expect.soft(this.txtSummary, 'Legal summary text should be visible.').toBeVisible();
+        await expect.soft(this.txtTrademark, 'Trademark text should be visible.').toBeVisible();
+        await expect.soft(this.txtAssociation, 'Association text should be visible.').toBeVisible();
+        await expect.soft(this.txtCopyright, 'Copyright text should be visible.').toBeVisible();
+    }
+}

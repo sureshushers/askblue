@@ -1,5 +1,5 @@
 import {type Page, expect, type Locator} from '@playwright/test'
-import content from '../test-data/content.json'
+import content from '../../test-data/medical.content.json'
 
 export class AboutYouSection{
 
@@ -119,6 +119,13 @@ export class AboutYouSection{
 
     async clickNext(){
         await this.btnNext.click();
+    }
+
+    async answerAsFederalEmployeeDoDSelfOnly(){
+        await this.rdoFederalEmployeesHealth.click();
+        await this.rdoEmployed.click();
+        await this.rdoDepartmentOfDefense.click();
+        await this.rdoSelfOnly.click();
     }
 
     async getAllPageDetails(){

@@ -1,0 +1,123 @@
+{
+  "welcome": {
+    "heroHeader": "Welcome to the AskBlueSM BCBS FEP Dental Plan Finder",
+    "secondaryHeader": "Use our simple product selection tool to get a plan recommendation based on your dental care needs.",
+    "memberQuestion": "Are you currently a member of Blue Cross Blue Shield FEP Dental?",
+    "getStartedButton": "Get Started",
+    "planButtons": {
+      "member": "Yes, I'm a Member",
+      "notAMember": "No, I'm not a Member"
+    }
+  },
+  "intro": {
+    "member": {
+      "thankYou": "Thank you for being a valued member of Blue Cross Blue Shield FEP Dental."
+    },
+    "nonMember": {
+      "thankYou": "A healthy smile is an essential part of your overall health and choosing the right dental plan plays an important role."
+    },
+    "confidentialMessage": "Your answers will be kept confidential and will not be used to increase premiums or reduce coverage."
+  },
+  "footer": {
+    "domainLink": "bcbsfepdental.com",
+    "planOptionsLink": "Plan Options",
+    "contactUsLink": "Contact Us",
+    "policiesLink": "Policies",
+    "summary": "This is a summary of the many features and benefits of BCBS FEP Dental",
+    "trademark": "words and symbols and BCBS FEP Dental",
+    "association": "The Blue Cross Blue Shield Association is an association of independent, locally operated Blue Cross and Blue Shield companies.",
+    "copyright": "All rights reserved."
+  },
+  "aboutYou": {
+    "header": "First, tell us a little bit about yourself",
+    "subHeader": "If you are a spouse or dependent, please answer these questions as though you are the primary contract holder.",
+    "keepInMind": {
+      "heading": "Keep in mind",
+      "message": "As you answer the following questions, please be sure to keep your current and future dental needs in mind."
+    },
+    "employmentStatus": {
+      "federalEmployee": "I'm a federal employee",
+      "retiredFederalEmployee": "I'm a retired federal employee",
+      "uspsEmployee": "I'm a USPS employee",
+      "retiredUspsEmployee": "I'm a retired USPS employee",
+      "retiredUniformedServiceMember": "I'm a retired uniformed service member",
+      "noneOfTheAbove": "None of the above"
+    },
+    "zipCode": {
+      "question": "What is your ZIP Code?",
+      "doNotLiveInUS": "I do not live in the U.S."
+    },
+    "coverage": {
+      "question": "Who needs dental coverage in your household?",
+      "selfOnly": "Only I need dental coverage",
+      "selfAndOne": "One other person and I need dental coverage",
+      "family": "Multiple family members and I need dental coverage"
+    }
+  },
+  "futureNeeds": {
+    "header": "Let's talk about your future needs",
+    "question": "What type of dental services do you anticipate needing in the next 12 months?",
+    "basicServices": "Basic dental services, such as exams, preventive cleanings and X-rays",
+    "fillingsOralSurgery": "Fillings, oral surgery or extractions",
+    "periodontalScaling": "Periodontal scaling and root planing (deep cleanings)",
+    "rootCanals": "Root canals, implants, crowns, bridges, full or partial dentures",
+    "orthodonticServices": "Orthodontic services, such as braces and retainers",
+    "noneOfTheAbove": "None of the above",
+    "glossary": {
+      "heading": "Glossary",
+      "periodontalScaling": "Periodontal scaling and root planing:",
+      "orthodonticServices": "Orthodontic services:"
+    }
+  },
+  "dentalCosts": {
+    "header": "Now consider how much you want to spend",
+    "planPreference": {
+      "question": "Which of these two dental plans would you prefer?",
+      "lowerPremiumAnnualMax": "A plan with annual maximum benefits of $1,500 per person for all covered dental services",
+      "higherPremiumUnlimited": "A plan with unlimited coverage per person for all covered dental services",
+      "notApplicable": "Not applicable"
+    },
+    "higherPremiumForUnexpectedNeedsQuestion": "I would rather pay a higher premium to cover any unexpected dental needs.",
+    "flexibilityOutOfNetworkQuestion": "I want the flexibility of seeing an out-of-network dentist",
+    "scale": {
+      "stronglyDisagree": "Strongly Disagree",
+      "disagree": "Disagree",
+      "moderatelyDisagree": "Moderately Disagree",
+      "neutral": "Neutral",
+      "slightlyAgree": "Slightly Agree",
+      "agree": "Agree",
+      "stronglyAgree": "Strongly Agree"
+    },
+    "pricingToolLink": "Dental Care Pricing Tool",
+    "providerDirectoryLink": "Provider Directory",
+    "glossary": {
+      "heading": "Glossary",
+      "annualMaximum": "Annual maximum:",
+      "allDentalServices": "All dental services (excluding orthodontics):",
+      "premium": "Premium:",
+      "unlimitedCoverage": "Unlimited coverage:",
+      "unexpectedDentalNeeds": "Unexpected dental needs:",
+      "outOfNetworkDentist": "Out-of-network dentist:"
+    }
+  },
+  "orthodontics": {
+    "header": "Tell us about your orthodontic needs",
+    "question": "Which of these two options for orthodontic coverage would you prefer?",
+    "lowerPremium": "A plan with lifetime maximum coverage of $2,500 per person with a lower premium",
+    "higherPremium": "A plan with lifetime maximum coverage of $3,500 per person with a higher premium",
+    "notApplicable": "Not applicable",
+    "pricingToolLink": "Dental Care Pricing Tool",
+    "glossary": {
+      "heading": "Glossary",
+      "lifetimeMaximum": "Lifetime maximum:"
+    }
+  },
+  "recommendation": {
+    "weRecommend": "We recommend:",
+    "standardOption": "Standard Option",
+    "highOption": "High Option"
+  },
+  "common": {
+    "nextButton": "Next"
+  }
+}

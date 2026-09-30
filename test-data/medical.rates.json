@@ -1,0 +1,36 @@
+{
+  "fehb": {
+    "standardOption": {
+      "selfOnly": null,
+      "selfAndOne": null,
+      "family": null
+    },
+    "basicOption": {
+      "selfOnly": null,
+      "selfAndOne": null,
+      "family": null
+    },
+    "focusOption": {
+      "selfOnly": null,
+      "selfAndOne": null,
+      "family": null
+    }
+  },
+  "pshb": {
+    "standardOption": {
+      "selfOnly": null,
+      "selfAndOne": null,
+      "family": null
+    },
+    "basicOption": {
+      "selfOnly": null,
+      "selfAndOne": null,
+      "family": null
+    },
+    "focusOption": {
+      "selfOnly": null,
+      "selfAndOne": null,
+      "family": null
+    }
+  }
+}

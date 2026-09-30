@@ -11,8 +11,18 @@ import { defineConfig, devices } from '@playwright/test';
 /**
  * See https://playwright.dev/docs/test-configuration.
  */
+/* Shared browser/runtime settings applied to every plan-finder project below. */
+const sharedProjectSettings = {
+  headless: true,
+  viewport: { width: 1500, height: 1200 },
+  ignoreHTTPSErrors: true,
+  trace: 'on' as const,
+  screenshot: 'on' as const,
+  channel: 'chrome',
+  video: 'off' as const,
+};
+
 export default defineConfig({
-  testDir: './tests',
   /* Run tests in files in parallel */
   fullyParallel: true,
   /* Fail the build on CI if you accidentally left test.only in the source code. */
@@ -26,31 +36,50 @@ export default defineConfig({
   reporter: process.env.CI ? 'blob' : 'html',
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
-    /* Base URL to use in actions like `await page.goto('')`. */
-    baseURL: 'https://askblue.fepblue.org/',
-
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     // trace: 'on-first-retry',
     trace: "on",
   },
 
-  /* Configure projects for major browsers */
+  /*
+   * Each plan finder (Medical, Dental, Vision) is an independent site with its own
+   * page objects/fixtures/content data under tests/<plan>, pageobjects/<plan>, and
+   * test-data/<plan>.content.json - but they share this one Playwright config/runner
+   * setup. Run one in isolation with `npx playwright test --project=medical`
+   * (or dental/vision once added); omit --project to run all of them.
+   */
   projects: [
 
     {
-      // name: 'chromium',
-      name: 'chrome',
-      use: { 
-        // ...devices['Desktop Chrome'] 
-        headless: true,
-        viewport: { width: 1500, height: 1200},
-        ignoreHTTPSErrors: true,
-        trace: 'on',
-        screenshot: 'on',
-        channel: "chrome",
-        video: 'off'
+      name: 'medical',
+      testDir: './tests/medical',
+      use: {
+        ...sharedProjectSettings,
+        /* Overridable so the test-automation-platform's exported config can point
+           runs at a different environment without editing this file. Falls back to
+           the old shared PLAYWRIGHT_BASE_URL var for compatibility, then the default. */
+        baseURL: process.env.PLAYWRIGHT_MEDICAL_BASE_URL ?? process.env.PLAYWRIGHT_BASE_URL ?? 'https://askblue.fepblue.org/',
       },
     },
+
+    {
+      name: 'dental',
+      testDir: './tests/dental',
+      use: {
+        ...sharedProjectSettings,
+        baseURL: process.env.PLAYWRIGHT_DENTAL_BASE_URL ?? 'https://askblue.bcbsfepdental.com/',
+      },
+    },
+
+    {
+      name: 'vision',
+      testDir: './tests/vision',
+      use: {
+        ...sharedProjectSettings,
+        baseURL: process.env.PLAYWRIGHT_VISION_BASE_URL ?? 'https://askblue.bcbsfepvision.com/',
+      },
+    },
+
     // {
     //   name: 'chromium',
     //   use: { ...devices['Desktop Chrome'] },

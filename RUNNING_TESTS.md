@@ -1,0 +1,110 @@
+# Running Tests - Projects & Tags
+
+This repo has one Playwright config (`playwright.config.ts`) shared by three
+independent plan-finder sites, each defined as its own **project**:
+
+| Project  | testDir             | baseURL (default)                         |
+|----------|----------------------|--------------------------------------------|
+| `medical`| `tests/medical`      | `https://askblue.fepblue.org/`             |
+| `dental` | `tests/dental`       | `https://askblue.bcbsfepdental.com/`       |
+| `vision` | `tests/vision`       | `https://askblue.bcbsfepvision.com/`       |
+
+Each project's baseURL can be overridden with an env var
+(`PLAYWRIGHT_MEDICAL_BASE_URL`, `PLAYWRIGHT_DENTAL_BASE_URL`,
+`PLAYWRIGHT_VISION_BASE_URL`), or the shared `PLAYWRIGHT_BASE_URL` (medical
+only, for backward compatibility).
+
+## Run by project
+
+```bash
+npx playwright test --project=medical
+npx playwright test --project=dental
+npx playwright test --project=vision
+
+# all three
+npx playwright test
+```
+
+Add a spec path to narrow further, e.g. just the recommendation-logic suite:
+
+```bash
+npx playwright test --project=medical tests/medical/logic.spec.ts
+```
+
+Useful flags: `--headed` (watch it run in a real browser window), `--debug`
+(step through), `--ui` (Playwright's interactive UI mode).
+
+## Run by tag
+
+Every test is tagged with `{ tag: '@SomeTag' }` in its `test(...)` call.
+Use `--grep` to filter by tag (it matches against the tag string anywhere in
+the test title/tags):
+
+```bash
+npx playwright test --project=medical --grep "@RecommendationFlow"
+```
+
+Use `--grep-invert` to exclude a tag instead:
+
+```bash
+npx playwright test --project=medical --grep-invert "@RecommendationFlow"
+```
+
+Combine project + tag to scope tightly, e.g. "all Standard/Basic/Focus
+recommendation-logic tests in Medical only":
+
+```bash
+npx playwright test --project=medical --grep "@RecommendationFlow"
+```
+
+(There isn't a separate `@StandardOption`/`@BasicOption`/`@FocusOption` tag
+per plan tier today - all recommendation-logic tests share the single
+`@RecommendationFlow` tag. If you want to filter down to just the
+Standard-tier cases specifically, match on the test title instead:)
+
+```bash
+npx playwright test --project=medical --grep "Standard,"
+```
+
+(Titles in `tests/medical/logic.spec.ts` follow the pattern
+`Recommendation Flow - <Tier>, <trigger description>`, so grepping on the
+tier name after the comma works today but is a bit fragile - see "Future:
+per-tier tags" below.)
+
+### Tags currently in use
+
+| Tag                                    | Where                                    |
+|-----------------------------------------|-------------------------------------------|
+| `@WelcomePage`                          | medical, vision (welcome page checks)     |
+| `@IntroPage-Member` / `@IntroPage-NonMember` | medical (intro page checks)          |
+| `@AboutYouPageHeader` / `@AboutYouPageQuestionsSection` | medical              |
+| `@NonMemberNavigation`                  | medical                                   |
+| `@CurrentNeedsPageQuestionsSection`     | medical                                   |
+| `@FutureNeedsPageQuestionsSection`      | medical, vision, dental                   |
+| `@PrescriptionsPageQuestionsSection`    | medical                                   |
+| `@BudgetPageQuestionsSection`           | medical                                   |
+| `@FramesAndLensesPageQuestionsSection`  | vision                                    |
+| `@ContactLensesPageQuestionsSection`    | vision                                    |
+| `@VisionCostsPageQuestionsSection`      | vision                                    |
+| `@DentalCostsPageQuestionsSection`      | dental                                    |
+| `@OrthodonticsPageQuestionsSection`     | dental                                    |
+| `@RecommendationFlow`                   | medical, vision (full recommendation-logic suites) |
+| `@RecommendationPageLinks`              | (results page link checks)                |
+
+Run `grep -rhoE "tag:\s*['\"]@[A-Za-z0-9_-]+['\"]" tests/` to regenerate this
+list if tags change.
+
+## Future: per-tier tags (not done yet)
+
+If you want `--grep "@StandardOption"` to work directly (e.g. for a
+natural-language test runner - see `MEDICAL_LOGIC_NOTES.md`), the
+recommendation-logic tests need a second tag added alongside
+`@RecommendationFlow`, e.g.:
+
+```ts
+test('Recommendation Flow - Standard, takes specialty drugs',
+  { tag: ['@RecommendationFlow', '@StandardOption'] }, async ({ ... }) => { ... });
+```
+
+This hasn't been done - flagging it here so it's a quick follow-up rather
+than a rediscovery.

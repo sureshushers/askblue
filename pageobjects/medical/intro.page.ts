@@ -1,5 +1,5 @@
 import {expect, type Locator, type Page} from "@playwright/test";
-import content from "../test-data/content.json"
+import content from "../../test-data/medical.content.json"
 
 import { WelcomePage } from "./welcome.page";
 

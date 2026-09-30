@@ -1,6 +1,6 @@
 import { type Page, type Locator, expect} from "@playwright/test"
-import content from "../test-data/content.json"
-import { exactTextRegex } from "../utils/text"
+import content from "../../test-data/medical.content.json"
+import { exactTextRegex } from "../../utils/text"
 
 
 

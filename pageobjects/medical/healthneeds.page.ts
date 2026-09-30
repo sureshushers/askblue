@@ -1,0 +1,106 @@
+import { type Page, type Locator, expect } from "@playwright/test";
+import content from "../../test-data/medical.content.json"
+
+/**
+ * Health Needs page (nav tab: "Current Needs") - follows the AboutYou page in
+ * the recommendation flow.
+ */
+export class HealthNeedsPage {
+
+    readonly txtHeader: Locator;
+    readonly txtEnrolledQuestion: Locator;
+    readonly rdoEnrolledInProgram: Locator;
+    readonly rdoEnrolledYes: Locator;
+    readonly rdoEnrolledNo: Locator;
+    readonly rdoEnrolledUnsure: Locator;
+
+    readonly txtChronicQuestion: Locator;
+    readonly rdoChronicCondition: Locator;
+    readonly rdoChronicFrequentVisits: Locator;
+    readonly rdoChronicAsNeeded: Locator;
+    readonly rdoChronicNo: Locator;
+
+    readonly txtGlossaryHeading: Locator;
+
+    readonly btnNext: Locator;
+
+    constructor(public readonly page: Page) {
+        this.page = page;
+        this.txtHeader = page.getByText(content.healthNeeds.header);
+        this.txtEnrolledQuestion = page.getByText(content.healthNeeds.enrolledInProgramQuestion);
+        this.rdoEnrolledInProgram = page.getByLabel(content.healthNeeds.enrolledInProgramLabel).getByRole('radio', { name: 'Yes' });
+        this.rdoEnrolledYes = this.rdoEnrolledInProgram;
+        this.rdoEnrolledNo = page.getByLabel(content.healthNeeds.enrolledInProgramLabel).getByRole('radio', { name: content.healthNeeds.enrolledNo });
+        this.rdoEnrolledUnsure = page.getByLabel(content.healthNeeds.enrolledInProgramLabel).getByRole('radio', { name: content.healthNeeds.enrolledUnsure });
+
+        this.txtChronicQuestion = page.getByText(content.healthNeeds.chronicConditionQuestion);
+        // The chronic-condition question folds visit frequency into the "Yes" answer itself
+        // (there's no separate frequent-visits question), so pick that variant specifically.
+        this.rdoChronicCondition = page.getByLabel(content.healthNeeds.chronicConditionLabel).getByRole('radio', { name: content.healthNeeds.chronicConditionFrequentVisits });
+        this.rdoChronicFrequentVisits = this.rdoChronicCondition;
+        this.rdoChronicAsNeeded = page.getByLabel(content.healthNeeds.chronicConditionLabel).getByRole('radio', { name: content.healthNeeds.chronicConditionAsNeeded });
+        this.rdoChronicNo = page.getByLabel(content.healthNeeds.chronicConditionLabel).getByRole('radio', { name: content.healthNeeds.chronicConditionNo });
+
+        this.txtGlossaryHeading = page.getByRole('heading', { name: content.healthNeeds.glossary.heading });
+
+        this.btnNext = page.getByRole('button', { name: content.common.nextButton });
+    }
+
+    async answerAllYes() {
+        await this.rdoEnrolledInProgram.click();
+        await this.rdoChronicCondition.click();
+    }
+
+    async selectMedicareYes() {
+        await this.rdoEnrolledYes.click();
+    }
+
+    async selectMedicareNo() {
+        await this.rdoEnrolledNo.click();
+    }
+
+    async selectMedicareUnsure() {
+        await this.rdoEnrolledUnsure.click();
+    }
+
+    async selectChronicConditionFrequent() {
+        await this.rdoChronicFrequentVisits.click();
+    }
+
+    async selectChronicConditionAsNeeded() {
+        await this.rdoChronicAsNeeded.click();
+    }
+
+    async selectChronicConditionNo() {
+        await this.rdoChronicNo.click();
+    }
+
+    async clickNext() {
+        await this.btnNext.click();
+    }
+
+    async assertHeader() {
+        await expect.soft(this.txtHeader, 'Health Needs header should be visible.').toBeVisible();
+    }
+
+    async assertQuestionsSection() {
+        await expect.soft(this.txtEnrolledQuestion, 'Medicare enrollment question text check').toBeVisible();
+        await expect.soft(this.rdoEnrolledYes, 'Medicare enrollment "Yes" radio should be visible and enabled.').toBeVisible();
+        await expect.soft(this.rdoEnrolledNo, 'Medicare enrollment "No" radio should be visible and enabled.').toBeVisible();
+        await expect.soft(this.rdoEnrolledUnsure, 'Medicare enrollment "Unsure" radio should be visible and enabled.').toBeVisible();
+
+        await expect.soft(this.txtChronicQuestion, 'Chronic condition question text check').toBeVisible();
+        await expect.soft(this.rdoChronicFrequentVisits, 'Chronic condition "frequent visits" radio should be visible and enabled.').toBeVisible();
+        await expect.soft(this.rdoChronicAsNeeded, 'Chronic condition "as-needed" radio should be visible and enabled.').toBeVisible();
+        await expect.soft(this.rdoChronicNo, 'Chronic condition "No" radio should be visible and enabled.').toBeVisible();
+    }
+
+    async assertGlossarySection() {
+        await expect.soft(this.txtGlossaryHeading, 'Glossary heading should be visible.').toBeVisible();
+        await expect.soft(this.page.getByText(content.healthNeeds.glossary.medicarePartA), 'Medicare Part A glossary entry should be visible.').toBeVisible();
+        await expect.soft(this.page.getByText(content.healthNeeds.glossary.medicarePartB), 'Medicare Part B glossary entry should be visible.').toBeVisible();
+        await expect.soft(this.page.getByText(content.healthNeeds.glossary.originalMedicare), 'Original Medicare glossary entry should be visible.').toBeVisible();
+        await expect.soft(this.page.getByText(content.healthNeeds.glossary.chronicConditionExamples), 'Chronic condition examples glossary entry should be visible.').toBeVisible();
+        await expect.soft(this.page.getByText(content.healthNeeds.glossary.provider), 'Provider glossary entry should be visible.').toBeVisible();
+    }
+}

@@ -6,3 +6,6 @@ node_modules/
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
+
+# Self-hosted runner secrets (runner/.env holds a real PAT - never commit it)
+runner/.env

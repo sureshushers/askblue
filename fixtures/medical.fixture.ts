@@ -1,13 +1,13 @@
 import {test as base } from "@playwright/test"
-import { WelcomePage } from "../pageobjects/welcome.page"
-import { IntroPage } from "../pageobjects/intro.page"
-import { FooterSection } from "../pageobjects/footer.section"
-import { AboutYouSection } from "../pageobjects/aboutyou.section"
-import { HealthNeedsPage } from "../pageobjects/healthneeds.page"
-import { UpcomingCarePage } from "../pageobjects/upcomingcare.page"
-import { MedicationNeedsPage } from "../pageobjects/medicationneeds.page"
-import { ProviderPreferencesPage } from "../pageobjects/providerpreferences.page"
-import { ResultsPage } from "../pageobjects/results.page"
+import { WelcomePage } from "../pageobjects/medical/welcome.page"
+import { IntroPage } from "../pageobjects/medical/intro.page"
+import { FooterSection } from "../pageobjects/medical/footer.section"
+import { AboutYouSection } from "../pageobjects/medical/aboutyou.section"
+import { HealthNeedsPage } from "../pageobjects/medical/healthneeds.page"
+import { UpcomingCarePage } from "../pageobjects/medical/upcomingcare.page"
+import { MedicationNeedsPage } from "../pageobjects/medical/medicationneeds.page"
+import { ProviderPreferencesPage } from "../pageobjects/medical/providerpreferences.page"
+import { ResultsPage } from "../pageobjects/medical/results.page"
 
 type AskBlueFixtures = {
     welcomePage: WelcomePage,

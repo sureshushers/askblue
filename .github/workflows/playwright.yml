@@ -11,6 +11,14 @@ on:
         description: 'Tag of a single test to run (e.g. @WelcomePage). Leave blank to run the full regression suite.'
         required: false
         default: ''
+      run_correlation_id:
+        description: 'Internal: set by the test-automation-platform when it dispatches this run, so results can be matched back to its DB row. Leave blank for manual/CI-triggered runs.'
+        required: false
+        default: ''
+
+# Carries the correlation UUID (if this run was dispatched by the platform)
+# back out via the workflow_run webhook payload's `name` field.
+run-name: ${{ github.event.inputs.run_correlation_id && format('Run {0}', github.event.inputs.run_correlation_id) || github.workflow }}
 
 jobs:
   setup:
@@ -142,6 +150,7 @@ jobs:
       contents: write
     env:
       HAS_VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN != '' }}
+      HAS_PLATFORM_TOKEN: ${{ secrets.PLATFORM_API_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -182,6 +191,7 @@ jobs:
           fi
 
           RUN_DIR="runs/${{ github.run_number }}-$(date -u +%Y%m%d-%H%M%S)"
+          echo "RUN_DIR=$RUN_DIR" >> "$GITHUB_ENV"
           mkdir -p "gh-pages/$RUN_DIR"
           cp -r report/* "gh-pages/$RUN_DIR/"
           touch gh-pages/.nojekyll
@@ -213,3 +223,22 @@ jobs:
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         run: npx --yes vercel@latest deploy --prod --yes --token="$VERCEL_TOKEN"
+
+      # Only runs was this triggered by the test-automation-platform (it sets
+      # run_correlation_id when dispatching) - plain push/PR CI runs have no
+      # corresponding row in that platform's DB to report back to.
+      - name: Push results to test-automation-platform
+        if: ${{ github.event.inputs.run_correlation_id != '' && env.HAS_PLATFORM_TOKEN == 'true' }}
+        env:
+          PLATFORM_URL: ${{ secrets.PLATFORM_URL }}
+          PLATFORM_API_TOKEN: ${{ secrets.PLATFORM_API_TOKEN }}
+          CORRELATION_ID: ${{ github.event.inputs.run_correlation_id }}
+        run: |
+          REPORT_URL="https://askblue-test-reports.vercel.app/${RUN_DIR}/index.html"
+          jq --arg reportUrl "$REPORT_URL" '. + {reportUrl: $reportUrl}' \
+            report-summary/report-summary.json > payload.json
+          curl -sf -X POST \
+            "${PLATFORM_URL}/api/runs/by-correlation/${CORRELATION_ID}/results" \
+            -H "Authorization: Bearer ${PLATFORM_API_TOKEN}" \
+            -H "Content-Type: application/json" \
+            --data @payload.json

@@ -1,0 +1,14 @@
+services:
+  runner:
+    build: .
+    # --ephemeral means the container process exits after one job; restart
+    # brings up a fresh (clean) container ready for the next one. This is
+    # the whole point of ephemeral mode - no state leaks between test runs.
+    restart: always
+    environment:
+      GITHUB_REPO: ${GITHUB_REPO:-sureshushers/askblue}
+      RUNNER_REG_TOKEN_PAT: ${RUNNER_REG_TOKEN_PAT:?set in runner/.env, see runner/README.md}
+      RUNNER_LABELS: ${RUNNER_LABELS:-askblue-local}
+    # Playwright/Chrome needs a fair amount of /dev/shm; the default 64MB
+    # causes random renderer crashes.
+    shm_size: "1gb"

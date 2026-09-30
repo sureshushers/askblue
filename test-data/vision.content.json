@@ -1,0 +1,140 @@
+{
+  "welcome": {
+    "heroHeader": "Welcome to the AskBlueSM BCBS FEP Vision Plan Finder",
+    "secondaryHeader": "Use our simple product selection tool to get a plan recommendation based on your vision care needs.",
+    "memberQuestion": "Are you currently a member of Blue Cross Blue Shield FEP Vision?",
+    "getStartedButton": "Get Started",
+    "planButtons": {
+      "member": "Yes, I'm a Member",
+      "notAMember": "No, I'm not a Member"
+    }
+  },
+  "intro": {
+    "member": {
+      "thankYou": "Thank you for being a valued member of Blue Cross Blue Shield FEP Vision."
+    },
+    "nonMember": {
+      "thankYou": "Taking care of your eyes is essential to good health and choosing the right vision plan plays an important role."
+    },
+    "confidentialMessage": "Your answers will be kept confidential and will not be used to increase premiums or reduce coverage."
+  },
+  "footer": {
+    "domainLink": "bcbsfepvision.com",
+    "planOptionsLink": "Plan Options",
+    "contactUsLink": "Contact Us",
+    "legalLink": "Legal",
+    "summary": "This is a summary of the many features and benefits of BCBS FEP Vision",
+    "trademark": "words and symbols and BCBS FEP Vision",
+    "association": "The Blue Cross Blue Shield Association is an association of independent, locally operated Blue Cross and Blue Shield companies.",
+    "copyright": "All rights reserved."
+  },
+  "aboutYou": {
+    "header": "First, tell us a little bit about yourself",
+    "subHeader": "If you are a spouse or dependent, please answer these questions as though you are the primary contract holder.",
+    "keepInMind": {
+      "heading": "Keep in mind",
+      "message": "As you answer the following questions, please be sure to keep your current and future vision needs in mind."
+    },
+    "employmentStatus": {
+      "question": "Please select one",
+      "federalEmployee": "I'm a federal employee",
+      "retiredFederalEmployee": "I'm a retired federal employee",
+      "uspsEmployee": "I'm a USPS employee",
+      "retiredUspsEmployee": "I'm a retired USPS employee",
+      "retiredUniformedServiceMember": "I'm a retired uniformed service member",
+      "spouseOfActiveDutyServiceMember": "I'm a spouse of an active duty service member",
+      "noneOfTheAbove": "None of the above"
+    },
+    "coverage": {
+      "question": "Who needs vision coverage in your household?",
+      "selfOnly": "Only I need vision coverage.",
+      "selfAndOne": "One other person and I need vision coverage.",
+      "family": "Multiple family members and I need vision coverage."
+    }
+  },
+  "futureNeeds": {
+    "header": "Let's talk about your future needs",
+    "question": "What type of vision services do you anticipate needing",
+    "contactLenses": "Contact lenses",
+    "specialtyContactLenses": "Specialty contact lenses",
+    "specificFrameCollection": "A specific collection of frame options",
+    "widerFrameCollection": "A wider collection of frame options",
+    "standardLensTreatments": "Standard lens treatments, like polycarbonate lenses and UV coating",
+    "specialtyLensTreatments": "Specialty lens treatments, like progressive, Transitions",
+    "noneOfTheAbove": "None of the above",
+    "glossary": {
+      "heading": "Glossary",
+      "specialtyContactLenses": "Specialty contact lenses:",
+      "collectionOfFrames": "Collection of frames:",
+      "standardLensTreatments": "Standard lens treatments:",
+      "specialtyLensTreatments": "Specialty lens treatments:"
+    }
+  },
+  "framesAndLenses": {
+    "header": "Tell us about your eyeglass frame and lens treatment needs",
+    "framesPreference": {
+      "question": "Which of these two plan options for frames would you prefer?",
+      "lowerPremiumLowerAllowance": "A plan with a lower premium and lower allowance",
+      "higherPremiumHigherAllowance": "A plan with a higher premium and higher allowance",
+      "notApplicable": "Not applicable"
+    },
+    "specialtyLensPreference": {
+      "question": "Which of these two plan options for specialty lens treatments would you prefer?",
+      "higherCopaysLowerPremium": "A plan with higher copays with a lower premium",
+      "lowerCopaysHigherPremium": "A plan with lower copays with a higher premium",
+      "notApplicable": "Not applicable"
+    },
+    "glossary": {
+      "heading": "Glossary",
+      "premium": "Premium:",
+      "allowance": "Allowance:",
+      "copay": "Copay:"
+    }
+  },
+  "contactLenses": {
+    "header": "Tell us about your contact lens needs",
+    "contactLensPreference": {
+      "question": "Which of these two plan options for contact lenses would you prefer?",
+      "lowerAllowanceLowerPremium": "A plan with a lower allowance for contact lenses with a lower premium",
+      "higherAllowanceHigherPremium": "A plan with a higher allowance for contact lenses with a higher premium",
+      "notApplicable": "Not applicable"
+    },
+    "specialtyContactLensPreference": {
+      "question": "Which of these two plan options for specialty contact lenses would you prefer?",
+      "noCoverageLowerPremium": "A plan with no coverage for fitting and follow-up exam for specialty contact lenses with a lower premium",
+      "allowanceAndDiscountsHigherPremium": "A plan with an allowance and discounts for fitting and follow-up exam for specialty contact lenses with a higher premium",
+      "notApplicable": "Not applicable"
+    },
+    "glossary": {
+      "heading": "Glossary",
+      "contactLenses": "Contact lenses:",
+      "fittingAndFollowUpExam": "Contact lens fitting and follow-up exam:",
+      "allowanceAndDiscounts": "Allowance and discounts:"
+    }
+  },
+  "visionCosts": {
+    "header": "Now consider how much you want to spend",
+    "higherPremiumForUnexpectedNeedsQuestion": "I would rather pay a higher premium to cover any unexpected vision needs.",
+    "glossary": {
+      "heading": "Glossary",
+      "unexpectedVisionNeeds": "Unexpected vision needs:"
+    },
+    "scale": {
+      "stronglyDisagree": "Strongly Disagree",
+      "disagree": "Disagree",
+      "moderatelyDisagree": "Moderately Disagree",
+      "neutral": "Neutral",
+      "slightlyAgree": "Slightly Agree",
+      "agree": "Agree",
+      "stronglyAgree": "Strongly Agree"
+    }
+  },
+  "recommendation": {
+    "weRecommend": "We recommend:",
+    "standardOption": "Standard Option",
+    "highOption": "High Option"
+  },
+  "common": {
+    "nextButton": "Next"
+  }
+}

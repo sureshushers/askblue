@@ -80,21 +80,79 @@
     }
   },
   "healthNeeds": {
+    "header": "current needs.",
     "enrolledInProgramLabel": "Are you currently enrolled in",
+    "enrolledInProgramQuestion": "Are you currently enrolled in or planning to enroll in Medicare Part A and/or Part B within the next year?",
+    "enrolledYes": "Yes",
+    "enrolledNo": "No",
+    "enrolledUnsure": "Unsure",
     "chronicConditionLabel": "Do you have a chronic",
-    "chronicConditionFrequentVisits": "Yes, my condition requires frequent visits with my healthcare providers."
+    "chronicConditionQuestion": "Do you have a chronic condition? (Please see glossary for definition.)",
+    "chronicConditionFrequentVisits": "Yes, my condition requires frequent visits with my healthcare providers.",
+    "chronicConditionAsNeeded": "Yes, and I visit my healthcare providers on an as-needed basis.",
+    "chronicConditionNo": "No",
+    "glossary": {
+      "heading": "Glossary",
+      "medicarePartA": "Medicare Part A:",
+      "medicarePartB": "Medicare Part B:",
+      "originalMedicare": "Original Medicare:",
+      "chronicConditionExamples": "Examples of Chronic (or long-term) health conditions:",
+      "provider": "Provider:"
+    }
   },
   "upcomingCare": {
+    "header": "the future.",
     "seeingSpecialist": "Yes, I plan on seeing a",
+    "seeingSpecialistQuestion": "Do you think you'll see a health care provider more than 10 times this year? (Please do not include annual physicals or Teladoc Health",
+    "seeingSpecialistYes": "Yes, I plan on seeing a health care provider more than 10 times.",
+    "seeingSpecialistNo": "No, I do not plan on seeing a health care provider more than 10 times.",
     "upcomingProcedure": "Yes, I have an upcoming",
-    "givingBirth": "Yes, I plan on giving birth in the next year."
+    "upcomingProcedureQuestion": "Do you have any planned surgeries or hospital stays?",
+    "upcomingProcedureYes": "Yes, I have an upcoming surgery or hospital stay.",
+    "upcomingProcedureNo": "No, I do not have an upcoming surgery or hospital stay.",
+    "givingBirth": "Yes, I plan on giving birth in the next year.",
+    "givingBirthQuestion": "Do you think you'll give birth in the next year?",
+    "givingBirthART": "Yes, I plan on giving birth next year and plan on using Assisted Reproductive Technology (ART).",
+    "givingBirthNo": "No, I do not plan on giving birth in the next year."
   },
   "medicationNeeds": {
+    "header": "prescription needs.",
     "brandNameDrugs": "I prefer access to brand-name",
-    "specialtyDrugs": "Yes, I take specialty drugs."
+    "drugPreferenceQuestion": "When thinking about your prescription needs, which of the following best describes your preference?",
+    "brandNameDrugsFull": "I prefer access to brand-name drugs, even if they cost more.",
+    "genericDrugs": "I prefer to use generic drugs, when possible, to keep costs lower.",
+    "specialtyDrugs": "Yes, I take specialty drugs.",
+    "specialtyDrugsQuestion": "Do you take any specialty drugs?",
+    "specialtyDrugsNo": "No, I do not take any specialty drugs.",
+    "glossary": {
+      "heading": "Glossary",
+      "genericDrugs": "Generic Drugs:",
+      "brandNameDrugs": "Brand Name Drugs:",
+      "specialtyDrugs": "Specialty Drugs:"
+    }
   },
   "providerPreferences": {
-    "flexibilityToSeeProviders": "I want flexibility to see"
+    "header": "health care budget.",
+    "flexibilityToSeeProviders": "I want flexibility to see",
+    "question": "Which statement matters most to you in a health plan?",
+    "flexibilityToSeeProvidersFull": "I want flexibility to see both in-network and out-of-network providers, even if it costs more.",
+    "noDeductible": "I prefer flexible plan with no deductible, even if I must stay in-network.",
+    "lowestPremiums": "I want the lowest premiums possible, even if it means a high-deductible and in-network-only care",
+    "glossary": {
+      "heading": "Glossary",
+      "coinsurance": "Coinsurance:",
+      "deductible": "Deductible:",
+      "inNetworkProviders": "In-network providers:",
+      "outOfNetworkProviders": "Out-of-network providers:",
+      "premium": "Premium:",
+      "copay": "Copay:"
+    }
+  },
+  "recommendation": {
+    "weRecommend": "We recommend:",
+    "standardOption": "FEP Blue Standard®",
+    "basicOption": "FEP Blue Basic®",
+    "focusOption": "FEP Blue Focus®"
   },
   "common": {
     "nextButton": "Next"

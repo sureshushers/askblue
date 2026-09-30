@@ -1,5 +1,5 @@
 import {type Page, type Locator, expect} from "@playwright/test"
-import content from "../test-data/content.json"
+import content from "../../test-data/medical.content.json"
 
 export class FooterSection{
 
