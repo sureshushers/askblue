@@ -1,0 +1,156 @@
+{
+  "_source": "Figma board 'BCBS FEP - 2026 AskBlue Plan Finder' (2027 designs), Medical Entry + Summary pages. Frames use Self + One coverage.",
+  "year": 2027,
+  "entry": {
+    "start": [
+      "Welcome to AskBlue",
+      "FEP Medical Plan Finder",
+      "Use our product selection tool to get a plan recommendation based on your healthcare needs.",
+      "Are you currently enrolled in the Blue Cross and Blue Shield Service Benefit Plan?",
+      "Yes, I have Blue Standard",
+      "Yes, I have Blue Basic",
+      "Yes, I have Blue Focus",
+      "Yes, Unsure what plan I have",
+      "No, I'm not a Member",
+      "Continue"
+    ],
+    "footerLinks": ["fepblue.org", "Benefit Plans", "Contact Us", "Terms & Privacy", "Rights & Responsibilities", "Policies & Guidelines"],
+    "socialIcons": ["Facebook", "Instagram", "X", "Linkedin", "Youtube"]
+  },
+  "emailModal": {
+    "heading": "Email your results to yourself for future reference:",
+    "texts": [
+      "Email your results to yourself for future reference:",
+      "*Indicates required fields",
+      "First Name*",
+      "Last Name*",
+      "Email Address*",
+      "Some agencies may block emails. Consider using a personal email address.",
+      "Sign me up for future communication on FEP coverage and benefits.",
+      "Submit"
+    ]
+  },
+  "summary": {
+    "header": ["Start Over", "Save your results:", "Download", "Print", "Your Results Are In!", "Based on your answers, we've found your best plan match. Check out your results below.", "View or Edit Your Responses"],
+    "overview": {
+      "coverageSelfAndOne": "Coverage for you and one other person.",
+      "premiumLabel": "Your 2027 Premium",
+      "biweeklySelfAndOne": "Bi-weekly (Self + One)",
+      "enrollmentCodeLabel": "Enrollment Code",
+      "downloadPlanDetails": "Download Plan Details"
+    },
+    "plans": {
+      "focusOption": {
+        "name": "FEP Blue Focus",
+        "brochure": "2027 BCBS FEP Blue Focus Brochure",
+        "about": ["About FEP Blue Focus", "This plan is great for individuals and families who mainly use their benefits for free preventive care and have minimal prescription needs.", "Lowest premium"]
+      },
+      "basicOption": {
+        "name": "FEP Blue Basic",
+        "brochure": "2027 BCBS FEP Blue Basic Brochure",
+        "about": ["About FEP Blue Basic", "This plan is a great choice for families and individuals who want a flexible plan and are okay with paying a bit more monthly.", "No deductible", "Broader prescription coverage"],
+        "aboutRetiredMedicare": ["About FEP Blue Basic", "This plan is a great for people with Medicare Parts A and B who want a flexible plan with broad coverage across many types of care.", "Up to $800 back for paying your Medicare Part B premiums when you combine your coverage", "Extra coverage for services Medicare doesn't cover, like hearing aids and preventive dental care"]
+      },
+      "standardOption": {
+        "name": "FEP Blue Standard",
+        "brochure": "2027 BCBS FEP Blue Standard Brochure",
+        "about": ["About FEP Blue Standard", "This plan is best for growing families or anyone who wants the broadest coverage with the flexibility to see both in- and out-of-network doctors.", "Maternity, IVF and doula care fully covered", "Largest approved drug list", "Access to FEP Mail Service Pharmacy"]
+      }
+    },
+    "enrollmentClosed": [
+      "All About Enrollment",
+      "Enrollment is currently closed, but you can still learn more about your plan options and the enrollment process below.",
+      "Enrollment is currently closed unless you have a qualifying life event.",
+      "Open Season typically runs from the second Monday in November to the second Monday in December each year.",
+      "Have a Qualifying Life Event?",
+      "Enroll Through Your Agency",
+      "Frequently Asked Questions",
+      "Q: What is a Qualifying Life Event (QLE)?",
+      "A: A qualifying life event enables you to change your plan outside of Open Season under certain circumstances, such as getting married, having a baby, getting divorced or a change in employment status.",
+      "Q: What is Open Season?",
+      "A: Open Season is the annual period during which federal employees and retirees can enroll in, change or cancel their coverage. It typically runs from the second Monday in November through the second Monday in December.",
+      "Q: I'm already a member - do I need to re-enroll every year?",
+      "A: No, your coverage will automatically carry over each year unless you decide to make a change.",
+      "Learn more on our Enrollment FAQs page"
+    ],
+    "qleEmployedFehb": "You can enroll now. As a federal employee of the Department of Energy, use the following enrollment code for your recommended plan to enroll.",
+    "qleRetiredPshb": "You can enroll now. As a retired USPS employee of the U.S. Postal Service, use the following enrollment code for your recommended plan to enroll.",
+    "retiredFehbOpmEmail": "Send an email to retire@opm.gov",
+    "enrollmentOpen": [
+      "Enrolling is easy. Below you'll find enrollment information as well as some commonly asked questions.",
+      "Open Season is here! Enroll today.",
+      "Open Season is Monday, November 9 through midnight ET Monday, December 14, 2026.",
+      "How to Enroll",
+      "Q: When will I receive my member ID card?",
+      "A: New members will receive a welcome kit with their new member ID card approximately 10 business days after we receive their enrollment information. You can access a digital version of your ID card via the fepblue app or through your MyBlue account."
+    ],
+    "tools": [
+      "Check Medication Coverage and Costs",
+      "Use our Prescription Drug Cost Tool to easily estimate what you'll owe at the pharmacy.",
+      "Find Doctors in the Nation's Largest Network",
+      "See if your doctor is in our network: Use our National Doctor and Hospital Finder tool now."
+    ],
+    "choosingPlan": [
+      "Choosing the Right FEP Plan for You",
+      "We've made choosing a plan easy. Below, you can explore an overview of your recommended plan or see what you'll owe with any plan option.",
+      "Recommended Plan Overview",
+      "Out-of-Pocket Cost Options"
+    ],
+    "planCards": {
+      "intro": ["Each Plan Offers More Ways to Get the Coverage You Need", "All plans include In-Network Care + Preferred Drug Coverage, plus:"],
+      "focusOption": ["Mainly use free preventive care", "Need fewer than 10 provider visits/year per member", "Prefer generic drugs to help lower costs", "Use in-network care only"],
+      "basicOption": ["Don't want a deductible", "Need broader prescription coverage", "See providers for more than 10 visits/year per member", "Need chronic condition care"],
+      "standardOption": ["Take specialty drugs", "Want access to FEP Mail Service Pharmacy", "Are planning or growing your family and want maternity care fully covered + additional IVF and doula benefits", "Want out-of-network coverage"]
+    },
+    "allPlansInclude": ["All of Our Plans Include:", "Free preventive care", "Worldwide coverage", "Referral-free care from all providers", "Exclusive health and wellness discounts through Blue365"],
+    "costTable": {
+      "_columns": "FEP Blue Focus | FEP Blue Basic | FEP Blue Standard",
+      "rows": {
+        "Preventive care": ["$0"],
+        "Virtual doctor visits": ["$0"],
+        "Primary care doctor": ["$10 per visit for the first 10 primary care and/or specialist visits for each person on your plan", "$35", "$30"],
+        "Specialists": ["$50", "$40"],
+        "Urgent care centers": ["$25", "$50", "$30"],
+        "Chiropractic care": ["$25 for up to 10 total visits per year", "$35 for up to 20 total visits per year", "$30 for up to 12 total visits per year"],
+        "Acupuncture care": ["$35 for up to 12 total visits per year", "15% for up to 24 total visits per year"],
+        "Maternity care & family planning": ["$3,000 for maternity care", "$0 for doctor's visits", "$0 for delivery at Blue Distinction Centers", "$500 for delivery at all other facilities", "$0 for maternity care", "15% of up to $25,000 for IVF"],
+        "Inpatient admission": ["30%", "$500 per day; up to $3,500 per admission", "$450 per admission"],
+        "Outpatient care": ["30%", "$250 per day per facility", "15%"],
+        "Surgeons": ["30%", "$150 per surgeon in an office", "$200 per surgeon in other settings", "15%"],
+        "ER (Accidental injury)": ["$0 within 72 hours of injury", "$500 per day per facility"],
+        "ER (Medical emergency)": ["30%", "$500 per day per facility", "15%"],
+        "Lab work": ["$0 for first 10 specific lab tests", "20%", "15%"],
+        "Diagnostic services": ["30%", "$100 in an office", "$250 in a hospital", "15%"]
+      },
+      "notes": ["If you have Medicare primary or receive care overseas, different cost share amounts may apply."]
+    },
+    "mpdp": {
+      "pshbHeading": "Take a Closer Look at FEP Medicare Prescription Drug Program for PSHB",
+      "fehbHeading": "Take a Closer Look at FEP Medicare Prescription Drug Program for FEHB",
+      "intro": "Eligible members with Medicare get lower out-of-pocket costs for higher cost drugs and additional approved prescription drugs in some tiers than the traditional pharmacy benefit.",
+      "columns": { "focusOption": "FEP Blue Focus MPDP Benefits", "basicOption": "FEP Blue Basic MPDP Benefits", "standardOption": "FEP Blue Standard MPDP Benefits" },
+      "rows": {
+        "Retail Pharmacy": { "basicOption": ["Tier 1: $10", "Tier 2: $45", "Tier 3: 50%", "Tier 4: $75"], "standardOption": ["Tier 1: $5", "Tier 2: $35", "Tier 3: 50%", "Tier 4: $60"] },
+        "FEP Mail Service Pharmacy": { "focusOption": ["Not a benefit"], "basicOption": ["Tier 1: $15", "Tier 2: $95", "Tier 3: $175", "Tier 4: $200"], "standardOption": ["Tier 1: $5", "Tier 2: $85", "Tier 3: $125", "Tier 4: $150"] },
+        "Annual pharmacy": { "focusOption": ["$2,400 per member"], "basicOption": ["$2,400 per member"], "standardOption": ["$2,400 per member"] }
+      },
+      "note": "Every time you visit the pharmacy, don't forget to bring both your Medicare Part B card and your FEP card. This will help ensure your claims are processed correctly.",
+      "link": "Learn More About FEP & Medicare"
+    },
+    "responses": ["Your Responses", "To update your information, click the 'Edit' button next to the section you want to change."],
+    "responseSections": ["About You", "Current Needs", "Future Needs", "Prescriptions", "Budget"],
+    "goodNews": {
+      "heading": "Good News! You're Eligible for Additional Coverage.",
+      "dental": ["AskBlue BCBS FEP Dental Plan Finder", "You're eligible for supplemental dental coverage through the Federal Employees Dental and Vision Insurance Program, or FEDVIP.", "Whether you're looking for routine preventive cleanings and X-rays or more in-depth procedures like crowns or bridges, answer a few questions in our tool to see which of our dental plans best fits your oral care needs.", "Find a Dental Plan"],
+      "vision": ["AskBlue BCBS FEP Vision Plan Finder", "You're eligible for supplemental vision coverage through the Federal Employees Dental and Vision Insurance Program, also known as FEDVIP.", "When exploring vision coverage, know that BCBS FEP Vision offers vision plans with comprehensive vision care exams, lens treatments and designer frames. Just answer a few questions to find the vision plan that's right for you.", "Find a Vision Plan"]
+    },
+    "help": [
+      "Have questions about your benefits, claims or coverage?",
+      "Talk to Skye.",
+      "Skye is our AI-powered virtual assistant, available 24/7 to help answer your questions. Call 800-411-BLUE (2583).",
+      "Prefer to speak with a live agent? Our live agents are available weekdays, 8 a.m. to 8 p.m. ET, excluding holidays.",
+      "Contact Us"
+    ]
+  },
+  "pdf": ["Your 2027 Premium", "Enrollment Code", "All About Enrollment", "Your Responses"]
+}

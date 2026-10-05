@@ -73,7 +73,7 @@ export class IntroPage {
 
 
     async navigateToNextPage(){
-        this.btnLetsGetStarted.click();
+        await this.btnLetsGetStarted.click();
     }
 
 

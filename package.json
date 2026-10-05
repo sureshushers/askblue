@@ -12,6 +12,7 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.62.1",
-    "@types/node": "^24.6.1"
+    "@types/node": "^24.6.1",
+    "pdf-parse": "^1.1.1"
   }
 }

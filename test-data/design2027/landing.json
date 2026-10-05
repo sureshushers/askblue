@@ -1,0 +1,22 @@
+{
+  "_source": "Figma board 'BCBS FEP - 2026 AskBlue Plan Finder' (2027 designs), Integrated Landing Page.",
+  "header": [
+    "Medical, Vision and Dental Plans, Tailored to You",
+    "Want to find the right coverage? Just AskBlue",
+    "With a variety of plans to choose from, we make finding the right coverage easy. Based on your eligibility, simply answer a few questions to find the coverage that works best for you. Not a Blue Cross Blue Shield member yet? Don't worry, you can still try out the AskBlue tools to get plan recommendations before you enroll."
+  ],
+  "cards": {
+    "medical": { "title": "AskBlue FEP Medical Plan Finder", "button": "Find a Medical Plan", "host": "askblue.fepblue.org", "availableTo": ["Federal Employees", "Retired Federal Employees", "USPS Employees", "Retired USPS Employees"] },
+    "dental": { "title": "AskBlue BCBS FEP Dental Plan Finder", "button": "Find a Dental Plan", "host": "askblue.bcbsfepdental.com", "availableTo": ["Federal Employees", "Retired Federal Employees", "USPS Employees", "Retired USPS Employees", "Retired Uniformed Service Members"] },
+    "vision": { "title": "AskBlue BCBS FEP Vision Plan Finder", "button": "Find a Vision Plan", "host": "askblue.bcbsfepvision.com", "availableTo": ["Federal Employees", "Retired Federal Employees", "USPS Employees", "Retired USPS Employees", "Retired Uniformed Service Members", "Families of Active Duty Uniformed Service Members"] }
+  },
+  "eligibility": [
+    "Have questions about your eligibility?",
+    "To verify if you're eligible for BCBS FEP's medical plans, visit OPM.gov. Visit BENEFEDS.gov to check your eligibility for BCBS FEP Dental and BCBS FEP Vision."
+  ],
+  "eligibilityLinks": ["OPM.gov", "BENEFEDS.gov"],
+  "footer": [
+    "The Blue Cross and Blue Shield Federal Employee Program, Blue Cross Blue Shield FEP Dental and Blue Cross Blue Shield FEP Vision are all separate, independently operated plans with benefits outlined in each of their respective brochures.",
+    "Blue Cross Blue Shield Association. All rights reserved."
+  ]
+}
