@@ -1,4 +1,5 @@
 import { type Page, type Locator, expect } from "@playwright/test";
+import { BasePage } from "../base.page"
 import content from "../../test-data/vision.content.json";
 
 /**
@@ -8,7 +9,7 @@ import content from "../../test-data/vision.content.json";
  * Disagree"/"Strongly Agree" and would otherwise match multiple score buttons).
  * A score of 6 or 7 is the fourth and final High Option trigger.
  */
-export class VisionCostsPage {
+export class VisionCostsPage extends BasePage {
 
     readonly txtHeader: Locator;
     readonly txtQuestion: Locator;
@@ -16,7 +17,8 @@ export class VisionCostsPage {
 
     readonly btnNext: Locator;
 
-    constructor(public readonly page: Page) {
+    constructor(page: Page) {
+        super(page);
         this.txtHeader = page.getByRole('heading', { name: content.visionCosts.header });
         this.txtQuestion = page.getByText(content.visionCosts.higherPremiumForUnexpectedNeedsQuestion);
         this.txtGlossaryHeading = page.getByRole('heading', { name: content.visionCosts.glossary.heading });
@@ -26,9 +28,8 @@ export class VisionCostsPage {
 
     async selectHigherPremiumForUnexpectedNeeds(score: 1 | 2 | 3 | 4 | 5 | 6 | 7) {
         // Self Only names the scale points ("Strongly Disagree"...); Self+1/Family names them "1"-"7".
-        await this.page.getByRole('radio', { name: this.scaleLabel(score), exact: true })
-            .or(this.page.getByRole('radio', { name: String(score), exact: true }))
-            .click();
+        await this.selectRadio(this.page.getByRole('radio', { name: this.scaleLabel(score), exact: true })
+            .or(this.page.getByRole('radio', { name: String(score), exact: true })));
     }
 
     private scaleLabel(score: 1 | 2 | 3 | 4 | 5 | 6 | 7) {
@@ -45,7 +46,7 @@ export class VisionCostsPage {
     }
 
     async clickNext() {
-        await this.btnNext.click();
+        await this.click(this.btnNext);
     }
 
     async assertHeader() {

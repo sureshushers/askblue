@@ -39,7 +39,7 @@ test('Premium rates match the published rates', { tag: ['@Rates', '@Vision'] }, 
                     await welcomePage.navigateToNextPage(true);
                 }
 
-                await aboutYouPageMember.rdoFederalEmployee.click();
+                await aboutYouPageMember.selectRadio(aboutYouPageMember.rdoFederalEmployee);
                 await { selfOnly: aboutYouPageMember.rdoSelfOnly, selfAndOne: aboutYouPageMember.rdoSelfAndOne, family: aboutYouPageMember.rdoFamily }[coverage].click();
                 await aboutYouPageMember.clickNext();
 
@@ -47,12 +47,12 @@ test('Premium rates match the published rates', { tag: ['@Rates', '@Vision'] }, 
                 else await futureNeedsPage.selectNoneOfTheAbove();
                 await futureNeedsPage.clickNext();
 
-                await framesAndLensesPage.rdoFramesLowerPremiumLowerAllowance.click();
-                await framesAndLensesPage.rdoSpecialtyLensHigherCopaysLowerPremium.click();
+                await framesAndLensesPage.selectRadio(framesAndLensesPage.rdoFramesLowerPremiumLowerAllowance);
+                await framesAndLensesPage.selectRadio(framesAndLensesPage.rdoSpecialtyLensHigherCopaysLowerPremium);
                 await framesAndLensesPage.clickNext();
 
-                await contactLensesPage.rdoLowerAllowanceLowerPremium.click();
-                await contactLensesPage.rdoNoCoverageLowerPremium.click();
+                await contactLensesPage.selectRadio(contactLensesPage.rdoLowerAllowanceLowerPremium);
+                await contactLensesPage.selectRadio(contactLensesPage.rdoNoCoverageLowerPremium);
                 await contactLensesPage.clickNext();
 
                 await visionCostsPage.selectHigherPremiumForUnexpectedNeeds(1);

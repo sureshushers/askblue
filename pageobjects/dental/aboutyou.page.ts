@@ -1,7 +1,8 @@
 import { type Page, type Locator, expect } from "@playwright/test";
+import { BasePage } from "../base.page"
 import content from "../../test-data/dental.content.json";
 
-export class AboutYouPage {
+export class AboutYouPage extends BasePage {
 
     readonly txtHeader: Locator;
     readonly txtSubHeader: Locator;
@@ -30,7 +31,8 @@ export class AboutYouPage {
 
     readonly btnNext: Locator;
 
-    constructor(public readonly page: Page) {
+    constructor(page: Page) {
+        super(page);
         this.txtHeader = page.getByRole('heading', { name: content.aboutYou.header });
         this.txtSubHeader = page.getByText(content.aboutYou.subHeader);
 
@@ -43,7 +45,7 @@ export class AboutYouPage {
 
         this.txtZipCodeQuestion = page.getByText(content.aboutYou.zipCode.question);
         // Single ZIP text input on this page.
-        this.txtZipCode = page.getByRole('textbox');
+        this.txtZipCode = page.getByRole('textbox').describe('ZIP Code');
         this.chkDoNotLiveInUS = page.getByRole('checkbox', { name: content.aboutYou.zipCode.doNotLiveInUS });
 
         this.txtCoverageQuestion = page.getByText(content.aboutYou.coverage.question);
@@ -58,21 +60,21 @@ export class AboutYouPage {
     }
 
     async answerAsFederalEmployeeSelfOnly(zipCode: string) {
-        await this.rdoFederalEmployee.click();
-        await this.txtZipCode.fill(zipCode);
-        await this.rdoSelfOnly.click();
+        await this.selectRadio(this.rdoFederalEmployee);
+        await this.typeText(this.txtZipCode, zipCode);
+        await this.selectRadio(this.rdoSelfOnly);
     }
 
     /** zipCode null ticks "I do not live in the U.S." instead of entering a ZIP. */
     async answerAsFederalEmployee(zipCode: string | null, coverage: 'selfOnly' | 'selfAndOne' | 'family') {
-        await this.rdoFederalEmployee.click();
-        if (zipCode === null) await this.chkDoNotLiveInUS.click();
-        else await this.txtZipCode.fill(zipCode);
-        await { selfOnly: this.rdoSelfOnly, selfAndOne: this.rdoSelfAndOne, family: this.rdoFamily }[coverage].click();
+        await this.selectRadio(this.rdoFederalEmployee);
+        if (zipCode === null) await this.click(this.chkDoNotLiveInUS);
+        else await this.typeText(this.txtZipCode, zipCode);
+        await this.selectRadio({ selfOnly: this.rdoSelfOnly, selfAndOne: this.rdoSelfAndOne, family: this.rdoFamily }[coverage]);
     }
 
     async clickNext() {
-        await this.btnNext.click();
+        await this.click(this.btnNext);
     }
 
     async assertHeader() {
@@ -90,7 +92,7 @@ export class AboutYouPage {
 
         // The ZIP Code and coverage questions only render once an employment
         // status is selected (progressive disclosure), so select one first.
-        await this.rdoFederalEmployee.click();
+        await this.selectRadio(this.rdoFederalEmployee);
 
         await expect.soft(this.txtZipCodeQuestion, 'ZIP Code question text check').toBeVisible();
         await expect.soft(this.txtZipCode, 'ZIP Code text field should be visible.').toBeVisible();

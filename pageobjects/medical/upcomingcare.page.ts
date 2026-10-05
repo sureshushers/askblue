@@ -1,11 +1,12 @@
 import { type Page, type Locator, expect } from "@playwright/test";
+import { BasePage } from "../base.page"
 import content from "../../test-data/medical.content.json"
 
 /**
  * Upcoming Care page (nav tab: "Future Needs") - follows the Health Needs page
  * in the recommendation flow.
  */
-export class UpcomingCarePage {
+export class UpcomingCarePage extends BasePage {
 
     readonly txtHeader: Locator;
 
@@ -24,7 +25,8 @@ export class UpcomingCarePage {
 
     readonly btnNext: Locator;
 
-    constructor(public readonly page: Page) {
+    constructor(page: Page) {
+        super(page);
         this.txtHeader = page.getByText(content.upcomingCare.header);
 
         this.txtSeeingSpecialistQuestion = page.getByText(content.upcomingCare.seeingSpecialistQuestion);
@@ -47,41 +49,41 @@ export class UpcomingCarePage {
     }
 
     async answerAllYes() {
-        await this.rdoSeeingSpecialist.click();
-        await this.rdoUpcomingProcedure.click();
-        await this.rdoGivingBirth.click();
+        await this.selectRadio(this.rdoSeeingSpecialist);
+        await this.selectRadio(this.rdoUpcomingProcedure);
+        await this.selectRadio(this.rdoGivingBirth);
     }
 
     async selectSeeingSpecialistYes() {
-        await this.rdoSeeingSpecialist.click();
+        await this.selectRadio(this.rdoSeeingSpecialist);
     }
 
     async selectSeeingSpecialistNo() {
-        await this.rdoSeeingSpecialistNo.click();
+        await this.selectRadio(this.rdoSeeingSpecialistNo);
     }
 
     async selectUpcomingProcedureYes() {
-        await this.rdoUpcomingProcedure.click();
+        await this.selectRadio(this.rdoUpcomingProcedure);
     }
 
     async selectUpcomingProcedureNo() {
-        await this.rdoUpcomingProcedureNo.click();
+        await this.selectRadio(this.rdoUpcomingProcedureNo);
     }
 
     async selectGivingBirthYes() {
-        await this.rdoGivingBirth.click();
+        await this.selectRadio(this.rdoGivingBirth);
     }
 
     async selectGivingBirthART() {
-        await this.rdoGivingBirthART.click();
+        await this.selectRadio(this.rdoGivingBirthART);
     }
 
     async selectGivingBirthNo() {
-        await this.rdoGivingBirthNo.click();
+        await this.selectRadio(this.rdoGivingBirthNo);
     }
 
     async clickNext() {
-        await this.btnNext.click();
+        await this.click(this.btnNext);
     }
 
     async assertHeader() {

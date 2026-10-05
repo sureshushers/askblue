@@ -1,7 +1,8 @@
 import {type Page, type Locator, expect} from "@playwright/test"
+import { BasePage } from "../base.page"
 import content from "../../test-data/medical.content.json"
 
-export class FooterSection{
+export class FooterSection extends BasePage {
 
     readonly imgLogo;
     readonly lnkFepBlueOrg;
@@ -22,8 +23,8 @@ export class FooterSection{
     readonly lnkInstagram;
     readonly lnkLinkedin;
 
-    constructor(public readonly page:Page){
-        this.page = page;
+    constructor(page: Page) {
+        super(page);
         this.lnkFepBlueOrg = page.locator('li').filter({ hasText: content.footer.fepBlueOrgLink });
         this.lnkBenefitPlans = page.getByRole('link', { name: content.footer.benefitPlansLink });
         this.lnkContactUs = page.getByRole('link', { name: content.footer.contactUsLink });

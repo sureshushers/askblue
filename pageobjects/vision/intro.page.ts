@@ -1,4 +1,5 @@
 import { type Page, type Locator, expect } from "@playwright/test";
+import { BasePage } from "../base.page"
 import content from "../../test-data/vision.content.json";
 
 /**
@@ -6,7 +7,7 @@ import content from "../../test-data/vision.content.json";
  * Get Started button leads into the questions. Member and non-member paths
  * share the same hero header/Get Started button but differ in body copy.
  */
-export class IntroPage {
+export class IntroPage extends BasePage {
 
     readonly txtHeroHeader: Locator;
     readonly txtThankYouMember: Locator;
@@ -14,7 +15,8 @@ export class IntroPage {
     readonly txtConfidentialMessage: Locator;
     readonly btnGetStarted: Locator;
 
-    constructor(public readonly page: Page) {
+    constructor(page: Page) {
+        super(page);
         this.txtHeroHeader = page.getByRole('heading', { name: content.welcome.heroHeader });
         this.txtThankYouMember = page.getByText(content.intro.member.thankYou);
         this.txtThankYouNonMember = page.getByText(content.intro.nonMember.thankYou);
@@ -37,6 +39,6 @@ export class IntroPage {
     }
 
     async clickGetStarted() {
-        await this.btnGetStarted.click();
+        await this.click(this.btnGetStarted);
     }
 }

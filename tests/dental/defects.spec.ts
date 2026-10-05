@@ -20,12 +20,12 @@ test('ASKB-164 Choosing "None of the above" in About You greys out the filled-in
     await aboutYouPageMember.clickNext();
     await futureNeedsPage.selectNoneOfTheAbove();
     await futureNeedsPage.clickNext();
-    await dentalCostsPage.rdoLowerPremiumAnnualMax.click();
+    await dentalCostsPage.selectRadio(dentalCostsPage.rdoLowerPremiumAnnualMax);
     await dentalCostsPage.selectHigherPremiumForUnexpectedNeeds(1);
     await dentalCostsPage.selectFlexibilityToSeeOutOfNetworkDentist(1);
 
     await progressBar.goTo('About You');
-    await aboutYouPageMember.rdoNoneOfTheAbove.click();
+    await aboutYouPageMember.selectRadio(aboutYouPageMember.rdoNoneOfTheAbove);
 
     await progressBar.assertStepDisabled('Future Needs');
     await progressBar.assertStepDisabled('Dental Costs');
@@ -39,11 +39,11 @@ test('ASKB-170 "Your Responses" tells the user to click the Edit link, not an Ed
     await aboutYouPageMember.clickNext();
     await futureNeedsPage.selectNoneOfTheAbove();
     await futureNeedsPage.clickNext();
-    await dentalCostsPage.rdoLowerPremiumAnnualMax.click();
+    await dentalCostsPage.selectRadio(dentalCostsPage.rdoLowerPremiumAnnualMax);
     await dentalCostsPage.selectHigherPremiumForUnexpectedNeeds(1);
     await dentalCostsPage.selectFlexibilityToSeeOutOfNetworkDentist(1);
     await dentalCostsPage.clickNext();
-    await orthodonticsPage.rdoLowerLifetimeMax.click();
+    await orthodonticsPage.selectRadio(orthodonticsPage.rdoLowerLifetimeMax);
     await orthodonticsPage.clickNext();
 
     await expect(page.getByText("click the 'Edit' link next to the section you want to change")).toBeVisible();

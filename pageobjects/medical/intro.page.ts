@@ -1,9 +1,10 @@
 import {expect, type Locator, type Page} from "@playwright/test";
+import { BasePage } from "../base.page"
 import content from "../../test-data/medical.content.json"
 
 import { WelcomePage } from "./welcome.page";
 
-export class IntroPage {
+export class IntroPage extends BasePage {
 
     readonly btnLetsGetStarted;
 
@@ -24,9 +25,8 @@ export class IntroPage {
     readonly txtConfidentialMessageNonMember;
 
 
-    constructor(public readonly page:Page){
-
-        this.page = page;
+    constructor(page: Page) {
+        super(page);
         this.btnLetsGetStarted = page.getByRole('button', { name: content.intro.letsGetStarted })
 
         this.txtHeadLineMember = page.getByRole('heading', { name: content.intro.member.headline });
@@ -73,7 +73,7 @@ export class IntroPage {
 
 
     async navigateToNextPage(){
-        await this.btnLetsGetStarted.click();
+        await this.click(this.btnLetsGetStarted);
     }
 
 

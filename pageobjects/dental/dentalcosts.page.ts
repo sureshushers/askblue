@@ -1,4 +1,5 @@
 import { type Page, type Locator, expect } from "@playwright/test";
+import { BasePage } from "../base.page"
 import content from "../../test-data/dental.content.json";
 
 /**
@@ -17,7 +18,7 @@ import content from "../../test-data/dental.content.json";
  * (mirrors why healthneeds.page.ts on the Medical side scopes via getByLabel
  * first - same "identical option text repeated per question" problem).
  */
-export class DentalCostsPage {
+export class DentalCostsPage extends BasePage {
 
     readonly txtHeader: Locator;
     readonly txtPlanPreferenceQuestion: Locator;
@@ -37,7 +38,8 @@ export class DentalCostsPage {
 
     readonly btnNext: Locator;
 
-    constructor(public readonly page: Page) {
+    constructor(page: Page) {
+        super(page);
         this.txtHeader = page.getByRole('heading', { name: content.dentalCosts.header });
         this.txtPlanPreferenceQuestion = page.getByText(content.dentalCosts.planPreference.question);
         this.rdoLowerPremiumAnnualMax = page.getByRole('radio', { name: content.dentalCosts.planPreference.lowerPremiumAnnualMax });
@@ -67,11 +69,11 @@ export class DentalCostsPage {
         // exact: true matters here - "Agree" is a substring of "Disagree", "Strongly
         // Disagree", "Moderately Disagree" AND "Strongly Agree", so a non-exact match
         // resolves to up to 6 of the 7 score buttons instead of the one intended.
-        await this.scaleButton(this.higherPremiumScale, score).click();
+        await this.click(this.scaleButton(this.higherPremiumScale, score));
     }
 
     async selectFlexibilityToSeeOutOfNetworkDentist(score: 1 | 2 | 3 | 4 | 5 | 6 | 7) {
-        await this.scaleButton(this.flexibilityScale, score).click();
+        await this.click(this.scaleButton(this.flexibilityScale, score));
     }
 
     /** Self Only names the scale points ("Strongly Disagree"...); Self+1/Family names them "1"-"7". */
@@ -94,7 +96,7 @@ export class DentalCostsPage {
     }
 
     async clickNext() {
-        await this.btnNext.click();
+        await this.click(this.btnNext);
     }
 
     async assertHeader() {

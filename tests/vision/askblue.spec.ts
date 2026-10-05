@@ -53,8 +53,8 @@ test('Contact Lenses Page - Questions & Glossary Validation.', { tag: '@ContactL
   await futureNeedsPage.selectNoneOfTheAbove();
   await futureNeedsPage.clickNext();
 
-  await framesAndLensesPage.rdoFramesLowerPremiumLowerAllowance.click();
-  await framesAndLensesPage.rdoSpecialtyLensHigherCopaysLowerPremium.click();
+  await framesAndLensesPage.selectRadio(framesAndLensesPage.rdoFramesLowerPremiumLowerAllowance);
+  await framesAndLensesPage.selectRadio(framesAndLensesPage.rdoSpecialtyLensHigherCopaysLowerPremium);
   await framesAndLensesPage.clickNext();
 
   await contactLensesPage.assertHeader();
@@ -71,12 +71,12 @@ test('Vision Costs Page - Questions & Glossary Validation.', { tag: '@VisionCost
   await futureNeedsPage.selectNoneOfTheAbove();
   await futureNeedsPage.clickNext();
 
-  await framesAndLensesPage.rdoFramesLowerPremiumLowerAllowance.click();
-  await framesAndLensesPage.rdoSpecialtyLensHigherCopaysLowerPremium.click();
+  await framesAndLensesPage.selectRadio(framesAndLensesPage.rdoFramesLowerPremiumLowerAllowance);
+  await framesAndLensesPage.selectRadio(framesAndLensesPage.rdoSpecialtyLensHigherCopaysLowerPremium);
   await framesAndLensesPage.clickNext();
 
-  await contactLensesPage.rdoLowerAllowanceLowerPremium.click();
-  await contactLensesPage.rdoNoCoverageLowerPremium.click();
+  await contactLensesPage.selectRadio(contactLensesPage.rdoLowerAllowanceLowerPremium);
+  await contactLensesPage.selectRadio(contactLensesPage.rdoNoCoverageLowerPremium);
   await contactLensesPage.clickNext();
 
   await visionCostsPage.assertHeader();
@@ -93,12 +93,12 @@ test('Recommendation Page - Cross-sell Links Validation.', { tag: '@Recommendati
   await futureNeedsPage.selectNoneOfTheAbove();
   await futureNeedsPage.clickNext();
 
-  await framesAndLensesPage.rdoFramesLowerPremiumLowerAllowance.click();
-  await framesAndLensesPage.rdoSpecialtyLensHigherCopaysLowerPremium.click();
+  await framesAndLensesPage.selectRadio(framesAndLensesPage.rdoFramesLowerPremiumLowerAllowance);
+  await framesAndLensesPage.selectRadio(framesAndLensesPage.rdoSpecialtyLensHigherCopaysLowerPremium);
   await framesAndLensesPage.clickNext();
 
-  await contactLensesPage.rdoLowerAllowanceLowerPremium.click();
-  await contactLensesPage.rdoNoCoverageLowerPremium.click();
+  await contactLensesPage.selectRadio(contactLensesPage.rdoLowerAllowanceLowerPremium);
+  await contactLensesPage.selectRadio(contactLensesPage.rdoNoCoverageLowerPremium);
   await contactLensesPage.clickNext();
 
   await visionCostsPage.selectHigherPremiumForUnexpectedNeeds(1);

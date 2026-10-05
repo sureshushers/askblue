@@ -1,4 +1,5 @@
 import { type Page, type Locator, expect } from "@playwright/test";
+import { BasePage } from "../base.page"
 import content from "../../test-data/medical.content.json"
 
 export type ResponseSection = 'About You' | 'Current Needs' | 'Future Needs' | 'Prescriptions' | 'Budget';
@@ -6,7 +7,7 @@ export type ResponseSection = 'About You' | 'Current Needs' | 'Future Needs' | '
 /**
  * Results page - shows the recommended plan at the end of the flow.
  */
-export class ResultsPage {
+export class ResultsPage extends BasePage {
 
     readonly txtRecommendedPlanHeading: Locator;
     readonly txtWeRecommend: Locator;
@@ -17,8 +18,8 @@ export class ResultsPage {
     readonly tabPlanOverview: Locator;
     readonly tabCostOptions: Locator;
 
-    constructor(public readonly page: Page) {
-        this.page = page;
+    constructor(page: Page) {
+        super(page);
         this.txtRecommendedPlanHeading = page.locator('h1');
         this.txtWeRecommend = page.getByText(content.recommendation.weRecommend);
         this.lnkFindADentalPlan = page.getByRole('link', { name: 'Find a Dental Plan' });

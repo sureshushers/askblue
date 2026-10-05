@@ -1,11 +1,12 @@
 import { type Page, type Locator, expect } from "@playwright/test";
+import { BasePage } from "../base.page"
 import content from "../../test-data/medical.content.json"
 
 /**
  * Provider Preferences page (nav tab: "Budget") - the final question page in
  * the recommendation flow, leading to the Results page.
  */
-export class ProviderPreferencesPage {
+export class ProviderPreferencesPage extends BasePage {
 
     readonly txtHeader: Locator;
     readonly txtQuestion: Locator;
@@ -17,7 +18,8 @@ export class ProviderPreferencesPage {
 
     readonly btnNext: Locator;
 
-    constructor(public readonly page: Page) {
+    constructor(page: Page) {
+        super(page);
         this.txtHeader = page.getByText(content.providerPreferences.header);
         this.txtQuestion = page.getByText(content.providerPreferences.question);
         // Wording varies by coverage ("I prefer flexible plan with no deductible" vs "We prefer predictable
@@ -32,19 +34,19 @@ export class ProviderPreferencesPage {
     }
 
     async selectFlexibilityToSeeProviders() {
-        await this.rdoFlexibilityToSeeProviders.click();
+        await this.selectRadio(this.rdoFlexibilityToSeeProviders);
     }
 
     async selectNoDeductible() {
-        await this.rdoNoDeductible.click();
+        await this.selectRadio(this.rdoNoDeductible);
     }
 
     async selectLowestPremiums() {
-        await this.rdoLowestPremiums.click();
+        await this.selectRadio(this.rdoLowestPremiums);
     }
 
     async clickNext() {
-        await this.btnNext.click();
+        await this.click(this.btnNext);
     }
 
     async assertHeader() {

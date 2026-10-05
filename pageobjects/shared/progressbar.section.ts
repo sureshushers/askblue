@@ -1,4 +1,5 @@
 import { type Page, type Locator, expect } from "@playwright/test";
+import { BasePage } from "../base.page"
 
 /**
  * Top progress bar / step navigation, shared by the Medical, Dental and Vision sites.
@@ -6,11 +7,12 @@ import { type Page, type Locator, expect } from "@playwright/test";
  * "finished-step" or "disabled-step". A #mobile-nav copy exists in the DOM, and the
  * Vision summary has a plan-comparison <nav>, so scope to the desktop step bar.
  */
-export class ProgressBarSection {
+export class ProgressBarSection extends BasePage {
 
     readonly nav: Locator;
 
-    constructor(public readonly page: Page) {
+    constructor(page: Page) {
+        super(page);
         this.nav = page.locator('nav:not(#mobile-nav)').filter({ hasText: 'About You' });
     }
 
@@ -19,7 +21,7 @@ export class ProgressBarSection {
     }
 
     async goTo(name: string) {
-        await this.step(name).click();
+        await this.click(this.step(name), `the "${name}" step in the progress bar`);
     }
 
     async assertStepDisabled(name: string) {

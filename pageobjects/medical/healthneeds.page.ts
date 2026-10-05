@@ -1,11 +1,12 @@
 import { type Page, type Locator, expect } from "@playwright/test";
+import { BasePage } from "../base.page"
 import content from "../../test-data/medical.content.json"
 
 /**
  * Health Needs page (nav tab: "Current Needs") - follows the AboutYou page in
  * the recommendation flow.
  */
-export class HealthNeedsPage {
+export class HealthNeedsPage extends BasePage {
 
     readonly txtHeader: Locator;
     readonly txtEnrolledQuestion: Locator;
@@ -24,8 +25,8 @@ export class HealthNeedsPage {
 
     readonly btnNext: Locator;
 
-    constructor(public readonly page: Page) {
-        this.page = page;
+    constructor(page: Page) {
+        super(page);
         this.txtHeader = page.getByText(content.healthNeeds.header);
         this.txtEnrolledQuestion = page.getByText(content.healthNeeds.enrolledInProgramQuestion);
         // Self+1/Family coverage rewords both questions ("Are you or anyone in your household...",
@@ -51,36 +52,36 @@ export class HealthNeedsPage {
     }
 
     async answerAllYes() {
-        await this.rdoEnrolledInProgram.click();
-        await this.rdoChronicCondition.click();
+        await this.selectRadio(this.rdoEnrolledInProgram);
+        await this.selectRadio(this.rdoChronicCondition);
     }
 
     async selectMedicareYes() {
-        await this.rdoEnrolledYes.click();
+        await this.selectRadio(this.rdoEnrolledYes);
     }
 
     async selectMedicareNo() {
-        await this.rdoEnrolledNo.click();
+        await this.selectRadio(this.rdoEnrolledNo);
     }
 
     async selectMedicareUnsure() {
-        await this.rdoEnrolledUnsure.click();
+        await this.selectRadio(this.rdoEnrolledUnsure);
     }
 
     async selectChronicConditionFrequent() {
-        await this.rdoChronicFrequentVisits.click();
+        await this.selectRadio(this.rdoChronicFrequentVisits);
     }
 
     async selectChronicConditionAsNeeded() {
-        await this.rdoChronicAsNeeded.click();
+        await this.selectRadio(this.rdoChronicAsNeeded);
     }
 
     async selectChronicConditionNo() {
-        await this.rdoChronicNo.click();
+        await this.selectRadio(this.rdoChronicNo);
     }
 
     async clickNext() {
-        await this.btnNext.click();
+        await this.click(this.btnNext);
     }
 
     async assertHeader() {

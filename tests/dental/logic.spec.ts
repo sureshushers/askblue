@@ -31,12 +31,12 @@ test('Recommendation Flow - Standard Option, no High Option triggers met', { tag
     await futureNeedsPage.selectNoneOfTheAbove();
     await futureNeedsPage.clickNext();
 
-    await dentalCostsPage.rdoLowerPremiumAnnualMax.click();
+    await dentalCostsPage.selectRadio(dentalCostsPage.rdoLowerPremiumAnnualMax);
     await dentalCostsPage.selectHigherPremiumForUnexpectedNeeds(1);
     await dentalCostsPage.selectFlexibilityToSeeOutOfNetworkDentist(1);
     await dentalCostsPage.clickNext();
 
-    await orthodonticsPage.rdoLowerLifetimeMax.click();
+    await orthodonticsPage.selectRadio(orthodonticsPage.rdoLowerLifetimeMax);
     await orthodonticsPage.clickNext();
 
     await resultsPage.assertRecommendedPlan(content.recommendation.standardOption);
@@ -55,12 +55,12 @@ test('Recommendation Flow - High Option, anticipates periodontal/root canal serv
     await futureNeedsPage.selectPeriodontalScaling();
     await futureNeedsPage.clickNext();
 
-    await dentalCostsPage.rdoLowerPremiumAnnualMax.click();
+    await dentalCostsPage.selectRadio(dentalCostsPage.rdoLowerPremiumAnnualMax);
     await dentalCostsPage.selectHigherPremiumForUnexpectedNeeds(1);
     await dentalCostsPage.selectFlexibilityToSeeOutOfNetworkDentist(1);
     await dentalCostsPage.clickNext();
 
-    await orthodonticsPage.rdoLowerLifetimeMax.click();
+    await orthodonticsPage.selectRadio(orthodonticsPage.rdoLowerLifetimeMax);
     await orthodonticsPage.clickNext();
 
     await resultsPage.assertRecommendedPlan(content.recommendation.highOption);
@@ -79,12 +79,12 @@ test('Recommendation Flow - High Option, prefers unlimited-coverage dental plan'
     await futureNeedsPage.selectNoneOfTheAbove();
     await futureNeedsPage.clickNext();
 
-    await dentalCostsPage.rdoHigherPremiumUnlimited.click();
+    await dentalCostsPage.selectRadio(dentalCostsPage.rdoHigherPremiumUnlimited);
     await dentalCostsPage.selectHigherPremiumForUnexpectedNeeds(1);
     await dentalCostsPage.selectFlexibilityToSeeOutOfNetworkDentist(1);
     await dentalCostsPage.clickNext();
 
-    await orthodonticsPage.rdoLowerLifetimeMax.click();
+    await orthodonticsPage.selectRadio(orthodonticsPage.rdoLowerLifetimeMax);
     await orthodonticsPage.clickNext();
 
     await resultsPage.assertRecommendedPlan(content.recommendation.highOption);
@@ -103,12 +103,12 @@ test('Recommendation Flow - High Option, strongly agrees on paying more for unex
     await futureNeedsPage.selectNoneOfTheAbove();
     await futureNeedsPage.clickNext();
 
-    await dentalCostsPage.rdoLowerPremiumAnnualMax.click();
+    await dentalCostsPage.selectRadio(dentalCostsPage.rdoLowerPremiumAnnualMax);
     await dentalCostsPage.selectHigherPremiumForUnexpectedNeeds(7);
     await dentalCostsPage.selectFlexibilityToSeeOutOfNetworkDentist(1);
     await dentalCostsPage.clickNext();
 
-    await orthodonticsPage.rdoLowerLifetimeMax.click();
+    await orthodonticsPage.selectRadio(orthodonticsPage.rdoLowerLifetimeMax);
     await orthodonticsPage.clickNext();
 
     await resultsPage.assertRecommendedPlan(content.recommendation.highOption);
@@ -127,12 +127,12 @@ test('Recommendation Flow - High Option, agrees on wanting out-of-network flexib
     await futureNeedsPage.selectNoneOfTheAbove();
     await futureNeedsPage.clickNext();
 
-    await dentalCostsPage.rdoLowerPremiumAnnualMax.click();
+    await dentalCostsPage.selectRadio(dentalCostsPage.rdoLowerPremiumAnnualMax);
     await dentalCostsPage.selectHigherPremiumForUnexpectedNeeds(1);
     await dentalCostsPage.selectFlexibilityToSeeOutOfNetworkDentist(6);
     await dentalCostsPage.clickNext();
 
-    await orthodonticsPage.rdoLowerLifetimeMax.click();
+    await orthodonticsPage.selectRadio(orthodonticsPage.rdoLowerLifetimeMax);
     await orthodonticsPage.clickNext();
 
     await resultsPage.assertRecommendedPlan(content.recommendation.highOption);
@@ -151,12 +151,12 @@ test('Recommendation Flow - High Option, prefers $3,500 lifetime max orthodontic
     await futureNeedsPage.selectNoneOfTheAbove();
     await futureNeedsPage.clickNext();
 
-    await dentalCostsPage.rdoLowerPremiumAnnualMax.click();
+    await dentalCostsPage.selectRadio(dentalCostsPage.rdoLowerPremiumAnnualMax);
     await dentalCostsPage.selectHigherPremiumForUnexpectedNeeds(1);
     await dentalCostsPage.selectFlexibilityToSeeOutOfNetworkDentist(1);
     await dentalCostsPage.clickNext();
 
-    await orthodonticsPage.rdoHigherLifetimeMax.click();
+    await orthodonticsPage.selectRadio(orthodonticsPage.rdoHigherLifetimeMax);
     await orthodonticsPage.clickNext();
 
     await resultsPage.assertRecommendedPlan(content.recommendation.highOption);

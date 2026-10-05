@@ -1,4 +1,5 @@
 import { type Page, type Locator, expect } from "@playwright/test";
+import { BasePage } from "../base.page"
 import content from "../../test-data/vision.content.json";
 
 /**
@@ -12,7 +13,7 @@ import content from "../../test-data/vision.content.json";
  * alone is ambiguous. Scope through getByRole('group', ...), whose accessible
  * name comes from the fieldset's own legend, to disambiguate.
  */
-export class FramesAndLensesPage {
+export class FramesAndLensesPage extends BasePage {
 
     readonly txtHeader: Locator;
     readonly txtFramesQuestion: Locator;
@@ -29,7 +30,8 @@ export class FramesAndLensesPage {
 
     readonly btnNext: Locator;
 
-    constructor(public readonly page: Page) {
+    constructor(page: Page) {
+        super(page);
         this.txtHeader = page.getByRole('heading', { name: content.framesAndLenses.header });
         this.txtFramesQuestion = page.getByText(content.framesAndLenses.framesPreference.question);
         this.txtSpecialtyLensQuestion = page.getByText(content.framesAndLenses.specialtyLensPreference.question);
@@ -50,7 +52,7 @@ export class FramesAndLensesPage {
     }
 
     async clickNext() {
-        await this.btnNext.click();
+        await this.click(this.btnNext);
     }
 
     async assertHeader() {

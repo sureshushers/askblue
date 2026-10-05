@@ -45,12 +45,12 @@ async function toSummary(page: Page, plan: Plan) {
     await (plan === 'highOption' ? future.selectPeriodontalScaling() : future.selectNoneOfTheAbove());
     await future.clickNext();
 
-    await costs.rdoLowerPremiumAnnualMax.click();
+    await costs.selectRadio(costs.rdoLowerPremiumAnnualMax);
     await costs.selectHigherPremiumForUnexpectedNeeds(1);
     await costs.selectFlexibilityToSeeOutOfNetworkDentist(1);
     await costs.clickNext();
 
-    await ortho.rdoLowerLifetimeMax.click();
+    await ortho.selectRadio(ortho.rdoLowerLifetimeMax);
     await ortho.clickNext();
 
     await expect(page.locator('h1'), `Flow should recommend ${design.summary.plans[plan].name}`).toContainText(design.summary.plans[plan].name);

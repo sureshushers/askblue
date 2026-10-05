@@ -166,3 +166,23 @@ DESIGN_SOURCE=pageproof npx playwright test --project=vision --grep @Design2027
 ```
 
 Open conflicts: `defects/design2027-source-conflicts.md`.
+
+## Page object actions (BasePage)
+
+Every page object and section extends `pageobjects/base.page.ts`. Use its
+actions instead of calling `.click()` / `.fill()` on locators, so each action is
+a readable step in the HTML report and trace:
+
+| Call | Step in the report |
+|------|--------------------|
+| `await this.click(this.btnNext)` | User clicks on the "Next" button |
+| `await this.selectRadio(this.rdoSelfAndOne)` | User selects the "Self + One" radio button |
+| `await this.check(this.chkDoNotLiveInUS)` | User checks the "I do not live in the U.S." checkbox |
+| `await this.typeText(this.txtZipCode, '60611')` | User types "60611" into the "ZIP Code" field |
+| `await this.selectOption(this.ddlAgency, 'Energy')` | User selects "Energy" from the "Agency" dropdown |
+
+The element's name and type come from the locator (`getByRole('radio', { name })`
+etc.). For a locator without an accessible name, add `.describe('ZIP Code')` where
+it is defined, or pass a name: `this.click(locator, 'the first question group')`.
+Tests can call the same actions on a page object, e.g.
+`await aboutYou.selectRadio(aboutYou.rdoSelfOnly)`.

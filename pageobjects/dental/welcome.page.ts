@@ -1,7 +1,8 @@
 import { type Page, type Locator, expect } from "@playwright/test";
+import { BasePage } from "../base.page"
 import content from "../../test-data/dental.content.json";
 
-export class WelcomePage {
+export class WelcomePage extends BasePage {
 
     readonly btnYesImAMember: Locator;
     readonly btnNoImNotAMember: Locator;
@@ -10,7 +11,8 @@ export class WelcomePage {
     readonly txtSecondaryHeader: Locator;
     readonly txtMemberQuestion: Locator;
 
-    constructor(public readonly page: Page) {
+    constructor(page: Page) {
+        super(page);
         this.txtHeroHeader = page.getByRole('heading', { name: content.welcome.heroHeader });
         this.txtSecondaryHeader = page.getByText(content.welcome.secondaryHeader);
         this.txtMemberQuestion = page.getByText(content.welcome.memberQuestion);
@@ -38,14 +40,14 @@ export class WelcomePage {
 
     async selectMemberStatus(isMember: boolean) {
         if (isMember) {
-            await this.btnYesImAMember.click();
+            await this.click(this.btnYesImAMember);
         } else {
-            await this.btnNoImNotAMember.click();
+            await this.click(this.btnNoImNotAMember);
         }
     }
 
     async navigateToNextPage(isMember: boolean) {
         await this.selectMemberStatus(isMember);
-        await this.btnGetStarted.click();
+        await this.click(this.btnGetStarted);
     }
 }

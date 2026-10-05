@@ -33,12 +33,12 @@ test('Recommendation Flow - Standard Option, no High Option triggers met', { tag
     await futureNeedsPage.selectNoneOfTheAbove();
     await futureNeedsPage.clickNext();
 
-    await framesAndLensesPage.rdoFramesLowerPremiumLowerAllowance.click();
-    await framesAndLensesPage.rdoSpecialtyLensHigherCopaysLowerPremium.click();
+    await framesAndLensesPage.selectRadio(framesAndLensesPage.rdoFramesLowerPremiumLowerAllowance);
+    await framesAndLensesPage.selectRadio(framesAndLensesPage.rdoSpecialtyLensHigherCopaysLowerPremium);
     await framesAndLensesPage.clickNext();
 
-    await contactLensesPage.rdoLowerAllowanceLowerPremium.click();
-    await contactLensesPage.rdoNoCoverageLowerPremium.click();
+    await contactLensesPage.selectRadio(contactLensesPage.rdoLowerAllowanceLowerPremium);
+    await contactLensesPage.selectRadio(contactLensesPage.rdoNoCoverageLowerPremium);
     await contactLensesPage.clickNext();
 
     await visionCostsPage.selectHigherPremiumForUnexpectedNeeds(1);
@@ -61,12 +61,12 @@ test('Recommendation Flow - High Option, anticipates specialty contact lenses', 
     await futureNeedsPage.selectSpecialtyContactLenses();
     await futureNeedsPage.clickNext();
 
-    await framesAndLensesPage.rdoFramesLowerPremiumLowerAllowance.click();
-    await framesAndLensesPage.rdoSpecialtyLensHigherCopaysLowerPremium.click();
+    await framesAndLensesPage.selectRadio(framesAndLensesPage.rdoFramesLowerPremiumLowerAllowance);
+    await framesAndLensesPage.selectRadio(framesAndLensesPage.rdoSpecialtyLensHigherCopaysLowerPremium);
     await framesAndLensesPage.clickNext();
 
-    await contactLensesPage.rdoLowerAllowanceLowerPremium.click();
-    await contactLensesPage.rdoNoCoverageLowerPremium.click();
+    await contactLensesPage.selectRadio(contactLensesPage.rdoLowerAllowanceLowerPremium);
+    await contactLensesPage.selectRadio(contactLensesPage.rdoNoCoverageLowerPremium);
     await contactLensesPage.clickNext();
 
     await visionCostsPage.selectHigherPremiumForUnexpectedNeeds(1);
@@ -89,12 +89,12 @@ test('Recommendation Flow - High Option, prefers lower copays for specialty lens
     await futureNeedsPage.selectNoneOfTheAbove();
     await futureNeedsPage.clickNext();
 
-    await framesAndLensesPage.rdoFramesLowerPremiumLowerAllowance.click();
-    await framesAndLensesPage.rdoSpecialtyLensLowerCopaysHigherPremium.click();
+    await framesAndLensesPage.selectRadio(framesAndLensesPage.rdoFramesLowerPremiumLowerAllowance);
+    await framesAndLensesPage.selectRadio(framesAndLensesPage.rdoSpecialtyLensLowerCopaysHigherPremium);
     await framesAndLensesPage.clickNext();
 
-    await contactLensesPage.rdoLowerAllowanceLowerPremium.click();
-    await contactLensesPage.rdoNoCoverageLowerPremium.click();
+    await contactLensesPage.selectRadio(contactLensesPage.rdoLowerAllowanceLowerPremium);
+    await contactLensesPage.selectRadio(contactLensesPage.rdoNoCoverageLowerPremium);
     await contactLensesPage.clickNext();
 
     await visionCostsPage.selectHigherPremiumForUnexpectedNeeds(1);
@@ -117,12 +117,12 @@ test('Recommendation Flow - High Option, prefers allowance and discounts for spe
     await futureNeedsPage.selectNoneOfTheAbove();
     await futureNeedsPage.clickNext();
 
-    await framesAndLensesPage.rdoFramesLowerPremiumLowerAllowance.click();
-    await framesAndLensesPage.rdoSpecialtyLensHigherCopaysLowerPremium.click();
+    await framesAndLensesPage.selectRadio(framesAndLensesPage.rdoFramesLowerPremiumLowerAllowance);
+    await framesAndLensesPage.selectRadio(framesAndLensesPage.rdoSpecialtyLensHigherCopaysLowerPremium);
     await framesAndLensesPage.clickNext();
 
-    await contactLensesPage.rdoLowerAllowanceLowerPremium.click();
-    await contactLensesPage.rdoAllowanceAndDiscountsHigherPremium.click();
+    await contactLensesPage.selectRadio(contactLensesPage.rdoLowerAllowanceLowerPremium);
+    await contactLensesPage.selectRadio(contactLensesPage.rdoAllowanceAndDiscountsHigherPremium);
     await contactLensesPage.clickNext();
 
     await visionCostsPage.selectHigherPremiumForUnexpectedNeeds(1);
@@ -145,12 +145,12 @@ test('Recommendation Flow - High Option, strongly agrees on paying more for unex
     await futureNeedsPage.selectNoneOfTheAbove();
     await futureNeedsPage.clickNext();
 
-    await framesAndLensesPage.rdoFramesLowerPremiumLowerAllowance.click();
-    await framesAndLensesPage.rdoSpecialtyLensHigherCopaysLowerPremium.click();
+    await framesAndLensesPage.selectRadio(framesAndLensesPage.rdoFramesLowerPremiumLowerAllowance);
+    await framesAndLensesPage.selectRadio(framesAndLensesPage.rdoSpecialtyLensHigherCopaysLowerPremium);
     await framesAndLensesPage.clickNext();
 
-    await contactLensesPage.rdoLowerAllowanceLowerPremium.click();
-    await contactLensesPage.rdoNoCoverageLowerPremium.click();
+    await contactLensesPage.selectRadio(contactLensesPage.rdoLowerAllowanceLowerPremium);
+    await contactLensesPage.selectRadio(contactLensesPage.rdoNoCoverageLowerPremium);
     await contactLensesPage.clickNext();
 
     await visionCostsPage.selectHigherPremiumForUnexpectedNeeds(7);

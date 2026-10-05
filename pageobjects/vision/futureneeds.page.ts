@@ -1,4 +1,5 @@
 import { type Page, type Locator, expect } from "@playwright/test";
+import { BasePage } from "../base.page"
 import content from "../../test-data/vision.content.json";
 
 /**
@@ -8,7 +9,7 @@ import content from "../../test-data/vision.content.json";
  * High Option (the remaining trigger conditions live on Frames & Lenses,
  * Contact Lenses, and Vision Costs).
  */
-export class FutureNeedsPage {
+export class FutureNeedsPage extends BasePage {
 
     readonly txtHeader: Locator;
     readonly txtQuestion: Locator;
@@ -24,7 +25,8 @@ export class FutureNeedsPage {
 
     readonly btnNext: Locator;
 
-    constructor(public readonly page: Page) {
+    constructor(page: Page) {
+        super(page);
         this.txtHeader = page.getByRole('heading', { name: content.futureNeeds.header });
         this.txtQuestion = page.getByText(content.futureNeeds.question);
         this.chkContactLenses = page.getByRole('checkbox', { name: content.futureNeeds.contactLenses, exact: true });
@@ -41,19 +43,19 @@ export class FutureNeedsPage {
     }
 
     async selectNoneOfTheAbove() {
-        await this.chkNoneOfTheAbove.click();
+        await this.click(this.chkNoneOfTheAbove);
     }
 
     async selectSpecialtyContactLenses() {
-        await this.chkSpecialtyContactLenses.click();
+        await this.click(this.chkSpecialtyContactLenses);
     }
 
     async selectSpecialtyLensTreatments() {
-        await this.chkSpecialtyLensTreatments.click();
+        await this.click(this.chkSpecialtyLensTreatments);
     }
 
     async clickNext() {
-        await this.btnNext.click();
+        await this.click(this.btnNext);
     }
 
     async assertHeader() {

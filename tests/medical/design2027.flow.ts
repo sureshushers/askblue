@@ -35,15 +35,15 @@ export async function toSummary(page: Page, member: Member, plan: Plan) {
     await new IntroPage(page).navigateToNextPage();
 
     if (member === 'employedPshb' || member === 'retiredPshb') {
-        await aboutYou.rdoPostalServiceHealth.click();
-        await (employed ? aboutYou.rdoEmployed : aboutYou.rdoRetired).click();
+        await aboutYou.selectRadio(aboutYou.rdoPostalServiceHealth);
+        await aboutYou.selectRadio(employed ? aboutYou.rdoEmployed : aboutYou.rdoRetired);
     } else {
-        await aboutYou.rdoFederalEmployeesHealth.click();
-        await (employed ? aboutYou.rdoEmployed : aboutYou.rdoRetired).click();
+        await aboutYou.selectRadio(aboutYou.rdoFederalEmployeesHealth);
+        await aboutYou.selectRadio(employed ? aboutYou.rdoEmployed : aboutYou.rdoRetired);
         // The design's FEHB example is a Department of Energy employee.
-        if (await aboutYou.rdoDepartmentOfEnengy.isVisible()) await aboutYou.rdoDepartmentOfEnengy.click();
+        if (await aboutYou.rdoDepartmentOfEnengy.isVisible()) await aboutYou.selectRadio(aboutYou.rdoDepartmentOfEnengy);
     }
-    await aboutYou.rodSelfAndOne.click();
+    await aboutYou.selectRadio(aboutYou.rodSelfAndOne);
     await aboutYou.clickNext();
 
     await (employed ? health.selectMedicareNo() : health.selectMedicareYes());

@@ -56,7 +56,7 @@ test('Orthodontics Page - Questions, Links & Glossary Validation.', { tag: '@Ort
   await futureNeedsPage.selectNoneOfTheAbove();
   await futureNeedsPage.clickNext();
 
-  await dentalCostsPage.rdoLowerPremiumAnnualMax.click();
+  await dentalCostsPage.selectRadio(dentalCostsPage.rdoLowerPremiumAnnualMax);
   await dentalCostsPage.selectHigherPremiumForUnexpectedNeeds(1);
   await dentalCostsPage.selectFlexibilityToSeeOutOfNetworkDentist(1);
   await dentalCostsPage.clickNext();
@@ -76,12 +76,12 @@ test('Recommendation Page - Cross-sell Links Validation.', { tag: '@Recommendati
   await futureNeedsPage.selectNoneOfTheAbove();
   await futureNeedsPage.clickNext();
 
-  await dentalCostsPage.rdoLowerPremiumAnnualMax.click();
+  await dentalCostsPage.selectRadio(dentalCostsPage.rdoLowerPremiumAnnualMax);
   await dentalCostsPage.selectHigherPremiumForUnexpectedNeeds(1);
   await dentalCostsPage.selectFlexibilityToSeeOutOfNetworkDentist(1);
   await dentalCostsPage.clickNext();
 
-  await orthodonticsPage.rdoLowerLifetimeMax.click();
+  await orthodonticsPage.selectRadio(orthodonticsPage.rdoLowerLifetimeMax);
   await orthodonticsPage.clickNext();
 
   await resultsPage.assertCrossSellLinks();

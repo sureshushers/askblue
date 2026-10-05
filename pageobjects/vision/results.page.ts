@@ -1,18 +1,20 @@
 import { type Page, expect, type Locator } from "@playwright/test";
+import { BasePage } from "../base.page"
 import content from "../../test-data/vision.content.json";
 
 /**
  * Recommendation page - shows the recommended plan ("Standard Option" or
  * "High Option") at the end of the flow.
  */
-export class ResultsPage {
+export class ResultsPage extends BasePage {
 
     readonly txtRecommendedPlanHeading: Locator;
     readonly txtWeRecommend: Locator;
     readonly lnkFindADentalPlan: Locator;
     readonly lnkFindAMedicalPlan: Locator;
 
-    constructor(public readonly page: Page) {
+    constructor(page: Page) {
+        super(page);
         this.txtRecommendedPlanHeading = page.locator('h1');
         this.txtWeRecommend = page.getByText(content.recommendation.weRecommend);
         this.lnkFindADentalPlan = page.getByRole('link', { name: 'Find a Dental Plan' });

@@ -55,13 +55,13 @@ for (const location of locations) {
                     await futureNeedsPage.selectNoneOfTheAbove();
                     await futureNeedsPage.clickNext();
 
-                    if (plan === 'highOption') await dentalCostsPage.rdoHigherPremiumUnlimited.click();
-                    else await dentalCostsPage.rdoLowerPremiumAnnualMax.click();
+                    if (plan === 'highOption') await dentalCostsPage.selectRadio(dentalCostsPage.rdoHigherPremiumUnlimited);
+                    else await dentalCostsPage.selectRadio(dentalCostsPage.rdoLowerPremiumAnnualMax);
                     await dentalCostsPage.selectHigherPremiumForUnexpectedNeeds(1);
                     await dentalCostsPage.selectFlexibilityToSeeOutOfNetworkDentist(1);
                     await dentalCostsPage.clickNext();
 
-                    await orthodonticsPage.rdoLowerLifetimeMax.click();
+                    await orthodonticsPage.selectRadio(orthodonticsPage.rdoLowerLifetimeMax);
                     await orthodonticsPage.clickNext();
 
                     await expect(resultsPage.txtRecommendedPlanHeading, 'Flow should land on the plan under test.').toContainText(content.recommendation[plan]);

@@ -1,4 +1,5 @@
 import { type Page, type Locator, expect } from "@playwright/test";
+import { BasePage } from "../base.page"
 import content from "../../test-data/dental.content.json";
 
 /**
@@ -6,7 +7,7 @@ import content from "../../test-data/dental.content.json";
  * Selecting the $3,500 lifetime-maximum option is the fifth and last High
  * Option trigger in the AskBlue Dental logic.
  */
-export class OrthodonticsPage {
+export class OrthodonticsPage extends BasePage {
 
     readonly txtHeader: Locator;
     readonly txtQuestion: Locator;
@@ -19,7 +20,8 @@ export class OrthodonticsPage {
 
     readonly btnNext: Locator;
 
-    constructor(public readonly page: Page) {
+    constructor(page: Page) {
+        super(page);
         this.txtHeader = page.getByRole('heading', { name: content.orthodontics.header });
         this.txtQuestion = page.getByText(content.orthodontics.question);
         this.rdoLowerLifetimeMax = page.getByRole('radio', { name: content.orthodontics.lowerPremium });
@@ -33,7 +35,7 @@ export class OrthodonticsPage {
     }
 
     async clickNext() {
-        await this.btnNext.click();
+        await this.click(this.btnNext);
     }
 
     async assertHeader() {

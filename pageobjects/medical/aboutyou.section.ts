@@ -1,9 +1,8 @@
 import {type Page, expect, type Locator} from '@playwright/test'
+import { BasePage } from '../base.page'
 import content from '../../test-data/medical.content.json'
 
-export class AboutYouSection{
-
-    readonly page:Page
+export class AboutYouSection extends BasePage {
     readonly txtEyeBrow:Locator;
     readonly lnkAboutYouTab:Locator;
     readonly txtHeader1:Locator;
@@ -60,8 +59,8 @@ export class AboutYouSection{
 
     readonly btnNext: Locator;
 
-    constructor(page:Page){
-        this.page = page;
+    constructor(page: Page) {
+        super(page);
         this.txtEyeBrow = page.getByText(content.aboutYou.eyeBrow);
         this.txtHeader1 = page.getByText(content.aboutYou.header1);
         this.txtHeader2 = page.getByText(content.aboutYou.header2)
@@ -118,14 +117,14 @@ export class AboutYouSection{
     }
 
     async clickNext(){
-        await this.btnNext.click();
+        await this.click(this.btnNext);
     }
 
     async answerAsFederalEmployeeDoDSelfOnly(){
-        await this.rdoFederalEmployeesHealth.click();
-        await this.rdoEmployed.click();
-        await this.rdoDepartmentOfDefense.click();
-        await this.rdoSelfOnly.click();
+        await this.selectRadio(this.rdoFederalEmployeesHealth);
+        await this.selectRadio(this.rdoEmployed);
+        await this.selectRadio(this.rdoDepartmentOfDefense);
+        await this.selectRadio(this.rdoSelfOnly);
     }
 
     async getAllPageDetails(){
@@ -133,7 +132,7 @@ export class AboutYouSection{
         // page (Program, Employment, Agency, Coverage), so a bare `fieldset` locator
         // resolves to more than one element and violates Playwright's strict mode on
         // `.click()`. Scope to the first group instead of asserting on all of them.
-        await this.page.locator(`fieldset`).first().click()
+        await this.click(this.page.locator(`fieldset`).first(), 'the first question group')
     }
 
     async assertEyeBrow(){
@@ -167,8 +166,8 @@ export class AboutYouSection{
 
         // The Agency question only renders once both the Program and Employment
         // Status questions are answered (it doesn't apply to PSHB/postal employees).
-        await this.rdoFederalEmployeesHealth.click();
-        await this.rdoEmployed.click();
+        await this.selectRadio(this.rdoFederalEmployeesHealth);
+        await this.selectRadio(this.rdoEmployed);
 
         await expect.soft(this.txtAgency, 'Federal Agency Question text check').toBeVisible()
         await expect.soft(this.rdoDepartmentOfDefense, 'Department of Defense radio button should be visible and enabled').toBeVisible()

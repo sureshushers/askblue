@@ -45,12 +45,12 @@ test('Premium rates and enrollment codes match the published rates', { tag: ['@R
                     }
 
                     if (program === 'fehb') {
-                        await aboutyouPageMember.rdoFederalEmployeesHealth.click();
-                        await aboutyouPageMember.rdoEmployed.click();
-                        await aboutyouPageMember.rdoDepartmentOfDefense.click();
+                        await aboutyouPageMember.selectRadio(aboutyouPageMember.rdoFederalEmployeesHealth);
+                        await aboutyouPageMember.selectRadio(aboutyouPageMember.rdoEmployed);
+                        await aboutyouPageMember.selectRadio(aboutyouPageMember.rdoDepartmentOfDefense);
                     } else {
-                        await aboutyouPageMember.rdoPostalServiceHealth.click();
-                        await aboutyouPageMember.rdoEmployed.click();
+                        await aboutyouPageMember.selectRadio(aboutyouPageMember.rdoPostalServiceHealth);
+                        await aboutyouPageMember.selectRadio(aboutyouPageMember.rdoEmployed);
                     }
                     await { selfOnly: aboutyouPageMember.rdoSelfOnly, selfAndOne: aboutyouPageMember.rodSelfAndOne, family: aboutyouPageMember.rdoFamily }[coverage].click();
                     await aboutyouPageMember.clickNext();

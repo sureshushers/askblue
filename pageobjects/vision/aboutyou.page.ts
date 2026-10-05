@@ -1,11 +1,12 @@
 import { type Page, type Locator, expect } from "@playwright/test";
+import { BasePage } from "../base.page"
 import content from "../../test-data/vision.content.json";
 
 /**
  * About You page - unlike the Dental site's equivalent, Vision has no ZIP Code
  * field, but adds a "spouse of an active duty service member" employment option.
  */
-export class AboutYouPage {
+export class AboutYouPage extends BasePage {
 
     readonly txtHeader: Locator;
     readonly txtSubHeader: Locator;
@@ -29,7 +30,8 @@ export class AboutYouPage {
 
     readonly btnNext: Locator;
 
-    constructor(public readonly page: Page) {
+    constructor(page: Page) {
+        super(page);
         this.txtHeader = page.getByRole('heading', { name: content.aboutYou.header });
         this.txtSubHeader = page.getByText(content.aboutYou.subHeader);
 
@@ -54,12 +56,12 @@ export class AboutYouPage {
     }
 
     async answerAsFederalEmployeeSelfOnly() {
-        await this.rdoFederalEmployee.click();
-        await this.rdoSelfOnly.click();
+        await this.selectRadio(this.rdoFederalEmployee);
+        await this.selectRadio(this.rdoSelfOnly);
     }
 
     async clickNext() {
-        await this.btnNext.click();
+        await this.click(this.btnNext);
     }
 
     async assertHeader() {
@@ -79,7 +81,7 @@ export class AboutYouPage {
 
         // The coverage question only renders once an employment status is
         // selected (progressive disclosure), so select one first.
-        await this.rdoFederalEmployee.click();
+        await this.selectRadio(this.rdoFederalEmployee);
 
         await expect.soft(this.txtCoverageQuestion, 'Vision coverage question text check').toBeVisible();
         await expect.soft(this.rdoSelfOnly, 'Self-only coverage radio should be visible and enabled.').toBeVisible();

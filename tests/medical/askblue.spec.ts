@@ -60,10 +60,10 @@ test("Progress -New", {tag:"@NonMemberNavigation"},async({aboutyouPageNonMember}
 })
 
 test('Current Needs Page - Questions & Glossary Validation.', { tag: '@CurrentNeedsPageQuestionsSection' }, async ({ aboutyouPageMember, healthNeedsPage }) => {
-  await aboutyouPageMember.rdoFederalEmployeesHealth.click();
-  await aboutyouPageMember.rdoEmployed.click();
-  await aboutyouPageMember.rdoDepartmentOfDefense.click();
-  await aboutyouPageMember.rdoSelfOnly.click();
+  await aboutyouPageMember.selectRadio(aboutyouPageMember.rdoFederalEmployeesHealth);
+  await aboutyouPageMember.selectRadio(aboutyouPageMember.rdoEmployed);
+  await aboutyouPageMember.selectRadio(aboutyouPageMember.rdoDepartmentOfDefense);
+  await aboutyouPageMember.selectRadio(aboutyouPageMember.rdoSelfOnly);
   await aboutyouPageMember.clickNext();
 
   await healthNeedsPage.assertHeader();
@@ -72,10 +72,10 @@ test('Current Needs Page - Questions & Glossary Validation.', { tag: '@CurrentNe
 });
 
 test('Future Needs Page - Questions Validation.', { tag: '@FutureNeedsPageQuestionsSection' }, async ({ aboutyouPageMember, healthNeedsPage, upcomingCarePage }) => {
-  await aboutyouPageMember.rdoFederalEmployeesHealth.click();
-  await aboutyouPageMember.rdoEmployed.click();
-  await aboutyouPageMember.rdoDepartmentOfDefense.click();
-  await aboutyouPageMember.rdoSelfOnly.click();
+  await aboutyouPageMember.selectRadio(aboutyouPageMember.rdoFederalEmployeesHealth);
+  await aboutyouPageMember.selectRadio(aboutyouPageMember.rdoEmployed);
+  await aboutyouPageMember.selectRadio(aboutyouPageMember.rdoDepartmentOfDefense);
+  await aboutyouPageMember.selectRadio(aboutyouPageMember.rdoSelfOnly);
   await aboutyouPageMember.clickNext();
 
   await healthNeedsPage.answerAllYes();
@@ -86,10 +86,10 @@ test('Future Needs Page - Questions Validation.', { tag: '@FutureNeedsPageQuesti
 });
 
 test('Prescriptions Page - Questions & Glossary Validation.', { tag: '@PrescriptionsPageQuestionsSection' }, async ({ aboutyouPageMember, healthNeedsPage, upcomingCarePage, medicationNeedsPage }) => {
-  await aboutyouPageMember.rdoFederalEmployeesHealth.click();
-  await aboutyouPageMember.rdoEmployed.click();
-  await aboutyouPageMember.rdoDepartmentOfDefense.click();
-  await aboutyouPageMember.rdoSelfOnly.click();
+  await aboutyouPageMember.selectRadio(aboutyouPageMember.rdoFederalEmployeesHealth);
+  await aboutyouPageMember.selectRadio(aboutyouPageMember.rdoEmployed);
+  await aboutyouPageMember.selectRadio(aboutyouPageMember.rdoDepartmentOfDefense);
+  await aboutyouPageMember.selectRadio(aboutyouPageMember.rdoSelfOnly);
   await aboutyouPageMember.clickNext();
 
   await healthNeedsPage.answerAllYes();
@@ -104,10 +104,10 @@ test('Prescriptions Page - Questions & Glossary Validation.', { tag: '@Prescript
 });
 
 test('Budget Page - Questions & Glossary Validation.', { tag: '@BudgetPageQuestionsSection' }, async ({ aboutyouPageMember, healthNeedsPage, upcomingCarePage, medicationNeedsPage, providerPreferencesPage }) => {
-  await aboutyouPageMember.rdoFederalEmployeesHealth.click();
-  await aboutyouPageMember.rdoEmployed.click();
-  await aboutyouPageMember.rdoDepartmentOfDefense.click();
-  await aboutyouPageMember.rdoSelfOnly.click();
+  await aboutyouPageMember.selectRadio(aboutyouPageMember.rdoFederalEmployeesHealth);
+  await aboutyouPageMember.selectRadio(aboutyouPageMember.rdoEmployed);
+  await aboutyouPageMember.selectRadio(aboutyouPageMember.rdoDepartmentOfDefense);
+  await aboutyouPageMember.selectRadio(aboutyouPageMember.rdoSelfOnly);
   await aboutyouPageMember.clickNext();
 
   await healthNeedsPage.answerAllYes();
@@ -127,10 +127,10 @@ test('Budget Page - Questions & Glossary Validation.', { tag: '@BudgetPageQuesti
 test('Recommendation Page - Cross-sell Links Validation.', { tag: '@RecommendationPageLinks' }, async ({
   aboutyouPageMember, healthNeedsPage, upcomingCarePage, medicationNeedsPage, providerPreferencesPage, resultsPage,
 }) => {
-  await aboutyouPageMember.rdoFederalEmployeesHealth.click();
-  await aboutyouPageMember.rdoEmployed.click();
-  await aboutyouPageMember.rdoDepartmentOfDefense.click();
-  await aboutyouPageMember.rdoSelfOnly.click();
+  await aboutyouPageMember.selectRadio(aboutyouPageMember.rdoFederalEmployeesHealth);
+  await aboutyouPageMember.selectRadio(aboutyouPageMember.rdoEmployed);
+  await aboutyouPageMember.selectRadio(aboutyouPageMember.rdoDepartmentOfDefense);
+  await aboutyouPageMember.selectRadio(aboutyouPageMember.rdoSelfOnly);
   await aboutyouPageMember.clickNext();
 
   await healthNeedsPage.answerAllYes();

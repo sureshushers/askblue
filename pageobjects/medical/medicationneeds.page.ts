@@ -1,11 +1,12 @@
 import { type Page, type Locator, expect } from "@playwright/test";
+import { BasePage } from "../base.page"
 import content from "../../test-data/medical.content.json"
 
 /**
  * Medication Needs page (nav tab: "Prescriptions") - follows the Upcoming
  * Care page in the recommendation flow.
  */
-export class MedicationNeedsPage {
+export class MedicationNeedsPage extends BasePage {
 
     readonly txtHeader: Locator;
 
@@ -21,7 +22,8 @@ export class MedicationNeedsPage {
 
     readonly btnNext: Locator;
 
-    constructor(public readonly page: Page) {
+    constructor(page: Page) {
+        super(page);
         this.txtHeader = page.getByText(content.medicationNeeds.header);
 
         this.txtDrugPreferenceQuestion = page.getByText(content.medicationNeeds.drugPreferenceQuestion);
@@ -39,28 +41,28 @@ export class MedicationNeedsPage {
     }
 
     async answerBrandNameAndSpecialty() {
-        await this.rdoBrandNameDrugs.click();
-        await this.rdoSpecialtyDrugs.click();
+        await this.selectRadio(this.rdoBrandNameDrugs);
+        await this.selectRadio(this.rdoSpecialtyDrugs);
     }
 
     async selectBrandNameDrugs() {
-        await this.rdoBrandNameDrugs.click();
+        await this.selectRadio(this.rdoBrandNameDrugs);
     }
 
     async selectGenericDrugs() {
-        await this.rdoGenericDrugs.click();
+        await this.selectRadio(this.rdoGenericDrugs);
     }
 
     async selectSpecialtyDrugsYes() {
-        await this.rdoSpecialtyDrugs.click();
+        await this.selectRadio(this.rdoSpecialtyDrugs);
     }
 
     async selectSpecialtyDrugsNo() {
-        await this.rdoSpecialtyDrugsNo.click();
+        await this.selectRadio(this.rdoSpecialtyDrugsNo);
     }
 
     async clickNext() {
-        await this.btnNext.click();
+        await this.click(this.btnNext);
     }
 
     async assertHeader() {

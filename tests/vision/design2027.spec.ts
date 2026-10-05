@@ -43,19 +43,19 @@ async function toSummary(page: Page, plan: Plan) {
     await welcome.__init__();
     await welcome.navigateToNextPage(true);
 
-    await aboutYou.rdoFederalEmployee.click();
-    await aboutYou.rdoSelfAndOne.click();
+    await aboutYou.selectRadio(aboutYou.rdoFederalEmployee);
+    await aboutYou.selectRadio(aboutYou.rdoSelfAndOne);
     await aboutYou.clickNext();
 
     await (plan === 'highOption' ? future.selectSpecialtyContactLenses() : future.selectNoneOfTheAbove());
     await future.clickNext();
 
-    await frames.rdoFramesLowerPremiumLowerAllowance.click();
-    await frames.rdoSpecialtyLensHigherCopaysLowerPremium.click();
+    await frames.selectRadio(frames.rdoFramesLowerPremiumLowerAllowance);
+    await frames.selectRadio(frames.rdoSpecialtyLensHigherCopaysLowerPremium);
     await frames.clickNext();
 
-    await contacts.rdoLowerAllowanceLowerPremium.click();
-    await contacts.rdoNoCoverageLowerPremium.click();
+    await contacts.selectRadio(contacts.rdoLowerAllowanceLowerPremium);
+    await contacts.selectRadio(contacts.rdoNoCoverageLowerPremium);
     await contacts.clickNext();
 
     await costs.selectHigherPremiumForUnexpectedNeeds(1);

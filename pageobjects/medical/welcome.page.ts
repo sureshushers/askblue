@@ -1,10 +1,11 @@
 import { type Page, type Locator, expect} from "@playwright/test"
+import { BasePage } from "../base.page"
 import content from "../../test-data/medical.content.json"
 import { exactTextRegex } from "../../utils/text"
 
 
 
-export class WelcomePage {
+export class WelcomePage extends BasePage {
 
     readonly btnYesBlueStandard: Locator;
     readonly btnYesBlueBasic:Locator;
@@ -17,9 +18,8 @@ export class WelcomePage {
     readonly txtMemberQuestion:Locator;
     readonly txtHeroHeader: Locator;
 
-    constructor(public readonly page:Page){
-
-        this.page = page;
+    constructor(page: Page) {
+        super(page);
         this.txtHeroHeader = page.locator(`.hero-header`)
         this.btnYesBlueStandard = page.locator('div').filter({ hasText: exactTextRegex(content.welcome.planButtons.blueStandard) });
         this.btnYesBlueBasic = page.locator('div').filter({ hasText: exactTextRegex(content.welcome.planButtons.blueBasic) });
@@ -80,11 +80,11 @@ export class WelcomePage {
   async navigateToNextPage(isMember:boolean){
     try {
       if (isMember){
-        await this.btnYesBlueStandard.click()
+        await this.click(this.btnYesBlueStandard)
       }else{
-        await this.btnNoImNotAMember.click()
+        await this.click(this.btnNoImNotAMember)
       }
-      await this.btnContinue.click();
+      await this.click(this.btnContinue);
 
     } catch (error) {
       console.log(`Error Occured: ${error}`)

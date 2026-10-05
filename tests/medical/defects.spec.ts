@@ -147,7 +147,7 @@ test('ASKB-180 Editing Current Needs locks later steps until the flow is complet
     await providerPreferencesPage.selectLowestPremiums();
     await providerPreferencesPage.clickNext();
 
-    await resultsPage.editLink('Current Needs').click();
+    await resultsPage.click(resultsPage.editLink('Current Needs'));
     await healthNeedsPage.selectChronicConditionFrequent();
 
     // Changing an answer must lock the later steps, so the Summary can't be reached early.
@@ -207,9 +207,9 @@ test('ASKB-191 Switching PSHB to FEHB while editing About You does not blank the
     page, aboutyouPageMember, healthNeedsPage, upcomingCarePage, medicationNeedsPage, providerPreferencesPage, resultsPage, progressBar,
 }) => {
     const pageErrors: string[] = [];
-    await aboutyouPageMember.rdoPostalServiceHealth.click();
-    await aboutyouPageMember.rdoEmployed.click();
-    await aboutyouPageMember.rdoSelfOnly.click();
+    await aboutyouPageMember.selectRadio(aboutyouPageMember.rdoPostalServiceHealth);
+    await aboutyouPageMember.selectRadio(aboutyouPageMember.rdoEmployed);
+    await aboutyouPageMember.selectRadio(aboutyouPageMember.rdoSelfOnly);
     await aboutyouPageMember.clickNext();
     await healthNeedsPage.selectMedicareNo();
     await healthNeedsPage.selectChronicConditionNo();
@@ -227,15 +227,15 @@ test('ASKB-191 Switching PSHB to FEHB while editing About You does not blank the
 
     // The Summary throws "reading 'focus'" on every normal load too, so it isn't this defect.
     page.on('pageerror', e => { if (!e.message.includes("reading 'focus'")) pageErrors.push(e.message); });
-    await resultsPage.editLink('About You').click();
-    await aboutyouPageMember.rdoFederalEmployeesHealth.click();
+    await resultsPage.click(resultsPage.editLink('About You'));
+    await aboutyouPageMember.selectRadio(aboutyouPageMember.rdoFederalEmployeesHealth);
 
     // FEHB needs an agency, so the later steps must lock until it's answered...
     await progressBar.assertStepDisabled('Recommendation');
     await expect(aboutyouPageMember.txtAgency, 'Still on About You, page not blank.').toBeVisible();
 
     // ...and once answered, the Summary must render again.
-    await aboutyouPageMember.rdoDepartmentOfDefense.click();
+    await aboutyouPageMember.selectRadio(aboutyouPageMember.rdoDepartmentOfDefense);
     await aboutyouPageMember.clickNext();
     await healthNeedsPage.clickNext();
     await upcomingCarePage.clickNext();

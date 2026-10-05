@@ -1,7 +1,8 @@
 import { type Page, type Locator, expect } from "@playwright/test";
+import { BasePage } from "../base.page"
 import content from "../../test-data/dental.content.json";
 
-export class FooterSection {
+export class FooterSection extends BasePage {
 
     readonly lnkDomain: Locator;
     readonly lnkPlanOptions: Locator;
@@ -12,7 +13,8 @@ export class FooterSection {
     readonly txtAssociation: Locator;
     readonly txtCopyright: Locator;
 
-    constructor(public readonly page: Page) {
+    constructor(page: Page) {
+        super(page);
         this.lnkDomain = page.getByRole('link', { name: content.footer.domainLink });
         this.lnkPlanOptions = page.getByRole('link', { name: content.footer.planOptionsLink });
         this.lnkContactUs = page.getByRole('link', { name: content.footer.contactUsLink });

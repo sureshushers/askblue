@@ -21,16 +21,16 @@ test('ASKB-124 "No, I\'m not a Member" starts the non-member experience', tags('
 test('ASKB-126 Good News medical box does not call a USPS user an FEHB enrollee', tags('ASKB-126'), async ({
     aboutYouPageMember, futureNeedsPage, framesAndLensesPage, contactLensesPage, visionCostsPage, resultsPage,
 }) => {
-    await aboutYouPageMember.rdoUspsEmployee.click();
-    await aboutYouPageMember.rdoSelfOnly.click();
+    await aboutYouPageMember.selectRadio(aboutYouPageMember.rdoUspsEmployee);
+    await aboutYouPageMember.selectRadio(aboutYouPageMember.rdoSelfOnly);
     await aboutYouPageMember.clickNext();
     await futureNeedsPage.selectNoneOfTheAbove();
     await futureNeedsPage.clickNext();
-    await framesAndLensesPage.rdoFramesLowerPremiumLowerAllowance.click();
-    await framesAndLensesPage.rdoSpecialtyLensHigherCopaysLowerPremium.click();
+    await framesAndLensesPage.selectRadio(framesAndLensesPage.rdoFramesLowerPremiumLowerAllowance);
+    await framesAndLensesPage.selectRadio(framesAndLensesPage.rdoSpecialtyLensHigherCopaysLowerPremium);
     await framesAndLensesPage.clickNext();
-    await contactLensesPage.rdoLowerAllowanceLowerPremium.click();
-    await contactLensesPage.rdoNoCoverageLowerPremium.click();
+    await contactLensesPage.selectRadio(contactLensesPage.rdoLowerAllowanceLowerPremium);
+    await contactLensesPage.selectRadio(contactLensesPage.rdoNoCoverageLowerPremium);
     await contactLensesPage.clickNext();
     await visionCostsPage.selectHigherPremiumForUnexpectedNeeds(1);
     await visionCostsPage.clickNext();
@@ -56,18 +56,18 @@ test('ASKB-135 Choosing "None of the above" while editing About You locks every 
     await aboutYouPageMember.clickNext();
     await futureNeedsPage.selectNoneOfTheAbove();
     await futureNeedsPage.clickNext();
-    await framesAndLensesPage.rdoFramesLowerPremiumLowerAllowance.click();
-    await framesAndLensesPage.rdoSpecialtyLensHigherCopaysLowerPremium.click();
+    await framesAndLensesPage.selectRadio(framesAndLensesPage.rdoFramesLowerPremiumLowerAllowance);
+    await framesAndLensesPage.selectRadio(framesAndLensesPage.rdoSpecialtyLensHigherCopaysLowerPremium);
     await framesAndLensesPage.clickNext();
-    await contactLensesPage.rdoLowerAllowanceLowerPremium.click();
-    await contactLensesPage.rdoNoCoverageLowerPremium.click();
+    await contactLensesPage.selectRadio(contactLensesPage.rdoLowerAllowanceLowerPremium);
+    await contactLensesPage.selectRadio(contactLensesPage.rdoNoCoverageLowerPremium);
     await contactLensesPage.clickNext();
     await visionCostsPage.selectHigherPremiumForUnexpectedNeeds(1);
     await visionCostsPage.clickNext();
     await expect(resultsPage.txtRecommendedPlanHeading).toBeVisible();
 
-    await resultsPage.editLink('About You').click();
-    await aboutYouPageMember.rdoNoneOfTheAbove.click();
+    await resultsPage.click(resultsPage.editLink('About You'));
+    await aboutYouPageMember.selectRadio(aboutYouPageMember.rdoNoneOfTheAbove);
 
     for (const step of ['Future Needs', 'Frames & Lenses', 'Contact Lenses', 'Vision Costs', 'Recommendation']) {
         await progressBar.assertStepDisabled(step);
@@ -82,11 +82,11 @@ test('ASKB-138 Good News boxes describe their own product and the CTA reads "Fin
     await aboutYouPageMember.clickNext();
     await futureNeedsPage.selectNoneOfTheAbove();
     await futureNeedsPage.clickNext();
-    await framesAndLensesPage.rdoFramesLowerPremiumLowerAllowance.click();
-    await framesAndLensesPage.rdoSpecialtyLensHigherCopaysLowerPremium.click();
+    await framesAndLensesPage.selectRadio(framesAndLensesPage.rdoFramesLowerPremiumLowerAllowance);
+    await framesAndLensesPage.selectRadio(framesAndLensesPage.rdoSpecialtyLensHigherCopaysLowerPremium);
     await framesAndLensesPage.clickNext();
-    await contactLensesPage.rdoLowerAllowanceLowerPremium.click();
-    await contactLensesPage.rdoNoCoverageLowerPremium.click();
+    await contactLensesPage.selectRadio(contactLensesPage.rdoLowerAllowanceLowerPremium);
+    await contactLensesPage.selectRadio(contactLensesPage.rdoNoCoverageLowerPremium);
     await contactLensesPage.clickNext();
     await visionCostsPage.selectHigherPremiumForUnexpectedNeeds(1);
     await visionCostsPage.clickNext();
@@ -109,11 +109,11 @@ test('ASKB-145 Vision Costs "5" on the higher-premium scale keeps Standard Optio
     await aboutYouPageMember.clickNext();
     await futureNeedsPage.selectNoneOfTheAbove();
     await futureNeedsPage.clickNext();
-    await framesAndLensesPage.rdoFramesLowerPremiumLowerAllowance.click();
-    await framesAndLensesPage.rdoSpecialtyLensHigherCopaysLowerPremium.click();
+    await framesAndLensesPage.selectRadio(framesAndLensesPage.rdoFramesLowerPremiumLowerAllowance);
+    await framesAndLensesPage.selectRadio(framesAndLensesPage.rdoSpecialtyLensHigherCopaysLowerPremium);
     await framesAndLensesPage.clickNext();
-    await contactLensesPage.rdoLowerAllowanceLowerPremium.click();
-    await contactLensesPage.rdoNoCoverageLowerPremium.click();
+    await contactLensesPage.selectRadio(contactLensesPage.rdoLowerAllowanceLowerPremium);
+    await contactLensesPage.selectRadio(contactLensesPage.rdoNoCoverageLowerPremium);
     await contactLensesPage.clickNext();
     await visionCostsPage.selectHigherPremiumForUnexpectedNeeds(5);
     await visionCostsPage.clickNext();
@@ -130,20 +130,20 @@ test('ASKB-146 Editing About You keeps answered steps reachable until an answer 
     await aboutYouPageMember.clickNext();
     await futureNeedsPage.selectNoneOfTheAbove();
     await futureNeedsPage.clickNext();
-    await framesAndLensesPage.rdoFramesLowerPremiumLowerAllowance.click();
-    await framesAndLensesPage.rdoSpecialtyLensHigherCopaysLowerPremium.click();
+    await framesAndLensesPage.selectRadio(framesAndLensesPage.rdoFramesLowerPremiumLowerAllowance);
+    await framesAndLensesPage.selectRadio(framesAndLensesPage.rdoSpecialtyLensHigherCopaysLowerPremium);
     await framesAndLensesPage.clickNext();
-    await contactLensesPage.rdoLowerAllowanceLowerPremium.click();
-    await contactLensesPage.rdoNoCoverageLowerPremium.click();
+    await contactLensesPage.selectRadio(contactLensesPage.rdoLowerAllowanceLowerPremium);
+    await contactLensesPage.selectRadio(contactLensesPage.rdoNoCoverageLowerPremium);
     await contactLensesPage.clickNext();
     await visionCostsPage.selectHigherPremiumForUnexpectedNeeds(1);
     await visionCostsPage.clickNext();
 
-    await resultsPage.editLink('About You').click();
+    await resultsPage.click(resultsPage.editLink('About You'));
     await progressBar.assertStepEnabled('Future Needs');
     await progressBar.assertStepEnabled('Recommendation');
 
-    await aboutYouPageMember.rdoNoneOfTheAbove.click();
+    await aboutYouPageMember.selectRadio(aboutYouPageMember.rdoNoneOfTheAbove);
     await progressBar.assertStepDisabled('Future Needs');
     await progressBar.assertStepDisabled('Recommendation');
 });

@@ -1,4 +1,5 @@
 import { type Page, type Locator, expect } from "@playwright/test";
+import { BasePage } from "../base.page"
 import content from "../../test-data/vision.content.json";
 
 /**
@@ -10,7 +11,7 @@ import content from "../../test-data/vision.content.json";
  * Same "Not applicable" collision as Frames & Lenses - scoped the same way,
  * through getByRole('group', ...) keyed off each fieldset's legend.
  */
-export class ContactLensesPage {
+export class ContactLensesPage extends BasePage {
 
     readonly txtHeader: Locator;
     readonly txtContactLensQuestion: Locator;
@@ -27,7 +28,8 @@ export class ContactLensesPage {
 
     readonly btnNext: Locator;
 
-    constructor(public readonly page: Page) {
+    constructor(page: Page) {
+        super(page);
         this.txtHeader = page.getByRole('heading', { name: content.contactLenses.header });
         this.txtContactLensQuestion = page.getByText(content.contactLenses.contactLensPreference.question);
         this.txtSpecialtyContactLensQuestion = page.getByText(content.contactLenses.specialtyContactLensPreference.question);
@@ -48,7 +50,7 @@ export class ContactLensesPage {
     }
 
     async clickNext() {
-        await this.btnNext.click();
+        await this.click(this.btnNext);
     }
 
     async assertHeader() {
