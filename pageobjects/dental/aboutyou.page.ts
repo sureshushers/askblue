@@ -63,6 +63,14 @@ export class AboutYouPage {
         await this.rdoSelfOnly.click();
     }
 
+    /** zipCode null ticks "I do not live in the U.S." instead of entering a ZIP. */
+    async answerAsFederalEmployee(zipCode: string | null, coverage: 'selfOnly' | 'selfAndOne' | 'family') {
+        await this.rdoFederalEmployee.click();
+        if (zipCode === null) await this.chkDoNotLiveInUS.click();
+        else await this.txtZipCode.fill(zipCode);
+        await { selfOnly: this.rdoSelfOnly, selfAndOne: this.rdoSelfAndOne, family: this.rdoFamily }[coverage].click();
+    }
+
     async clickNext() {
         await this.btnNext.click();
     }

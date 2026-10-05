@@ -51,11 +51,13 @@ export class DentalCostsPage {
 
         this.txtGlossaryHeading = page.getByRole('heading', { name: content.dentalCosts.glossary.heading });
 
+        // Self+1/Family coverage words these as "My family would rather..."/"My family wants...",
+        // so match the part of each question both wordings share.
         this.higherPremiumScale = page
-            .locator('legend', { hasText: content.dentalCosts.higherPremiumForUnexpectedNeedsQuestion })
+            .locator('legend', { hasText: /rather pay a higher premium to cover any unexpected dental needs/ })
             .locator('xpath=following-sibling::*[1]');
         this.flexibilityScale = page
-            .locator('legend', { hasText: content.dentalCosts.flexibilityOutOfNetworkQuestion })
+            .locator('legend', { hasText: /the flexibility of seeing an out-of-network dentist/ })
             .locator('xpath=following-sibling::*[1]');
 
         this.btnNext = page.getByRole('button', { name: content.common.nextButton });
@@ -65,11 +67,17 @@ export class DentalCostsPage {
         // exact: true matters here - "Agree" is a substring of "Disagree", "Strongly
         // Disagree", "Moderately Disagree" AND "Strongly Agree", so a non-exact match
         // resolves to up to 6 of the 7 score buttons instead of the one intended.
-        await this.higherPremiumScale.getByRole('radio', { name: this.scaleLabel(score), exact: true }).click();
+        await this.scaleButton(this.higherPremiumScale, score).click();
     }
 
     async selectFlexibilityToSeeOutOfNetworkDentist(score: 1 | 2 | 3 | 4 | 5 | 6 | 7) {
-        await this.flexibilityScale.getByRole('radio', { name: this.scaleLabel(score), exact: true }).click();
+        await this.scaleButton(this.flexibilityScale, score).click();
+    }
+
+    /** Self Only names the scale points ("Strongly Disagree"...); Self+1/Family names them "1"-"7". */
+    private scaleButton(scale: Locator, score: 1 | 2 | 3 | 4 | 5 | 6 | 7) {
+        return scale.getByRole('radio', { name: this.scaleLabel(score), exact: true })
+            .or(scale.getByRole('radio', { name: String(score), exact: true }));
     }
 
     private scaleLabel(score: 1 | 2 | 3 | 4 | 5 | 6 | 7) {

@@ -1,0 +1,31 @@
+{
+  "year": 2027,
+  "areas": {
+    "1": {
+      "zip": "75001",
+      "highOption":     { "selfOnly": "$19.51", "selfAndOne": "$39.02", "family": "$58.53" },
+      "standardOption": { "selfOnly": "$10.50", "selfAndOne": "$20.99", "family": "$31.49" }
+    },
+    "2": {
+      "zip": "84101",
+      "highOption":     { "selfOnly": "$21.86", "selfAndOne": "$43.72", "family": "$65.59" },
+      "standardOption": { "selfOnly": "$11.50", "selfAndOne": "$22.99", "family": "$34.49" }
+    },
+    "3": {
+      "zip": "22202",
+      "highOption":     { "selfOnly": "$23.79", "selfAndOne": "$47.57", "family": "$71.36" },
+      "standardOption": { "selfOnly": "$13.06", "selfAndOne": "$26.12", "family": "$39.18" }
+    },
+    "4": {
+      "zip": "80202",
+      "highOption":     { "selfOnly": "$25.77", "selfAndOne": "$51.54", "family": "$77.30" },
+      "standardOption": { "selfOnly": "$14.10", "selfAndOne": "$28.20", "family": "$42.30" }
+    },
+    "5": {
+      "zip": "99501",
+      "highOption":     { "selfOnly": "$28.84", "selfAndOne": "$57.69", "family": "$86.53" },
+      "standardOption": { "selfOnly": "$15.56", "selfAndOne": "$31.13", "family": "$46.69" }
+    }
+  },
+  "international": { "area": "1" }
+}
