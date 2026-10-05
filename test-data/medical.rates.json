@@ -1,36 +1,37 @@
 {
+  "year": 2027,
   "fehb": {
     "standardOption": {
-      "selfOnly": null,
-      "selfAndOne": null,
-      "family": null
+      "selfOnly":   { "code": "104", "biweekly": "$204.65", "monthly": "$443.41" },
+      "selfAndOne": { "code": "106", "biweekly": "$449.89", "monthly": "$974.76" },
+      "family":     { "code": "105", "biweekly": "$496.90", "monthly": "$1,076.61" }
     },
     "basicOption": {
-      "selfOnly": null,
-      "selfAndOne": null,
-      "family": null
+      "selfOnly":   { "code": "111", "biweekly": "$145.46", "monthly": "$315.17" },
+      "selfAndOne": { "code": "113", "biweekly": "$350.48", "monthly": "$759.38" },
+      "family":     { "code": "112", "biweekly": "$387.54", "monthly": "$839.67" }
     },
     "focusOption": {
-      "selfOnly": null,
-      "selfAndOne": null,
-      "family": null
+      "selfOnly":   { "code": "131", "biweekly": "$74.16", "monthly": "$160.69" },
+      "selfAndOne": { "code": "133", "biweekly": "$159.43", "monthly": "$345.44" },
+      "family":     { "code": "132", "biweekly": "$175.35", "monthly": "$379.93" }
     }
   },
   "pshb": {
     "standardOption": {
-      "selfOnly": null,
-      "selfAndOne": null,
-      "family": null
+      "selfOnly":   { "code": "33A", "biweekly": "$139.94", "monthly": "$303.20" },
+      "selfAndOne": { "code": "33B", "biweekly": "$340.28", "monthly": "$737.27" },
+      "family":     { "code": "33C", "biweekly": "$385.46", "monthly": "$835.16" }
     },
     "basicOption": {
-      "selfOnly": null,
-      "selfAndOne": null,
-      "family": null
+      "selfOnly":   { "code": "33D", "biweekly": "$196.30", "monthly": "$425.32" },
+      "selfAndOne": { "code": "33E", "biweekly": "$435.86", "monthly": "$944.36" },
+      "family":     { "code": "33F", "biweekly": "$490.62", "monthly": "$1,063.01" }
     },
     "focusOption": {
-      "selfOnly": null,
-      "selfAndOne": null,
-      "family": null
+      "selfOnly":   { "code": "35A", "biweekly": "$84.17", "monthly": "$182.38" },
+      "selfAndOne": { "code": "35B", "biweekly": "$180.95", "monthly": "$392.07" },
+      "family":     { "code": "35C", "biweekly": "$199.03", "monthly": "$431.24" }
     }
   }
 }

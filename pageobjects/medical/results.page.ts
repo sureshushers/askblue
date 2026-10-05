@@ -37,6 +37,21 @@ export class ResultsPage {
         return this.page.getByRole('heading', { level: 3, name: section, exact: true }).locator('xpath=following-sibling::ul[1]');
     }
 
+    /**
+     * Premium block of the recommended plan's "<Plan> Overview" card, e.g.
+     * "Your 2026 Premium $66.81 Bi-Weekly (Self Only) Enrollment code 131 ...".
+     */
+    async getPremiumOverview() {
+        const card = this.page.locator('div')
+            .filter({ has: this.page.getByRole('heading', { level: 2, name: / Overview$/ }) })
+            .filter({ hasText: 'Enrollment code' })
+            .last();
+        const text = (await card.innerText()).replace(/\s+/g, ' ');
+        const m = text.match(/Your (\d{4}) Premium (\$[\d,.]+) Bi-Weekly \(([^)]+)\) Enrollment code (\w+)/);
+        if (!m) throw new Error(`Premium block not found in overview card: "${text.slice(0, 300)}"`);
+        return { year: Number(m[1]), biweekly: m[2], coverage: m[3], code: m[4] };
+    }
+
     async assertRecommendedPlan(planName: string) {
         await expect.soft(this.txtRecommendedPlanHeading, `Recommended plan heading should mention "${planName}".`).toContainText(planName);
     }

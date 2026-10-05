@@ -20,9 +20,11 @@ export class ProviderPreferencesPage {
     constructor(public readonly page: Page) {
         this.txtHeader = page.getByText(content.providerPreferences.header);
         this.txtQuestion = page.getByText(content.providerPreferences.question);
-        this.rdoFlexibilityToSeeProviders = page.getByRole('radio', { name: content.providerPreferences.flexibilityToSeeProviders });
-        this.rdoNoDeductible = page.getByRole('radio', { name: content.providerPreferences.noDeductible });
-        this.rdoLowestPremiums = page.getByRole('radio', { name: content.providerPreferences.lowestPremiums });
+        // Wording varies by coverage ("I prefer flexible plan with no deductible" vs "We prefer predictable
+        // costs and no deductible"), so match the part every variant shares.
+        this.rdoFlexibilityToSeeProviders = page.getByRole('radio', { name: /flexibility to see both in-network and out-of-network providers/ });
+        this.rdoNoDeductible = page.getByRole('radio', { name: /no deductible/ });
+        this.rdoLowestPremiums = page.getByRole('radio', { name: /the lowest premiums possible/ });
 
         this.txtGlossaryHeading = page.getByRole('heading', { name: content.providerPreferences.glossary.heading });
 

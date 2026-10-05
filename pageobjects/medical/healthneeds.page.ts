@@ -28,18 +28,22 @@ export class HealthNeedsPage {
         this.page = page;
         this.txtHeader = page.getByText(content.healthNeeds.header);
         this.txtEnrolledQuestion = page.getByText(content.healthNeeds.enrolledInProgramQuestion);
-        this.rdoEnrolledInProgram = page.getByLabel(content.healthNeeds.enrolledInProgramLabel).getByRole('radio', { name: 'Yes' });
+        // Self+1/Family coverage rewords both questions ("Are you or anyone in your household...",
+        // "Do you or does anyone on your plan..."), so scope by the part every variant shares.
+        const medicareGroup = page.getByRole('radiogroup', { name: /enroll in Medicare/ });
+        const chronicGroup = page.getByRole('radiogroup', { name: /chronic condition/ });
+        this.rdoEnrolledInProgram = medicareGroup.getByRole('radio', { name: 'Yes' });
         this.rdoEnrolledYes = this.rdoEnrolledInProgram;
-        this.rdoEnrolledNo = page.getByLabel(content.healthNeeds.enrolledInProgramLabel).getByRole('radio', { name: content.healthNeeds.enrolledNo });
-        this.rdoEnrolledUnsure = page.getByLabel(content.healthNeeds.enrolledInProgramLabel).getByRole('radio', { name: content.healthNeeds.enrolledUnsure });
+        this.rdoEnrolledNo = medicareGroup.getByRole('radio', { name: content.healthNeeds.enrolledNo });
+        this.rdoEnrolledUnsure = medicareGroup.getByRole('radio', { name: content.healthNeeds.enrolledUnsure });
 
         this.txtChronicQuestion = page.getByText(content.healthNeeds.chronicConditionQuestion);
         // The chronic-condition question folds visit frequency into the "Yes" answer itself
         // (there's no separate frequent-visits question), so pick that variant specifically.
-        this.rdoChronicCondition = page.getByLabel(content.healthNeeds.chronicConditionLabel).getByRole('radio', { name: content.healthNeeds.chronicConditionFrequentVisits });
+        this.rdoChronicCondition = chronicGroup.getByRole('radio', { name: content.healthNeeds.chronicConditionFrequentVisits });
         this.rdoChronicFrequentVisits = this.rdoChronicCondition;
-        this.rdoChronicAsNeeded = page.getByLabel(content.healthNeeds.chronicConditionLabel).getByRole('radio', { name: content.healthNeeds.chronicConditionAsNeeded });
-        this.rdoChronicNo = page.getByLabel(content.healthNeeds.chronicConditionLabel).getByRole('radio', { name: content.healthNeeds.chronicConditionNo });
+        this.rdoChronicAsNeeded = chronicGroup.getByRole('radio', { name: content.healthNeeds.chronicConditionAsNeeded });
+        this.rdoChronicNo = chronicGroup.getByRole('radio', { name: content.healthNeeds.chronicConditionNo, exact: true });
 
         this.txtGlossaryHeading = page.getByRole('heading', { name: content.healthNeeds.glossary.heading });
 

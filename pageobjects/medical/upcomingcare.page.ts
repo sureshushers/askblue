@@ -29,18 +29,19 @@ export class UpcomingCarePage {
 
         this.txtSeeingSpecialistQuestion = page.getByText(content.upcomingCare.seeingSpecialistQuestion);
         this.rdoSeeingSpecialist = page.getByRole('radio', { name: content.upcomingCare.seeingSpecialistYes });
-        this.rdoSeeingSpecialistNo = page.getByRole('radio', { name: content.upcomingCare.seeingSpecialistNo });
+        // Self+1/Family coverage rewords every answer, but "No" is always the last option in its group.
+        this.rdoSeeingSpecialistNo = page.getByRole('radiogroup', { name: /more than 10 times/ }).getByRole('radio').last();
 
         this.txtUpcomingProcedureQuestion = page.getByText(content.upcomingCare.upcomingProcedureQuestion);
         this.rdoUpcomingProcedure = page.getByRole('radio', { name: content.upcomingCare.upcomingProcedureYes });
-        this.rdoUpcomingProcedureNo = page.getByRole('radio', { name: content.upcomingCare.upcomingProcedureNo });
+        this.rdoUpcomingProcedureNo = page.getByRole('radiogroup', { name: /surger/ }).getByRole('radio').last();
 
         this.txtGivingBirthQuestion = page.getByText(content.upcomingCare.givingBirthQuestion);
         // Two variants exist ("in the next year." vs "...and plan on using Assisted
         // Reproductive Technology"); the plain substring matches both, so pin the exact text.
         this.rdoGivingBirth = page.getByRole('radio', { name: content.upcomingCare.givingBirth });
         this.rdoGivingBirthART = page.getByRole('radio', { name: content.upcomingCare.givingBirthART });
-        this.rdoGivingBirthNo = page.getByRole('radio', { name: content.upcomingCare.givingBirthNo });
+        this.rdoGivingBirthNo = page.getByRole('radiogroup', { name: /giv(e|ing) birth/ }).getByRole('radio').last();
 
         this.btnNext = page.getByRole('button', { name: content.common.nextButton });
     }

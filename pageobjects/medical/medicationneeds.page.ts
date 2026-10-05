@@ -26,11 +26,12 @@ export class MedicationNeedsPage {
 
         this.txtDrugPreferenceQuestion = page.getByText(content.medicationNeeds.drugPreferenceQuestion);
         this.rdoBrandNameDrugs = page.getByRole('radio', { name: content.medicationNeeds.brandNameDrugs });
-        this.rdoGenericDrugs = page.getByRole('radio', { name: content.medicationNeeds.genericDrugs });
+        // Self+1/Family coverage switches "I prefer" to "We prefer" and rewords the specialty answers.
+        this.rdoGenericDrugs = page.getByRole('radio', { name: /prefer to use generic drugs/ });
 
         this.txtSpecialtyDrugsQuestion = page.getByText(content.medicationNeeds.specialtyDrugsQuestion);
-        this.rdoSpecialtyDrugs = page.getByRole('radio', { name: content.medicationNeeds.specialtyDrugs });
-        this.rdoSpecialtyDrugsNo = page.getByRole('radio', { name: content.medicationNeeds.specialtyDrugsNo });
+        this.rdoSpecialtyDrugs = page.getByRole('radiogroup', { name: /specialty drugs/ }).getByRole('radio').first();
+        this.rdoSpecialtyDrugsNo = page.getByRole('radiogroup', { name: /specialty drugs/ }).getByRole('radio').last();
 
         this.txtGlossaryHeading = page.getByRole('heading', { name: content.medicationNeeds.glossary.heading });
 
