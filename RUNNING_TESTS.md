@@ -124,3 +124,23 @@ npx playwright test --project=vision --grep @Regression
 `defects/defect-test-map.csv` lists all 116 defects with where each one is
 covered (or why it isn't yet). Visual/Figma defects are parked in
 `defects/visual-defects.md`.
+
+## 2027 results PDF vs Figma (DSN-42)
+
+`tests/medical/designPdf2027.spec.ts` checks the downloaded results PDF against
+the Figma "Print PDF" frames - one test per frame (plan x member type x
+Open/Closed Season, 22 for medical), tagged `@DesignPdf` + `@DSN-42`.
+Expected content is in `test-data/design2027/pdf/medical.json`; premiums and
+enrollment codes come from `test-data/medical.rates.json`.
+
+```bash
+# live: runs the flow for each frame and downloads the PDF (current season only)
+npx playwright test --project=medical --grep @DesignPdf
+
+# files: check PDFs you already have, named <dir>/medical/<frame>.pdf,
+# e.g. "pdfs/medical/Basic_Retired PSHB_CLOSED.pdf"
+PDF_DESIGN_DIR=./pdfs npx playwright test --project=medical --grep @DesignPdf
+```
+
+Mistakes in the Figma frames themselves are listed in
+`defects/design2027-pdf-defects.md`.

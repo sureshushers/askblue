@@ -101,17 +101,89 @@ export async function downloadResultsPdf(page: Page): Promise<Buffer> {
     return buffer;
 }
 
-/** Plain text of a PDF, normalized the same way as page text. */
-export async function pdfText(buffer: Buffer): Promise<string> {
+/** Plain text and page count of a PDF; text normalized the same way as page text. */
+export async function readPdf(buffer: Buffer): Promise<{ text: string; pages: number }> {
     // Import the library entry directly: pdf-parse's index runs a debug self-test when loaded as a script.
     const { default: pdfParse } = await import('pdf-parse/lib/pdf-parse.js' as string);
-    return normalize((await pdfParse(buffer)).text);
+    const parsed = await pdfParse(buffer);
+    return { text: normalize(parsed.text), pages: parsed.numpages };
 }
+
+/** Plain text of a PDF, normalized the same way as page text. */
+export async function pdfText(buffer: Buffer): Promise<string> {
+    return (await readPdf(buffer)).text;
+}
+
+/**
+ * PDF text layers add or drop spaces at line breaks ("Enrollment Code133"), so PDF
+ * checks compare with all whitespace removed.
+ */
+const squash = (text: string) => normalize(text).replace(/\s+/g, '');
 
 /** Soft-asserts every string appears in the PDF text. */
 export function expectPdfText(text: string, area: string, expected: string[]) {
-    const missing = expected.filter(e => !text.includes(normalize(e)));
+    const pdf = squash(text);
+    const missing = expected.filter(e => !pdf.includes(squash(e)));
     expect.soft(missing, `${area}: design text not found in the PDF`).toEqual([]);
+}
+
+/** Soft-asserts none of the strings appear in the PDF text. */
+export function expectNoPdfText(text: string, area: string, unexpected: string[]) {
+    const pdf = squash(text);
+    const present = unexpected.filter(e => pdf.includes(squash(e)));
+    expect.soft(present, `${area}: text the design does not include was found in the PDF`).toEqual([]);
+}
+
+/** Soft-asserts none of the codes appear as a standalone value (not part of a longer number). */
+export function expectNoPdfCodes(text: string, area: string, codes: string[]) {
+    const present = codes.filter(c => new RegExp(`(?<![0-9])${c}(?![0-9])`).test(text));
+    expect.soft(present, `${area}: codes that don't belong in this PDF were found`).toEqual([]);
+}
+
+/**
+ * Checks a table in the PDF row by row: rows are looked up in order after the table's
+ * heading (`after`), each row's text runs from its label to the next row's label, and
+ * every expected cell must appear in that stretch.
+ */
+export function expectPdfTable(text: string, area: string, rows: Record<string, string[]>, after?: string) {
+    const pdf = squash(text);
+    const labels = Object.keys(rows);
+    let from = after ? Math.max(pdf.indexOf(squash(after)), 0) : 0;
+    const starts = labels.map(label => {
+        const at = pdf.indexOf(squash(label), from);
+        if (at >= 0) from = at + squash(label).length;
+        return at;
+    });
+    const problems: string[] = [];
+    labels.forEach((label, i) => {
+        if (starts[i] < 0) { problems.push(`row missing: "${label}"`); return; }
+        const next = starts.filter(s => s > starts[i]).sort((a, b) => a - b)[0] ?? pdf.length;
+        const row = pdf.slice(starts[i] + squash(label).length, next);
+        for (const cell of rows[label]) {
+            if (!row.includes(squash(cell).replace(/\.$/, ''))) problems.push(`"${label}" row missing: "${cell}"`);
+        }
+    });
+    expect.soft(problems, `${area}: table does not match the design`).toEqual([]);
+}
+
+/** Soft-asserts the markers appear in the PDF in the given (design) order. */
+export function expectPdfOrder(text: string, area: string, markers: string[]) {
+    const pdf = squash(text);
+    const found = markers.map(m => ({ m, at: pdf.indexOf(squash(m)) })).filter(x => x.at >= 0);
+    const outOfOrder = found.filter((x, i) => i > 0 && x.at < found[i - 1].at).map(x => `"${x.m}" comes before "${found[found.indexOf(x) - 1].m}"`);
+    expect.soft(outOfOrder, `${area}: sections are not in the design order`).toEqual([]);
+}
+
+/** What follows each "Best Match" badge in the PDF, matched against the plan names. */
+export function pdfBestMatches(text: string, names: string[]): string[] {
+    const pdf = squash(text);
+    const badge = squash('Best Match');
+    const out: string[] = [];
+    for (let at = pdf.indexOf(badge); at >= 0; at = pdf.indexOf(badge, at + 1)) {
+        const after = pdf.slice(at + badge.length);
+        out.push(names.find(n => after.startsWith(squash(n))) ?? `(not followed by a plan name: "${after.slice(0, 30)}")`);
+    }
+    return out;
 }
 
 /** Replaces window.print with a counter so a print request can be detected without a dialog. */

@@ -1,17 +1,10 @@
 import { test, expect } from "../../fixtures/medical.fixture"
-import type { Page } from "@playwright/test"
 import design from "../../test-data/design2027/medical.json"
 import landing from "../../test-data/design2027/landing.json"
-import { WelcomePage } from "../../pageobjects/medical/welcome.page"
-import { IntroPage } from "../../pageobjects/medical/intro.page"
-import { AboutYouSection } from "../../pageobjects/medical/aboutyou.section"
-import { HealthNeedsPage } from "../../pageobjects/medical/healthneeds.page"
-import { UpcomingCarePage } from "../../pageobjects/medical/upcomingcare.page"
-import { MedicationNeedsPage } from "../../pageobjects/medical/medicationneeds.page"
-import { ProviderPreferencesPage } from "../../pageobjects/medical/providerpreferences.page"
+import { toSummary, isOpenSeason, type Plan } from "./design2027.flow"
 import {
-    expectDesignText, expectNoDesignText, expectDesignTable, resetSession, saveResultsControl,
-    emailModal, downloadResultsPdf, pdfText, expectPdfText, stubPrint, printCalls,
+    expectDesignText, expectNoDesignText, expectDesignTable, saveResultsControl,
+    emailModal, downloadResultsPdf, stubPrint, printCalls,
 } from "../../utils/design"
 
 /**
@@ -25,65 +18,6 @@ import {
  */
 
 const tags = (id: string) => ({ tag: ['@Design2027', `@${id}`, '@Medical'] });
-
-type Member = 'employedFehb' | 'retiredFehb' | 'retiredPshb';
-type Plan = 'focusOption' | 'basicOption' | 'standardOption';
-
-/**
- * Runs the full flow to the Summary page with Self + One coverage (as in the design frames).
- * Plan steering: Standard = takes specialty drugs; Basic = predictable costs/no deductible;
- * Focus = lowest premiums (Focus is only reachable without Medicare, i.e. employed).
- */
-async function toSummary(page: Page, member: Member, plan: Plan) {
-    const welcome = new WelcomePage(page);
-    const aboutYou = new AboutYouSection(page);
-    const health = new HealthNeedsPage(page);
-    const future = new UpcomingCarePage(page);
-    const meds = new MedicationNeedsPage(page);
-    const budget = new ProviderPreferencesPage(page);
-
-    await welcome.__init__();
-    await resetSession(page);
-    await welcome.__init__();
-    await welcome.navigateToNextPage(true);
-    await new IntroPage(page).navigateToNextPage();
-
-    if (member === 'retiredPshb') {
-        await aboutYou.rdoPostalServiceHealth.click();
-        await aboutYou.rdoRetired.click();
-    } else {
-        await aboutYou.rdoFederalEmployeesHealth.click();
-        await (member === 'employedFehb' ? aboutYou.rdoEmployed : aboutYou.rdoRetired).click();
-        // The design's employed example is a Department of Energy employee.
-        if (await aboutYou.rdoDepartmentOfEnengy.isVisible()) await aboutYou.rdoDepartmentOfEnengy.click();
-    }
-    await aboutYou.rodSelfAndOne.click();
-    await aboutYou.clickNext();
-
-    await (member === 'employedFehb' ? health.selectMedicareNo() : health.selectMedicareYes());
-    await health.selectChronicConditionNo();
-    await health.clickNext();
-
-    await future.selectSeeingSpecialistNo();
-    await future.selectUpcomingProcedureNo();
-    await future.selectGivingBirthNo();
-    await future.clickNext();
-
-    await meds.selectGenericDrugs();
-    await (plan === 'standardOption' ? meds.selectSpecialtyDrugsYes() : meds.selectSpecialtyDrugsNo());
-    await meds.clickNext();
-
-    await (plan === 'focusOption' ? budget.selectLowestPremiums() : budget.selectNoDeductible());
-    await budget.clickNext();
-
-    await expect(page.locator('h1'), `Flow should recommend ${design.summary.plans[plan].name}`).toContainText(design.summary.plans[plan].name);
-}
-
-const isOpenSeason = () => {
-    // Open Season 2026 per the design banner: Mon Nov 9 through Mon Dec 14, 2026.
-    const now = new Date();
-    return now >= new Date('2026-11-09T00:00:00-05:00') && now <= new Date('2026-12-14T23:59:59-05:00');
-};
 
 // ---------------------------------------------------------------- Integrated Landing Page
 
@@ -327,12 +261,7 @@ test('DSN-41 Download saves the results as a PDF', tags('DSN-41'), async ({ page
     await downloadResultsPdf(page);
 });
 
-test('DSN-42 Downloaded PDF has the recommended plan, 2027 premium, enrollment code and key sections', tags('DSN-42'), async ({ page }) => {
-    await toSummary(page, 'employedFehb', 'focusOption');
-    const code = (await page.getByText(/Enrollment code/i).first().locator('xpath=..').innerText()).match(/\b(\d{3}|3[35][A-F])\b/)?.[1];
-    const text = await pdfText(await downloadResultsPdf(page));
-    expectPdfText(text, 'Results PDF', [design.summary.plans.focusOption.name, ...design.pdf, ...(code ? [code] : [])]);
-});
+// DSN-42 (PDF content vs the Figma Print PDF frames) lives in designPdf2027.spec.ts.
 
 test('DSN-43 Print opens the browser print dialog', tags('DSN-43'), async ({ page }) => {
     await toSummary(page, 'employedFehb', 'focusOption');

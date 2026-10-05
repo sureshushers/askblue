@@ -1,0 +1,72 @@
+import { expect, type Page } from "@playwright/test"
+import design from "../../test-data/design2027/medical.json"
+import { WelcomePage } from "../../pageobjects/medical/welcome.page"
+import { IntroPage } from "../../pageobjects/medical/intro.page"
+import { AboutYouSection } from "../../pageobjects/medical/aboutyou.section"
+import { HealthNeedsPage } from "../../pageobjects/medical/healthneeds.page"
+import { UpcomingCarePage } from "../../pageobjects/medical/upcomingcare.page"
+import { MedicationNeedsPage } from "../../pageobjects/medical/medicationneeds.page"
+import { ProviderPreferencesPage } from "../../pageobjects/medical/providerpreferences.page"
+import { resetSession } from "../../utils/design"
+
+/** Shared flow for the 2027 design specs (design2027.spec.ts, designPdf2027.spec.ts). */
+
+export type Member = 'employedFehb' | 'retiredFehb' | 'employedPshb' | 'retiredPshb';
+export type Plan = 'focusOption' | 'basicOption' | 'standardOption';
+
+/**
+ * Runs the full flow to the Summary page with Self + One coverage (as in the design frames).
+ * Plan steering: Standard = takes specialty drugs; Basic = predictable costs/no deductible;
+ * Focus = lowest premiums (Focus is only reachable without Medicare, i.e. employed).
+ */
+export async function toSummary(page: Page, member: Member, plan: Plan) {
+    const welcome = new WelcomePage(page);
+    const aboutYou = new AboutYouSection(page);
+    const health = new HealthNeedsPage(page);
+    const future = new UpcomingCarePage(page);
+    const meds = new MedicationNeedsPage(page);
+    const budget = new ProviderPreferencesPage(page);
+    const employed = member === 'employedFehb' || member === 'employedPshb';
+
+    await welcome.__init__();
+    await resetSession(page);
+    await welcome.__init__();
+    await welcome.navigateToNextPage(true);
+    await new IntroPage(page).navigateToNextPage();
+
+    if (member === 'employedPshb' || member === 'retiredPshb') {
+        await aboutYou.rdoPostalServiceHealth.click();
+        await (employed ? aboutYou.rdoEmployed : aboutYou.rdoRetired).click();
+    } else {
+        await aboutYou.rdoFederalEmployeesHealth.click();
+        await (employed ? aboutYou.rdoEmployed : aboutYou.rdoRetired).click();
+        // The design's FEHB example is a Department of Energy employee.
+        if (await aboutYou.rdoDepartmentOfEnengy.isVisible()) await aboutYou.rdoDepartmentOfEnengy.click();
+    }
+    await aboutYou.rodSelfAndOne.click();
+    await aboutYou.clickNext();
+
+    await (employed ? health.selectMedicareNo() : health.selectMedicareYes());
+    await health.selectChronicConditionNo();
+    await health.clickNext();
+
+    await future.selectSeeingSpecialistNo();
+    await future.selectUpcomingProcedureNo();
+    await future.selectGivingBirthNo();
+    await future.clickNext();
+
+    await meds.selectGenericDrugs();
+    await (plan === 'standardOption' ? meds.selectSpecialtyDrugsYes() : meds.selectSpecialtyDrugsNo());
+    await meds.clickNext();
+
+    await (plan === 'focusOption' ? budget.selectLowestPremiums() : budget.selectNoDeductible());
+    await budget.clickNext();
+
+    await expect(page.locator('h1'), `Flow should recommend ${design.summary.plans[plan].name}`).toContainText(design.summary.plans[plan].name);
+}
+
+export const isOpenSeason = () => {
+    // Open Season 2026 per the design banner: Mon Nov 9 through Mon Dec 14, 2026.
+    const now = new Date();
+    return now >= new Date('2026-11-09T00:00:00-05:00') && now <= new Date('2026-12-14T23:59:59-05:00');
+};
