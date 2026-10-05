@@ -33,12 +33,13 @@ export class ContactLensesPage {
         this.txtSpecialtyContactLensQuestion = page.getByText(content.contactLenses.specialtyContactLensPreference.question);
         this.txtGlossaryHeading = page.getByRole('heading', { name: content.contactLenses.glossary.heading });
 
-        const contactLensGroup = page.getByRole('group', { name: content.contactLenses.contactLensPreference.question });
+        // Self+1/Family coverage asks "would you and your family prefer?", so match the shared start of each question.
+        const contactLensGroup = page.getByRole('group', { name: /plan options for contact lenses/ });
         this.rdoLowerAllowanceLowerPremium = contactLensGroup.getByRole('radio', { name: content.contactLenses.contactLensPreference.lowerAllowanceLowerPremium });
         this.rdoHigherAllowanceHigherPremium = contactLensGroup.getByRole('radio', { name: content.contactLenses.contactLensPreference.higherAllowanceHigherPremium });
         this.rdoContactLensNotApplicable = contactLensGroup.getByRole('radio', { name: content.contactLenses.contactLensPreference.notApplicable });
 
-        const specialtyContactLensGroup = page.getByRole('group', { name: content.contactLenses.specialtyContactLensPreference.question });
+        const specialtyContactLensGroup = page.getByRole('group', { name: /plan options for specialty contact lenses/ });
         this.rdoNoCoverageLowerPremium = specialtyContactLensGroup.getByRole('radio', { name: content.contactLenses.specialtyContactLensPreference.noCoverageLowerPremium });
         this.rdoAllowanceAndDiscountsHigherPremium = specialtyContactLensGroup.getByRole('radio', { name: content.contactLenses.specialtyContactLensPreference.allowanceAndDiscountsHigherPremium });
         this.rdoSpecialtyContactLensNotApplicable = specialtyContactLensGroup.getByRole('radio', { name: content.contactLenses.specialtyContactLensPreference.notApplicable });

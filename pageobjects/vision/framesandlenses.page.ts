@@ -35,12 +35,13 @@ export class FramesAndLensesPage {
         this.txtSpecialtyLensQuestion = page.getByText(content.framesAndLenses.specialtyLensPreference.question);
         this.txtGlossaryHeading = page.getByRole('heading', { name: content.framesAndLenses.glossary.heading });
 
-        const framesGroup = page.getByRole('group', { name: content.framesAndLenses.framesPreference.question });
+        // Self+1/Family coverage asks "would you and your family prefer?", so match the shared start of each question.
+        const framesGroup = page.getByRole('group', { name: /plan options for frames/ });
         this.rdoFramesLowerPremiumLowerAllowance = framesGroup.getByRole('radio', { name: content.framesAndLenses.framesPreference.lowerPremiumLowerAllowance });
         this.rdoFramesHigherPremiumHigherAllowance = framesGroup.getByRole('radio', { name: content.framesAndLenses.framesPreference.higherPremiumHigherAllowance });
         this.rdoFramesNotApplicable = framesGroup.getByRole('radio', { name: content.framesAndLenses.framesPreference.notApplicable });
 
-        const specialtyLensGroup = page.getByRole('group', { name: content.framesAndLenses.specialtyLensPreference.question });
+        const specialtyLensGroup = page.getByRole('group', { name: /plan options for specialty lens treatments/ });
         this.rdoSpecialtyLensHigherCopaysLowerPremium = specialtyLensGroup.getByRole('radio', { name: content.framesAndLenses.specialtyLensPreference.higherCopaysLowerPremium });
         this.rdoSpecialtyLensLowerCopaysHigherPremium = specialtyLensGroup.getByRole('radio', { name: content.framesAndLenses.specialtyLensPreference.lowerCopaysHigherPremium });
         this.rdoSpecialtyLensNotApplicable = specialtyLensGroup.getByRole('radio', { name: content.framesAndLenses.specialtyLensPreference.notApplicable });

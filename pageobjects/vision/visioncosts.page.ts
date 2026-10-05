@@ -25,7 +25,10 @@ export class VisionCostsPage {
     }
 
     async selectHigherPremiumForUnexpectedNeeds(score: 1 | 2 | 3 | 4 | 5 | 6 | 7) {
-        await this.page.getByRole('radio', { name: this.scaleLabel(score), exact: true }).click();
+        // Self Only names the scale points ("Strongly Disagree"...); Self+1/Family names them "1"-"7".
+        await this.page.getByRole('radio', { name: this.scaleLabel(score), exact: true })
+            .or(this.page.getByRole('radio', { name: String(score), exact: true }))
+            .click();
     }
 
     private scaleLabel(score: 1 | 2 | 3 | 4 | 5 | 6 | 7) {

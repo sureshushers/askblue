@@ -33,6 +33,21 @@ export class ResultsPage {
         return this.page.getByRole('heading', { level: 2, name: new RegExp(`${plan} Plan Finder`) }).locator('xpath=following-sibling::p[position() <= 2]');
     }
 
+    /**
+     * Premium line of the recommended plan's "<Plan> Overview" card, e.g.
+     * "Your 2026 Premium: $10.68 Bi-weekly (Self & Family)". Vision shows no enrollment code.
+     */
+    async getPremiumOverview() {
+        const card = this.page.locator('div')
+            .filter({ has: this.page.getByRole('heading', { level: 2, name: / Overview$/ }) })
+            .filter({ hasText: 'Premium' })
+            .last();
+        const text = (await card.innerText()).replace(/\s+/g, ' ');
+        const m = text.match(/Your (\d{4}) Premium:? (\$[\d,.]+) Bi-weekly \(([^)]+)\)/i);
+        if (!m) throw new Error(`Premium line not found in overview card: "${text.slice(0, 300)}"`);
+        return { year: Number(m[1]), biweekly: m[2], coverage: m[3] };
+    }
+
     async assertRecommendedPlan(planName: string) {
         await expect.soft(this.txtRecommendedPlanHeading, `Recommended plan heading should mention "${planName}".`).toContainText(planName);
     }

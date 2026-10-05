@@ -1,0 +1,13 @@
+{
+  "year": 2027,
+  "highOption": {
+    "selfOnly":   { "biweekly": "$5.82",  "monthly": "$12.61" },
+    "selfAndOne": { "biweekly": "$11.63", "monthly": "$25.20" },
+    "family":     { "biweekly": "$17.45", "monthly": "$37.81" }
+  },
+  "standardOption": {
+    "selfOnly":   { "biweekly": "$3.56",  "monthly": "$7.71" },
+    "selfAndOne": { "biweekly": "$7.12",  "monthly": "$15.43" },
+    "family":     { "biweekly": "$10.68", "monthly": "$23.14" }
+  }
+}
