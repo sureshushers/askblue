@@ -318,8 +318,8 @@
   ],
 
   "designDefects": [
-    "PDF-D1 Page 2 'How to Enroll' code is 33F in every frame (33F is PSHB Basic Self & Family). It should be the recommended plan's Self + One code (e.g. 133 for FEHB Focus) and match page 1.",
-    "PDF-D2 Page 1 'Enrollment Code' is wrong in every PSHB frame: Focus shows 35C (expected 35B), Basic 33C (expected 33E), Standard 33F (expected 33B). FEHB page 1 codes (133/113/106) are correct.",
+    "PDF-D1 Page 2 'How to Enroll' code is 33F in every frame. 33F is PSHB Standard Self + One, so it is only right in the Standard PSHB frames; every other frame should show the recommended plan's Self + One code, as on page 1 (e.g. 133 for FEHB Focus).",
+    "PDF-D2 Withdrawn 2026-10-05: page 1 PSHB codes (Focus 35C, Basic 33C, Standard 33F) are the correct Self + One codes per the official rates; the earlier rates data had Standard/Basic and Self + One/Family swapped.",
     "PDF-D3 'Learn More About BCBS FEP Blue Focus' appears under the cost table in every Basic and Standard frame; it should name the recommended plan.",
     "PDF-D4 CLOSED frames for Basic and Standard (all member types) use the Open Season intro 'Enrolling is easy...' and the heading 'How to Enroll'; Focus CLOSED frames and the web design use 'Enrollment is currently closed, but you can still learn more...' and 'Have a Qualifying Life Event?'.",
     "PDF-D5 PSHB 'About FEP Blue Basic' typo: 'This plan is a great for people with Medicare...' (also in the web design).",

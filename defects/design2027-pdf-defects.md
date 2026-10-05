@@ -22,8 +22,8 @@ also fail against a PDF built exactly as drawn.
 
 | ID | Where | Design shows | Expected |
 |----|-------|--------------|----------|
-| PDF-D1 | Page 2 "How to Enroll", every frame | `<Plan> 33F` (33F = PSHB Basic, Self & Family) | The recommended plan's Self + One code, same as page 1 |
-| PDF-D2 | Page 1 "Enrollment Code", PSHB frames | Focus 35C, Basic 33C, Standard 33F | Focus 35B, Basic 33E, Standard 33B (`medical.rates.json`); FEHB 133/113/106 are correct |
+| PDF-D1 | Page 2 "How to Enroll", every frame | `<Plan> 33F` (33F = PSHB Standard, Self + One) | The recommended plan's Self + One code, same as page 1 - 33F is only right in the Standard PSHB frames |
+| PDF-D2 | ~~Page 1 "Enrollment Code", PSHB frames~~ | Focus 35C, Basic 33C, Standard 33F | **Withdrawn 2026-10-05** - these are the correct Self + One codes per the official PSHB rates. The earlier rates data had Standard/Basic and Self + One/Family swapped (now fixed in `medical.rates.json`). FEHB 133/113/106 are also correct. |
 | PDF-D3 | Under the cost table, every Basic and Standard frame | "Learn More About BCBS FEP Blue Focus" | "Learn More About BCBS FEP Blue Basic/Standard" |
 | PDF-D4 | Page 2, CLOSED frames for Basic and Standard | Open Season intro "Enrolling is easy..." and heading "How to Enroll" | "Enrollment is currently closed, but you can still learn more..." and "Have a Qualifying Life Event?" (as in Focus CLOSED frames and the web design) |
 | PDF-D5 | PSHB "About FEP Blue Basic" | "This plan is a great for people with Medicare..." | Typo - intended wording needed (also in web design; test matches the design text for now) |
@@ -43,4 +43,4 @@ also fail against a PDF built exactly as drawn.
 
 The checker was validated with two Chromium-rendered sample PDFs for Basic_Retired PSHB_CLOSED:
 one built from the expected content passed; one built as drawn in Figma failed with exactly
-PDF-D1, D2, D3 and D4.
+PDF-D1, D3 and D4 (re-run 2026-10-05 after the PSHB rates fix; page 1 code 33C now passes).
