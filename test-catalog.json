@@ -2,43 +2,365 @@
   {
     "title": "Welcome Page Certification",
     "tag": "@WelcomePage",
-    "file": "askblue.spec.ts",
+    "plan": "dental",
+    "file": "dental/askblue.spec.ts",
+    "line": 5
+  },
+  {
+    "title": "Intro Page - Current Member Certification",
+    "tag": "@IntroPage-Member",
+    "plan": "dental",
+    "file": "dental/askblue.spec.ts",
+    "line": 11
+  },
+  {
+    "title": "Intro Page - Non Member Certification",
+    "tag": "@IntroPage-NonMember",
+    "plan": "dental",
+    "file": "dental/askblue.spec.ts",
+    "line": 16
+  },
+  {
+    "title": "AboutYou Page - Header, Questions & Footer Validation.",
+    "tag": "@AboutYouPageQuestionsSection",
+    "plan": "dental",
+    "file": "dental/askblue.spec.ts",
+    "line": 21
+  },
+  {
+    "title": "Future Needs Page - Questions & Glossary Validation.",
+    "tag": "@FutureNeedsPageQuestionsSection",
+    "plan": "dental",
+    "file": "dental/askblue.spec.ts",
+    "line": 28
+  },
+  {
+    "title": "Dental Costs Page - Questions, Links & Glossary Validation.",
+    "tag": "@DentalCostsPageQuestionsSection",
+    "plan": "dental",
+    "file": "dental/askblue.spec.ts",
+    "line": 37
+  },
+  {
+    "title": "Orthodontics Page - Questions, Links & Glossary Validation.",
+    "tag": "@OrthodonticsPageQuestionsSection",
+    "plan": "dental",
+    "file": "dental/askblue.spec.ts",
+    "line": 50
+  },
+  {
+    "title": "Recommendation Page - Cross-sell Links Validation.",
+    "tag": "@RecommendationPageLinks",
+    "plan": "dental",
+    "file": "dental/askblue.spec.ts",
+    "line": 70
+  },
+  {
+    "title": "Recommendation Flow - Standard Option, no High Option triggers met",
+    "tag": "@RecommendationFlow",
+    "plan": "dental",
+    "file": "dental/logic.spec.ts",
+    "line": 21
+  },
+  {
+    "title": "Recommendation Flow - High Option, anticipates periodontal/root canal services",
+    "tag": "@RecommendationFlow",
+    "plan": "dental",
+    "file": "dental/logic.spec.ts",
+    "line": 45
+  },
+  {
+    "title": "Recommendation Flow - High Option, prefers unlimited-coverage dental plan",
+    "tag": "@RecommendationFlow",
+    "plan": "dental",
+    "file": "dental/logic.spec.ts",
+    "line": 69
+  },
+  {
+    "title": "Recommendation Flow - High Option, strongly agrees on paying more for unexpected needs",
+    "tag": "@RecommendationFlow",
+    "plan": "dental",
+    "file": "dental/logic.spec.ts",
+    "line": 93
+  },
+  {
+    "title": "Recommendation Flow - High Option, agrees on wanting out-of-network flexibility",
+    "tag": "@RecommendationFlow",
+    "plan": "dental",
+    "file": "dental/logic.spec.ts",
+    "line": 117
+  },
+  {
+    "title": "Recommendation Flow - High Option, prefers $3,500 lifetime max orthodontic coverage",
+    "tag": "@RecommendationFlow",
+    "plan": "dental",
+    "file": "dental/logic.spec.ts",
+    "line": 141
+  },
+  {
+    "title": "Welcome Page Certification",
+    "tag": "@WelcomePage",
+    "plan": "medical",
+    "file": "medical/askblue.spec.ts",
     "line": 4
   },
   {
     "title": "Intro Page - Current Member Certification",
     "tag": "@IntroPage-Member",
-    "file": "askblue.spec.ts",
+    "plan": "medical",
+    "file": "medical/askblue.spec.ts",
     "line": 13
   },
   {
     "title": "Intro Page - Non Member Certification",
     "tag": "@IntroPage-NonMember",
-    "file": "askblue.spec.ts",
+    "plan": "medical",
+    "file": "medical/askblue.spec.ts",
     "line": 25
   },
   {
     "title": "AboutYou Page- Header & Footer Validation for an existing member.",
     "tag": "@AboutYouPageHeader",
-    "file": "askblue.spec.ts",
+    "plan": "medical",
+    "file": "medical/askblue.spec.ts",
     "line": 36
   },
   {
     "title": "AboutYou Page- Questions Validation.",
     "tag": "@AboutYouPageQuestionsSection",
-    "file": "askblue.spec.ts",
+    "plan": "medical",
+    "file": "medical/askblue.spec.ts",
     "line": 47
   },
   {
     "title": "Progress -New",
     "tag": "@NonMemberNavigation",
-    "file": "askblue.spec.ts",
+    "plan": "medical",
+    "file": "medical/askblue.spec.ts",
     "line": 56
   },
   {
-    "title": "Recommendation Flow - Blue Standard, DoD employee, self-only",
+    "title": "Current Needs Page - Questions & Glossary Validation.",
+    "tag": "@CurrentNeedsPageQuestionsSection",
+    "plan": "medical",
+    "file": "medical/askblue.spec.ts",
+    "line": 62
+  },
+  {
+    "title": "Future Needs Page - Questions Validation.",
+    "tag": "@FutureNeedsPageQuestionsSection",
+    "plan": "medical",
+    "file": "medical/askblue.spec.ts",
+    "line": 74
+  },
+  {
+    "title": "Prescriptions Page - Questions & Glossary Validation.",
+    "tag": "@PrescriptionsPageQuestionsSection",
+    "plan": "medical",
+    "file": "medical/askblue.spec.ts",
+    "line": 88
+  },
+  {
+    "title": "Budget Page - Questions & Glossary Validation.",
+    "tag": "@BudgetPageQuestionsSection",
+    "plan": "medical",
+    "file": "medical/askblue.spec.ts",
+    "line": 106
+  },
+  {
+    "title": "Recommendation Page - Cross-sell Links Validation.",
+    "tag": "@RecommendationPageLinks",
+    "plan": "medical",
+    "file": "medical/askblue.spec.ts",
+    "line": 127
+  },
+  {
+    "title": "Recommendation Flow - Basic, no triggers met",
     "tag": "@RecommendationFlow",
-    "file": "logic.spec.ts",
-    "line": 15
+    "plan": "medical",
+    "file": "medical/logic.spec.ts",
+    "line": 51
+  },
+  {
+    "title": "Recommendation Flow - Standard, takes specialty drugs",
+    "tag": "@RecommendationFlow",
+    "plan": "medical",
+    "file": "medical/logic.spec.ts",
+    "line": 81
+  },
+  {
+    "title": "Recommendation Flow - Standard, chronic condition with frequent provider visits",
+    "tag": "@RecommendationFlow",
+    "plan": "medical",
+    "file": "medical/logic.spec.ts",
+    "line": 111
+  },
+  {
+    "title": "Recommendation Flow - Standard, brand-name drug preference with specialty drugs",
+    "tag": "@RecommendationFlow",
+    "plan": "medical",
+    "file": "medical/logic.spec.ts",
+    "line": 141
+  },
+  {
+    "title": "Recommendation Flow - Standard, enrolled in Medicare with frequent-visit chronic condition",
+    "tag": "@RecommendationFlow",
+    "plan": "medical",
+    "file": "medical/logic.spec.ts",
+    "line": 171
+  },
+  {
+    "title": "Recommendation Flow - Standard, frequent-visit chronic condition with specialty drugs",
+    "tag": "@RecommendationFlow",
+    "plan": "medical",
+    "file": "medical/logic.spec.ts",
+    "line": 201
+  },
+  {
+    "title": "Recommendation Flow - Standard, giving birth with predictable-costs/no-deductible preference",
+    "tag": "@RecommendationFlow",
+    "plan": "medical",
+    "file": "medical/logic.spec.ts",
+    "line": 231
+  },
+  {
+    "title": "Recommendation Flow - Standard, frequent-visit chronic condition outranks lowest-premium downgrade",
+    "tag": "@RecommendationFlow",
+    "plan": "medical",
+    "file": "medical/logic.spec.ts",
+    "line": 261
+  },
+  {
+    "title": "Recommendation Flow - Basic, upcoming surgery or hospital stay",
+    "tag": "@RecommendationFlow",
+    "plan": "medical",
+    "file": "medical/logic.spec.ts",
+    "line": 291
+  },
+  {
+    "title": "Recommendation Flow - Basic, giving birth with lowest-premium preference",
+    "tag": "@RecommendationFlow",
+    "plan": "medical",
+    "file": "medical/logic.spec.ts",
+    "line": 321
+  },
+  {
+    "title": "Recommendation Flow - Basic, brand-name drug preference without specialty drugs",
+    "tag": "@RecommendationFlow",
+    "plan": "medical",
+    "file": "medical/logic.spec.ts",
+    "line": 351
+  },
+  {
+    "title": "Recommendation Flow - Basic, enrolled in Medicare with lowest-premium preference stays Basic",
+    "tag": "@RecommendationFlow",
+    "plan": "medical",
+    "file": "medical/logic.spec.ts",
+    "line": 381
+  },
+  {
+    "title": "Recommendation Flow - Focus, not on Medicare with no needs and lowest-premium preference",
+    "tag": "@RecommendationFlow",
+    "plan": "medical",
+    "file": "medical/logic.spec.ts",
+    "line": 411
+  },
+  {
+    "title": "Welcome Page Certification",
+    "tag": "@WelcomePage",
+    "plan": "vision",
+    "file": "vision/askblue.spec.ts",
+    "line": 3
+  },
+  {
+    "title": "Intro Page - Current Member Certification",
+    "tag": "@IntroPage-Member",
+    "plan": "vision",
+    "file": "vision/askblue.spec.ts",
+    "line": 9
+  },
+  {
+    "title": "Intro Page - Non Member Certification",
+    "tag": "@IntroPage-NonMember",
+    "plan": "vision",
+    "file": "vision/askblue.spec.ts",
+    "line": 14
+  },
+  {
+    "title": "AboutYou Page - Header, Questions & Footer Validation.",
+    "tag": "@AboutYouPageQuestionsSection",
+    "plan": "vision",
+    "file": "vision/askblue.spec.ts",
+    "line": 19
+  },
+  {
+    "title": "Future Needs Page - Questions & Glossary Validation.",
+    "tag": "@FutureNeedsPageQuestionsSection",
+    "plan": "vision",
+    "file": "vision/askblue.spec.ts",
+    "line": 26
+  },
+  {
+    "title": "Frames & Lenses Page - Questions & Glossary Validation.",
+    "tag": "@FramesAndLensesPageQuestionsSection",
+    "plan": "vision",
+    "file": "vision/askblue.spec.ts",
+    "line": 35
+  },
+  {
+    "title": "Contact Lenses Page - Questions & Glossary Validation.",
+    "tag": "@ContactLensesPageQuestionsSection",
+    "plan": "vision",
+    "file": "vision/askblue.spec.ts",
+    "line": 47
+  },
+  {
+    "title": "Vision Costs Page - Questions & Glossary Validation.",
+    "tag": "@VisionCostsPageQuestionsSection",
+    "plan": "vision",
+    "file": "vision/askblue.spec.ts",
+    "line": 65
+  },
+  {
+    "title": "Recommendation Page - Cross-sell Links Validation.",
+    "tag": "@RecommendationPageLinks",
+    "plan": "vision",
+    "file": "vision/askblue.spec.ts",
+    "line": 87
+  },
+  {
+    "title": "Recommendation Flow - Standard Option, no High Option triggers met",
+    "tag": "@RecommendationFlow",
+    "plan": "vision",
+    "file": "vision/logic.spec.ts",
+    "line": 22
+  },
+  {
+    "title": "Recommendation Flow - High Option, anticipates specialty contact lenses",
+    "tag": "@RecommendationFlow",
+    "plan": "vision",
+    "file": "vision/logic.spec.ts",
+    "line": 50
+  },
+  {
+    "title": "Recommendation Flow - High Option, prefers lower copays for specialty lens treatments",
+    "tag": "@RecommendationFlow",
+    "plan": "vision",
+    "file": "vision/logic.spec.ts",
+    "line": 78
+  },
+  {
+    "title": "Recommendation Flow - High Option, prefers allowance and discounts for specialty contact lenses",
+    "tag": "@RecommendationFlow",
+    "plan": "vision",
+    "file": "vision/logic.spec.ts",
+    "line": 106
+  },
+  {
+    "title": "Recommendation Flow - High Option, strongly agrees on paying more for unexpected needs",
+    "tag": "@RecommendationFlow",
+    "plan": "vision",
+    "file": "vision/logic.spec.ts",
+    "line": 134
   }
 ]
