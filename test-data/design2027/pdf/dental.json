@@ -1,0 +1,152 @@
+{
+  "_source": "Figma board 'BCBS FEP - 2026 AskBlue Plan Finder' (2027 designs), Dental > Summary Page, 'BCBS FEP Dental Plan Finder Print PDF_<Plan>_<OPEN|CLOSED>' frames. Self + One, ZIP 60611. Read 2026-10-05.",
+  "_notes": [
+    "Premiums are $XX.XX placeholders in the design and vary by ZIP; live runs check the PDF shows the premium the Summary page shows.",
+    "Footnote markers are left off expected strings."
+  ],
+  "pages": 5,
+  "plans": {
+    "standardOption": {
+      "name": "Standard Option",
+      "about": [
+        "About Standard Option",
+        "Great for people who mostly need routine checkups, cleanings and occasional fillings - and want to save with a lower monthly premium.",
+        "Coverage for basic, intermediate and major services with a $1,500 annual maximum per person when you see an in-network dentist",
+        "Coverage for orthodontic services with a $2,500 lifetime maximum per person when you see an in-network orthodontist"
+      ]
+    },
+    "highOption": {
+      "name": "High Option",
+      "about": [
+        "About High Option",
+        "Best for people who expect more extensive dental work, like crowns, root canals, implants or braces - and want more coverage to help manage those costs.",
+        "An unlimited annual maximum for covered services when you see an in-network dentist",
+        "Lower cost-share, in or out-of-network",
+        "A $3,500 lifetime maximum per person for orthodontic services"
+      ]
+    }
+  },
+  "sections": {
+    "Page header": ["AskBlue BCBS FEP Dental Plan Finder"],
+    "Overview": [
+      "We recommend:",
+      "Coverage for you and one other person.",
+      "Your 2027 Premium",
+      "Bi-weekly (Self + One)",
+      "Exclusive Health & Wellness Savings for Members",
+      "With Blue365, you get discounts on everything from electric toothbrushes and teeth whitening products to gym memberships and more.",
+      "Download Plan Details",
+      "2027 BCBS FEP Dental Brochure"
+    ],
+    "Enrollment": [
+      "All About Enrollment",
+      "Visit BENEFEDS.gov",
+      "Or click-to-call 1-877-888-FEDS (3337) (TTY: 711) from your mobile phone",
+      "International: 1-571-730-5942",
+      "Select Federal Employees Dental and Vision Insurance Program (FEDVIP), your eligibility group and then follow the instructions to enroll.",
+      "Frequently Asked Questions",
+      "Q: What age can I cover my dependents?",
+      "A: The dependent age rule is set by OPM. Dependents of federal employees are covered up to age 22. Dependents of retired uniformed service members are covered up to age 21 (23 if in school). Under certain circumstances, coverage may continue for disabled children 22 or older who are incapable of self-support.",
+      "Learn More About the Enrollment Process",
+      "See if Your Dentist is in Our Network",
+      "Use our Find a Dentist tool to search our directory of in-network dentists."
+    ],
+    "Plan options": [
+      "Explore Your Plan Options",
+      "Based on your responses, we've highlighted your best plan match. Below, you can explore the out-of-pocket costs for each plan option.",
+      "High Option",
+      "Standard Option",
+      "In-Network",
+      "Out-Of-Network",
+      "Best Match",
+      "Learn More About BCBS FEP Dental Plan Options"
+    ],
+    "Your Responses": [
+      "Your Responses",
+      "To update your information, you can edit your responses in our portal.",
+      "About You",
+      "Future Needs",
+      "Dental Costs",
+      "Orthodontics",
+      "Federal employee",
+      "ZIP Code: 60611",
+      "Coverage for you and one other person"
+    ],
+    "Good News": [
+      "Good News! You're Eligible for Additional Coverage.",
+      "AskBlue BCBS FEP Vision Plan Finder",
+      "You're eligible for supplemental vision coverage through the Federal Employees Dental and Vision Insurance Program, also known as FEDVIP.",
+      "When exploring vision coverage, know that BCBS FEP Vision offers vision plans with comprehensive vision care exams, lens treatments and designer frames. Just answer a few questions to find the vision plan that's right for you.",
+      "Find a Vision Plan",
+      "AskBlue FEP Medical Plan Finder",
+      "You're eligible for medical coverage from the Blue Cross and Blue Shield Service Benefit Plan, also known as the Federal Employee Program.",
+      "From regular checkups and exams to testing and procedures, everyone's medical needs are different. After you answer a few questions, we'll find the right BCBS FEP medical plan for your needs.",
+      "Find a Medical Plan"
+    ],
+    "Have a Question": [
+      "Have a Question?",
+      "We're always here to help. Just give us a call and we'll answer any questions you may have.",
+      "From your mobile phone, you can click-to-call us at 1-855-504-BLUE (2583) (TTY: 711).",
+      "Monday - Friday 8 a.m. to 8 p.m. ET",
+      "Saturday Closed",
+      "Sunday Closed"
+    ],
+    "Disclaimer": [
+      "This is a summary of the many features and benefits of BCBS FEP Dental. For a complete description, please view the benefit brochure.",
+      "The Blue Cross and Blue Shield words and symbols and BCBS FEP Dental are all trademarks owned by Blue Cross Blue Shield Association.",
+      "The Blue Cross Blue Shield Association is an association of independent, locally operated Blue Cross and Blue Shield companies.",
+      "© 2026 Blue Cross Blue Shield Association. All rights reserved."
+    ]
+  },
+  "seasons": {
+    "open": [
+      "Enrolling is easy. Below you'll find enrollment information as well as some commonly asked questions.",
+      "Open Season is here! Enroll today.",
+      "Open Season is Monday, November 9 through midnight ET Monday, December 14, 2026.",
+      "How to Enroll",
+      "As a federal employee, you'll use BENEFEDS, a secure, government-authorized online portal to enroll in BCBS FEP Dental.",
+      "Q: I'm already a member - do I need to re-enroll every year?",
+      "A: No, your coverage will automatically carry over each year unless you decide to make a change.",
+      "Q: When will my new 2027 coverage begin?",
+      "A: If you enroll during Open Season, your 2027 benefits will start on January 1, 2027. There is no waiting period, you can begin using your benefits right away. You'll receive your new BCBS FEP Dental member ID card in the mail in January."
+    ],
+    "closed": [
+      "Enrollment is currently closed, but you can still learn more about your plan options and the enrollment process below.",
+      "Enrollment is currently closed unless you have a qualifying life event.",
+      "Open Season typically runs from the second Monday in November to the second Monday in December each year.",
+      "Have a Qualifying Life Event?",
+      "You can enroll now. As a federal employee, you'll use BENEFEDS, a secure, government-authorized online portal to enroll in BCBS FEP Dental.",
+      "Q: What is a Qualifying Life Event (QLE)?",
+      "A: A qualifying life event enables you to change your plan outside of Open Season under certain circumstances, such as getting married, having a baby, getting divorced or a change in employment status.",
+      "Q: What is Open Season?",
+      "A: Open Season is the annual period during which those eligible for FEDVIP can enroll in, change or cancel their coverage. It typically runs from the second Monday in November through the second Monday in December."
+    ]
+  },
+  "notInSeason": {
+    "open": ["Enrollment is currently closed"],
+    "closed": ["Open Season is here!", "How to Enroll"]
+  },
+  "table": {
+    "after": "Explore Your Plan Options",
+    "_columns": "High In | High Out | Standard In | Standard Out",
+    "rows": {
+      "Class A (Basic) Services": ["You pay nothing.", "You pay 10%.", "You pay nothing.", "You pay 40%."],
+      "Class B (Intermediate) Services": ["You pay 30%.", "You pay 40%.", "You pay 45%.", "You pay 60%."],
+      "Class C (Major) Services": ["You pay 50%.", "You pay 60%.", "You pay 65%.", "You pay 80%."],
+      "Class D (Orthodontic) Services": ["We pay 50% up to $3,500 lifetime max per person.", "We pay 50% up to $3,500 lifetime max per person.", "We pay 50% up to $2,500 lifetime max per person.", "We pay 50% up to $1,250 lifetime max per person."],
+      "Annual Deductible for Class A, B and C Services": ["You pay no deductible.", "You pay $50 per person.", "You pay no deductible.", "You pay $75 per person."],
+      "Annual Maximum Benefits for Class A, B and C Services": ["No benefit limit.", "We pay up to $3,000 per person.", "We pay up to $1,500 per person.", "We pay up to $750 per person."]
+    }
+  },
+  "order": ["We recommend:", "All About Enrollment", "Explore Your Plan Options", "Your Responses", "Good News!", "Have a Question?"],
+  "frames": [
+    { "frame": "Standard Option_OPEN",   "plan": "standardOption", "season": "open" },
+    { "frame": "Standard Option_CLOSED", "plan": "standardOption", "season": "closed" },
+    { "frame": "High Option_OPEN",       "plan": "highOption",     "season": "open" },
+    { "frame": "High Option_CLOSED",     "plan": "highOption",     "season": "closed" }
+  ],
+  "designDefects": [
+    "DPDF-D1 'Your Responses' is the same mock in every frame (e.g. Orthodontics 'Lifetime maximum of $2,500 per person' on the High Option PDF, whose maximum is $3,500); only About You is checked.",
+    "DPDF-D2 Open Season FAQ: 'January 1, 2027.There is no waiting period' - missing space after the full stop."
+  ]
+}

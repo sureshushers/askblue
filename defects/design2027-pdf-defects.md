@@ -1,4 +1,4 @@
-# 2027 results PDF - Figma design check (medical)
+# 2027 results PDF - Figma design check (medical, dental, vision)
 
 Source: Figma board 'BCBS FEP - 2026 AskBlue Plan Finder', Medical > Summary Page,
 frames `BCBS FEP Medical Plan Finder Print PDF_<Plan>_<Member>_<OPEN|CLOSED>`.
@@ -44,3 +44,36 @@ also fail against a PDF built exactly as drawn.
 The checker was validated with two Chromium-rendered sample PDFs for Basic_Retired PSHB_CLOSED:
 one built from the expected content passed; one built as drawn in Figma failed with exactly
 PDF-D1, D3 and D4 (re-run 2026-10-05 after the PSHB rates fix; page 1 code 33C now passes).
+
+## Dental (4 frames, 5 pages)
+
+Frames `BCBS FEP Dental Plan Finder Print PDF_<Standard|High> Option_<OPEN|CLOSED>`; expected content in
+`test-data/design2027/pdf/dental.json`. Overview, enrollment, plan table and Good News match the dental web
+design; the PDF has its own Your Responses intro ("...edit your responses in our portal."), help block
+(Monday - Friday 8 a.m. to 8 p.m. ET, Saturday/Sunday Closed) and disclaimer.
+
+| ID | Where | Issue |
+|----|-------|-------|
+| DPDF-D1 | Your Responses, every frame | Same mock answers in every frame - e.g. High Option PDF says "Lifetime maximum of $2,500 per person" (High's is $3,500). Only About You is checked. |
+| DPDF-D2 | Open Season FAQ | "January 1, 2027.There is no waiting period" - missing space. |
+
+## Vision (4 frames, 5 pages)
+
+Frames `BCBS FEP Vision Plan Finder Print PDF_<Standard|High> Option_<OPEN|CLOSED>`; expected content in
+`test-data/design2027/pdf/vision.json`. Where a frame words something differently from PageProof, either
+wording passes (see `design2027-source-conflicts.md`).
+
+| ID | Where | Issue |
+|----|-------|-------|
+| VPDF-D1 | Page 2, CLOSED frames | "Have a Qualifying Life Event?" text drops "You can enroll now." - the web designs (Figma and PageProof) and the dental PDF include it; the test expects it. |
+| VPDF-D2 | Have a Question, every frame | Hours "Monday - Friday 8 a.m. to 9 p.m. ET / Saturday 10 a.m. to 2 p.m. ET"; PageProof web says "weekdays from 8am-8pm ET". Confirm the real hours. |
+| VPDF-D3 | Overview / Good News | Frames mix sources: About Standard bullet 1, the plan table's $160 frame-allowance cell and Good News use Figma web wording, but the "$55 copay" bullet and High Option bullet 2 use PageProof wording. |
+| VPDF-D4 | Open Season FAQ | "January 1, 2027.There is no waiting period" - missing space. |
+
+## Dental + vision live run - 2026-10-05
+
+`npx playwright test --project=dental --project=vision --grep @DesignPdf`: 4 failed, 4 skipped. Both Closed
+Season frames per site reached the Summary page and failed on the missing Download control; Open Season
+frames skipped. Checker validated with Chromium sample PDFs: dental High Option_OPEN and vision Standard
+Option_CLOSED built from the expected content passed; vision Standard Option_CLOSED drawn as in Figma failed
+with exactly VPDF-D1.

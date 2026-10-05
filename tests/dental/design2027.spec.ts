@@ -1,6 +1,9 @@
 import { test, expect } from "../../fixtures/dental.fixture"
 import type { Page } from "@playwright/test"
 import design from "../../test-data/design2027/dental.json"
+import pdfDesign from "../../test-data/design2027/pdf/dental.json"
+import fs from "fs"
+import path from "path"
 import { WelcomePage } from "../../pageobjects/dental/welcome.page"
 import { AboutYouPage } from "../../pageobjects/dental/aboutyou.page"
 import { FutureNeedsPage } from "../../pageobjects/dental/futureneeds.page"
@@ -8,7 +11,7 @@ import { DentalCostsPage } from "../../pageobjects/dental/dentalcosts.page"
 import { OrthodonticsPage } from "../../pageobjects/dental/orthodontics.page"
 import {
     expectDesignText, expectDesignTable, resetSession, saveResultsControl,
-    downloadResultsPdf, pdfText, expectPdfText, stubPrint, printCalls,
+    downloadResultsPdf, readPdf, expectPdfMatchesFrame, summaryPremium, stubPrint, printCalls, type PdfDesign,
 } from "../../utils/design"
 
 /**
@@ -174,11 +177,29 @@ test('DSN-41 Download saves the results as a PDF', tags('DSN-41'), async ({ page
     await downloadResultsPdf(page);
 });
 
-test('DSN-42 Downloaded PDF has the recommended plan, 2027 premium and key sections', tags('DSN-42'), async ({ page }) => {
-    await toSummary(page, 'standardOption');
-    const text = await pdfText(await downloadResultsPdf(page));
-    expectPdfText(text, 'Results PDF', [design.summary.plans.standardOption.name, ...design.pdf]);
-});
+/**
+ * DSN-42: the downloaded results PDF vs each Figma "Print PDF" frame (test-data/design2027/pdf/dental.json).
+ * Live runs only check the current season's frames; PDF_DESIGN_DIR=<dir> checks <dir>/dental/<frame>.pdf instead.
+ */
+for (const frame of pdfDesign.frames) {
+    test(`DSN-42 Results PDF matches Figma "Print PDF_${frame.frame}"`, { tag: ['@Design2027', '@DSN-42', '@DesignPdf', '@Dental'] }, async ({ page }) => {
+        const season = frame.season as 'open' | 'closed';
+        let buffer: Buffer;
+        let premium: string | undefined;
+        if (process.env.PDF_DESIGN_DIR) {
+            const file = path.join(process.env.PDF_DESIGN_DIR, 'dental', `${frame.frame}.pdf`);
+            test.skip(!fs.existsSync(file), `No PDF at ${file}`);
+            buffer = fs.readFileSync(file);
+        } else {
+            test.skip((season === 'open') !== isOpenSeason(), `${season === 'open' ? 'Open' : 'Closed'} Season PDF; the site shows ${isOpenSeason() ? 'Open' : 'Closed'} Season content today`);
+            await toSummary(page, frame.plan as Plan);
+            premium = await summaryPremium(page);
+            buffer = await downloadResultsPdf(page);
+        }
+        const { text, pages } = await readPdf(buffer);
+        expectPdfMatchesFrame(text, pages, pdfDesign as unknown as PdfDesign, { plan: frame.plan, season }, premium);
+    });
+}
 
 test('DSN-43 Print opens the browser print dialog', tags('DSN-43'), async ({ page }) => {
     await toSummary(page, 'standardOption');

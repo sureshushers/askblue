@@ -192,7 +192,7 @@ export function expectNoPdfCodes(text: string, area: string, codes: string[]) {
  * heading (`after`), each row's text runs from its label to the next row's label, and
  * every expected cell must appear in that stretch.
  */
-export function expectPdfTable(text: string, area: string, rows: Record<string, string[]>, after?: string) {
+export function expectPdfTable(text: string, area: string, rows: Record<string, DesignText[]>, after?: string) {
     const pdf = squash(text);
     const labels = Object.keys(rows);
     let from = after ? Math.max(pdf.indexOf(squash(after)), 0) : 0;
@@ -206,8 +206,8 @@ export function expectPdfTable(text: string, area: string, rows: Record<string, 
         if (starts[i] < 0) { problems.push(`row missing: "${label}"`); return; }
         const next = starts.filter(s => s > starts[i]).sort((a, b) => a - b)[0] ?? pdf.length;
         const row = pdf.slice(starts[i] + squash(label).length, next);
-        for (const cell of rows[label]) {
-            if (!row.includes(squash(cell).replace(/\.$/, ''))) problems.push(`"${label}" row missing: "${cell}"`);
+        for (const cell of missingDesign(rows[label], c => row.includes(squash(c).replace(/\.$/, '')), `${area} "${label}"`)) {
+            problems.push(`"${label}" row missing: ${typeof cell === 'string' ? `"${cell}"` : describeDesign(cell)}`);
         }
     });
     expect.soft(problems, `${area}: table does not match the design`).toEqual([]);
@@ -240,4 +240,39 @@ export async function stubPrint(page: Page) {
 
 export async function printCalls(page: Page): Promise<number> {
     return page.evaluate(() => (window as any).__printCalls ?? 0);
+}
+
+/** A Figma "Print PDF" frame's expected content (test-data/design2027/pdf/<site>.json, dental/vision layout). */
+export type PdfDesign = {
+    pages: number;
+    plans: Record<string, { name: string; about: DesignText[] }>;
+    sections: Record<string, DesignText[]>;
+    seasons: Record<'open' | 'closed', DesignText[]>;
+    notInSeason: Record<'open' | 'closed', string[]>;
+    table: { after: string; rows: Record<string, DesignText[]> };
+    order: string[];
+};
+
+/**
+ * Checks a results PDF against one Print PDF frame: every section, the season's enrollment
+ * block, the plan table, "Best Match" only on the recommended plan, section order and page
+ * count. `premium` (as shown on the Summary page) is checked when given.
+ */
+export function expectPdfMatchesFrame(text: string, pages: number, design: PdfDesign, frame: { plan: string; season: 'open' | 'closed' }, premium?: string) {
+    const plan = design.plans[frame.plan];
+    const names = Object.values(design.plans).map(p => p.name);
+
+    expect.soft(pages, 'Page count should match the design frame').toBe(design.pages);
+    expectPdfText(text, 'Recommended plan', [plan.name, `${plan.name} Overview`, ...plan.about, ...(premium ? [premium] : [])]);
+    for (const [area, items] of Object.entries(design.sections)) expectPdfText(text, area, items);
+    expectPdfText(text, `Enrollment (${frame.season} season)`, design.seasons[frame.season]);
+    expectNoPdfText(text, `Enrollment (${frame.season} season)`, design.notInSeason[frame.season]);
+    expectPdfTable(text, 'Plan options table', design.table.rows, design.table.after);
+    expect.soft(pdfBestMatches(text, names), `"Best Match" should only mark ${plan.name}`).toEqual(pdfBestMatches(text, names).map(() => plan.name));
+    expectPdfOrder(text, 'Page order', [design.order[0], `${plan.name} Overview`, ...design.order.slice(1)]);
+}
+
+/** The bi-weekly premium shown in the Summary page's overview card (e.g. "$20.99"), if any. */
+export async function summaryPremium(page: Page): Promise<string | undefined> {
+    return normalize(await page.locator('body').innerText()).match(/Your 20\d\d Premium:? (\$[\d,]+\.\d{2})/)?.[1];
 }

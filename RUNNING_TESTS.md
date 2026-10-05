@@ -129,7 +129,9 @@ covered (or why it isn't yet). Visual/Figma defects are parked in
 
 `tests/medical/designPdf2027.spec.ts` checks the downloaded results PDF against
 the Figma "Print PDF" frames - one test per frame (plan x member type x
-Open/Closed Season, 22 for medical), tagged `@DesignPdf` + `@DSN-42`.
+Open/Closed Season, 22 for medical), tagged `@DesignPdf` + `@DSN-42`. Dental and
+vision (4 frames each: plan x season) are DSN-42 in their `design2027.spec.ts`,
+with expected content in `test-data/design2027/pdf/<site>.json`.
 Expected content is in `test-data/design2027/pdf/medical.json`; premiums and
 enrollment codes come from `test-data/medical.rates.json`.
 
@@ -140,6 +142,9 @@ npx playwright test --project=medical --grep @DesignPdf
 # files: check PDFs you already have, named <dir>/medical/<frame>.pdf,
 # e.g. "pdfs/medical/Basic_Retired PSHB_CLOSED.pdf"
 PDF_DESIGN_DIR=./pdfs npx playwright test --project=medical --grep @DesignPdf
+
+# all three sites (files go in pdfs/<site>/<frame>.pdf, e.g. "pdfs/vision/High Option_CLOSED.pdf")
+PDF_DESIGN_DIR=./pdfs npx playwright test --grep @DesignPdf
 ```
 
 Mistakes in the Figma frames themselves are listed in
