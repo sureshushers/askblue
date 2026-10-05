@@ -1,5 +1,5 @@
 {
-  "_source": "Figma board 'BCBS FEP - 2026 AskBlue Plan Finder' (2027 designs), Vision Entry + Summary pages. Frames use Self + One coverage.",
+  "_source": "Figma board 'BCBS FEP - 2026 AskBlue Plan Finder' (2027 designs), Vision Entry + Summary pages, and PageProof 'Vision_Components_AskBluePlan_8.25.26.pdf' (component sheets, 1280px + 375px). Frames use Self + One coverage.",
   "year": 2027,
   "entry": {
     "start": [
@@ -25,21 +25,86 @@
       "Watch this short video.",
       "Get Started"
     ],
-    "footerLinks": ["bcbsfepvision.com", "Plan Options", "Contact Us", "Legal"],
-    "socialIcons": ["Facebook", "Instagram", "X", "Linkedin", "Vimeo"]
+    "footerLinks": [
+      "bcbsfepvision.com",
+      "Plan Options",
+      "Contact Us",
+      "Legal"
+    ],
+    "socialIcons": [
+      "Facebook",
+      "Instagram",
+      "X",
+      "Linkedin",
+      "Vimeo"
+    ],
+    "footerDisclaimer": [
+      {
+        "pageproof": "This is a summary of the many features and benefits of BCBS FEP Vision. For a complete description, please view the benefit brochure."
+      },
+      {
+        "pageproof": "The Blue Cross and Blue Shield words and symbols and BCBS FEP Vision are all trademarks owned by Blue Cross Blue Shield Association."
+      },
+      {
+        "pageproof": "The Blue Cross Blue Shield Association is an association of independent, locally operated Blue Cross and Blue Shield companies."
+      },
+      {
+        "pageproof": "© 2026 Blue Cross Blue Shield Association. All rights reserved."
+      }
+    ]
   },
   "summary": {
-    "header": ["Start Over", "Save your results:", "Download", "Print", "Your Results Are In!", "View or Edit Your Responses"],
-    "overview": ["Coverage for you and one other person.", "Your 2027 Premium", "Bi-weekly (Self + One)"],
-    "blue365": ["Exclusive Health & Wellness Savings for Members", "With Blue365, you get discounts on everything from eyewear and LASIK to gym memberships and fitness trackers."],
+    "header": [
+      "Start Over",
+      "Save your results:",
+      "Download",
+      "Print",
+      "Your Results Are In!",
+      "View or Edit Your Responses"
+    ],
+    "overview": [
+      "Coverage for you and one other person.",
+      "Your 2027 Premium",
+      "Bi-weekly (Self + One)"
+    ],
+    "blue365": [
+      "Exclusive Health & Wellness Savings for Members",
+      "With Blue365, you get discounts on everything from eyewear and LASIK to gym memberships and fitness trackers."
+    ],
     "plans": {
       "standardOption": {
         "name": "Standard Option",
-        "about": ["About Standard Option", "Best for people who want a plan that covers basic vision services with access to over 245,000 eye care providers nationwide, fully-covered, comprehensive vision care exams and a lower premium.", "New in 2027: Enjoy more value with a $160 frame allowance and 20% off charges over $160", "Or, instead of frames, you can get $140 per calendar year toward contact lenses, plus 15% off charges over $140", "You get set copays for lens treatments, so you always know what you'll pay", "Download Plan Details", "2027 BCBS FEP Vision Brochure", "Available at independent providers. Retail locations and online providers are not required to provide this discount."]
+        "about": [
+          "About Standard Option",
+          "Best for people who want a plan that covers basic vision services with access to over 245,000 eye care providers nationwide, fully-covered, comprehensive vision care exams and a lower premium.",
+          {
+            "figma": "New in 2027: Enjoy more value with a $160 frame allowance and 20% off charges over $160",
+            "pageproof": "NEW in 2027: Enjoy more value with a $160 frame allowance toward provider-supplied frames, including eligible smart frames purchased from in-network providers, plus 20% off charges over $160"
+          },
+          "Or, instead of frames, you can get $140 per calendar year toward contact lenses, plus 15% off charges over $140",
+          {
+            "figma": "You get set copays for lens treatments, so you always know what you'll pay",
+            "pageproof": "Contact lens evaluations are covered with a $55 copay for fitting and follow-up for non-specialty lenses"
+          },
+          "Download Plan Details",
+          "2027 BCBS FEP Vision Brochure",
+          "Available at independent providers. Retail locations and online providers are not required to provide this discount."
+        ]
       },
       "highOption": {
         "name": "High Option",
-        "about": ["About High Option", "Best for people who want a plan that covers the highest value benefits, including a larger frame or contact lens allowance and no-cost lens treatments, for a higher premium.", "A $200 frame allowance that covers over 80% of national retailers' frames in full", "$0 cost for transition lenses and standard progressive lenses, plus $50 off all other progressive lens tiers compared to the Standard Option lens pricing", "Pay nothing for evaluation, fitting and follow-up for non-specialty contact lenses", "Download Plan Details", "2027 BCBS FEP Vision Brochure"]
+        "about": [
+          "About High Option",
+          "Best for people who want a plan that covers the highest value benefits, including a larger frame or contact lens allowance and no-cost lens treatments, for a higher premium.",
+          "A $200 frame allowance that covers over 80% of national retailers' frames in full",
+          {
+            "figma": "$0 cost for transition lenses and standard progressive lenses, plus $50 off all other progressive lens tiers compared to the Standard Option lens pricing",
+            "pageproof": "$0 cost transition lenses and $50 off all progressive lenses compared to the Standard Option lens pricing"
+          },
+          "Pay nothing for evaluation, fitting and follow-up for non-specialty contact lenses",
+          "Download Plan Details",
+          "2027 BCBS FEP Vision Brochure"
+        ]
       }
     },
     "enrollmentClosed": [
@@ -57,6 +122,9 @@
     "faq": [
       "Frequently Asked Questions",
       "Q: What is a Qualifying Life Event (QLE)?",
+      {
+        "pageproof": "A: A qualifying life event enables you to change your plan outside of Open Season under certain circumstances, such as getting married, having a baby, getting divorced or a change in employment status."
+      },
       "Q: What is Open Season?",
       "A: Open Season is the annual period during which those eligible for FEDVIP can enroll in, change or cancel their coverage. It typically runs from the second Monday in November through the second Monday in December.",
       "Q: What age can I cover my dependents?",
@@ -64,35 +132,196 @@
       "Learn More About the Enrollment Process"
     ],
     "enrollmentOpen": [
+      {
+        "pageproof": "Enrolling is easy. Below you'll find enrollment information as well as some commonly asked questions."
+      },
       "Open Season is here! Enroll today.",
       "Open Season is Monday, November 9 through midnight ET Monday, December 14, 2026.",
-      "How to Enroll"
+      "How to Enroll",
+      {
+        "pageproof": "As a Federal Employee, you'll use BENEFEDS, a secure, government-authorized online portal to enroll in BCBS FEP Vision."
+      },
+      {
+        "pageproof": "Visit BENEFEDS.gov"
+      },
+      {
+        "pageproof": "Or click-to-call 1-877-888-FEDS (3337) (TTY: 711) from your mobile phone"
+      },
+      {
+        "pageproof": "International: 1-571-730-5942"
+      },
+      {
+        "pageproof": "Select Federal Employees Dental and Vision Insurance Program (FEDVIP), your eligibility group and then follow the instructions to enroll."
+      }
     ],
-    "findProvider": ["See if Your Provider is in Our Network", "Use our Find a Provider tool to search our directory of in-network eye care providers."],
+    "findProvider": [
+      "See if Your Provider is in Our Network",
+      "Use our Find a Provider tool to search our directory of in-network eye care providers."
+    ],
     "planOptions": {
-      "intro": ["Explore Your Plan Options", "Based on your responses, we've highlighted your best plan match. Below, you can explore the out-of-pocket costs for each plan option.", "High Option", "Standard Option", "New in 2027"],
+      "intro": [
+        "Explore Your Plan Options",
+        "Based on your responses, we've highlighted your best plan match. Below, you can explore the out-of-pocket costs for each plan option.",
+        "High Option",
+        "Standard Option",
+        "New in 2027"
+      ],
       "_columns": "High Option | Standard Option",
       "rows": {
-        "Vision Care Exam": ["You pay nothing for one exam per year."],
-        "Retinal Imaging": ["You pay a $29 copay."],
-        "Eyeglass Lenses": ["You pay nothing for one pair per year.", "You pay a $10 copay for one pair per year."],
-        "BCBS Exclusive Collection Frames": ["You pay nothing for one pair per year."],
-        "Frame Allowance": ["You receive a $200 frame allowance toward provider-supplied frames, including eligible smart frames purchased from in-network providers, plus 20% off charges over $200.", "You receive a $250 frame allowance at MyEyeDr.", "Enjoy more value with a $160 frame allowance toward provider-supplied frames, including eligible smart frames purchased from in-network providers, plus 20% off charges over $160.", "You receive a $210 frame allowance at MyEyeDr."],
-        "Contact Lenses": ["You receive $150 per calendar year toward contact lenses, plus 15% off charges over $150.", "You receive $140 per calendar year toward contact lenses, plus 15% off charges over $140."],
-        "Contact Lens Evaluation": ["You pay nothing for evaluation, fitting and follow-up for non-specialty lenses, plus 15% off charges over $60 for specialty contacts.", "You pay a $55 copay for evaluation, fitting and follow-up for non-specialty lenses."],
-        "Children 13 and Under": ["You pay nothing for two vision care exams per year.", "If your child's prescription changes, you pay a $10 copay for one extra pair of lenses."],
-        "Adults With Specific Conditions": ["You pay nothing for two vision care exams per year.", "If your prescription changes, you pay nothing for one extra pair of lenses.", "If your prescription changes, you pay a $10 copay for one extra pair of lenses."]
+        "Vision Care Exam": [
+          "You pay nothing for one exam per year."
+        ],
+        "Retinal Imaging": [
+          "You pay a $29 copay."
+        ],
+        "Eyeglass Lenses": [
+          "You pay nothing for one pair per year.",
+          "You pay a $10 copay for one pair per year."
+        ],
+        "BCBS Exclusive Collection Frames": [
+          "You pay nothing for one pair per year."
+        ],
+        "Frame Allowance": [
+          "You receive a $200 frame allowance toward provider-supplied frames, including eligible smart frames purchased from in-network providers, plus 20% off charges over $200.",
+          "You receive a $250 frame allowance at MyEyeDr.",
+          "Enjoy more value with a $160 frame allowance toward provider-supplied frames, including eligible smart frames purchased from in-network providers, plus 20% off charges over $160.",
+          "You receive a $210 frame allowance at MyEyeDr."
+        ],
+        "Contact Lenses": [
+          "You receive $150 per calendar year toward contact lenses, plus 15% off charges over $150.",
+          "You receive $140 per calendar year toward contact lenses, plus 15% off charges over $140."
+        ],
+        "Contact Lens Evaluation": [
+          "You pay nothing for evaluation, fitting and follow-up for non-specialty lenses, plus 15% off charges over $60 for specialty contacts.",
+          "You pay a $55 copay for evaluation, fitting and follow-up for non-specialty lenses."
+        ],
+        "Children 13 and Under": [
+          "You pay nothing for two vision care exams per year.",
+          {
+            "pageproof": "If your child's prescription changes, you pay nothing for one extra pair of lenses and Collection Frames, or use your frame allowance toward any other frames."
+          },
+          "If your child's prescription changes, you pay a $10 copay for one extra pair of lenses.",
+          {
+            "pageproof": "Pay nothing for Collection Frames or use your frame allowance toward any other frames."
+          }
+        ],
+        "Adults With Specific Conditions": [
+          "You pay nothing for two vision care exams per year.",
+          "If your prescription changes, you pay nothing for one extra pair of lenses.",
+          "If your prescription changes, you pay a $10 copay for one extra pair of lenses."
+        ]
       },
-      "notes": ["Prescription changes must be at least a 0.5 diopter, 5.0 millimeter seg height or a lens type change. Pre-authorization may be required."],
+      "notes": [
+        {
+          "pageproof": "Available at independent providers. Retail locations and online providers are not required to provide this discount."
+        },
+        "Prescription changes must be at least a 0.5 diopter, 5.0 millimeter seg height or a lens type change. Pre-authorization may be required."
+      ],
       "link": "Learn More About BCBS FEP Vision Plan Options"
     },
-    "responses": ["Your Responses", "To update your information, click the 'Edit' button next to the section you want to change."],
-    "responseSections": ["About You", "Future Needs", "Frames & Lenses", "Contact Lenses", "Vision Costs"],
+    "responses": [
+      "Your Responses",
+      "To update your information, click the 'Edit' button next to the section you want to change."
+    ],
+    "responseSections": [
+      "About You",
+      "Future Needs",
+      "Frames & Lenses",
+      "Contact Lenses",
+      "Vision Costs"
+    ],
     "goodNews": {
       "heading": "Good News! You're Eligible for Additional Coverage.",
-      "dental": ["AskBlue BCBS FEP Dental Plan Finder", "You're eligible for supplemental dental coverage through the Federal Employees Dental and Vision Insurance Program, or FEDVIP.", "Whether you're looking for routine preventive cleanings and X-rays or more in-depth procedures like crowns or bridges, answer a few questions in our tool to see which of our dental plans best fits your oral care needs.", "Find a Dental Plan"],
-      "medical": ["AskBlue FEP Medical Plan Finder", "You're eligible for medical coverage from the Blue Cross and Blue Shield Service Benefit Plan, also known as the Federal Employee Program.", "Find a Medical Plan"]
-    }
+      "dental": [
+        "AskBlue BCBS FEP Dental Plan Finder",
+        {
+          "figma": "You're eligible for supplemental dental coverage through the Federal Employees Dental and Vision Insurance Program, or FEDVIP.",
+          "pageproof": "Based on your responses, you're eligible for supplemental dental coverage through the Federal Employees Dental and Vision Insurance Program, or FEDVIP."
+        },
+        "Whether you're looking for routine preventive cleanings and X-rays or more in-depth procedures like crowns or bridges, answer a few questions in our tool to see which of our dental plans best fits your oral care needs.",
+        "Find a Dental Plan"
+      ],
+      "medical": [
+        "AskBlue FEP Medical Plan Finder",
+        {
+          "figma": "You're eligible for medical coverage from the Blue Cross and Blue Shield Service Benefit Plan, also known as the Federal Employee Program.",
+          "pageproof": "According to your answers, you're also eligible for medical coverage from the Blue Cross and Blue Shield Service Benefit Plan, also known as the Federal Employee Program."
+        },
+        {
+          "pageproof": "From regular checkups and exams to testing and procedures, everyone's medical needs are different. After you answer a few questions, we'll find the right BCBS FEP medical plan for your needs."
+        },
+        "Find a Medical Plan"
+      ]
+    },
+    "faqOpen": [
+      {
+        "pageproof": "Frequently Asked Questions"
+      },
+      {
+        "pageproof": "Q: I'm already a member - do I need to re-enroll every year?"
+      },
+      {
+        "pageproof": "A: No, your coverage will automatically carry over each year unless you decide to make a change."
+      },
+      {
+        "pageproof": "Q: When will my new 2027 coverage begin?"
+      },
+      {
+        "pageproof": "A: If you enroll during Open Season, your 2027 benefits will start on January 1, 2027. There is no waiting period, you can begin using your benefits right away. You'll receive your new BCBS FEP Vision member ID card in the mail in January."
+      },
+      {
+        "pageproof": "Q: What age can I cover my dependents?"
+      },
+      {
+        "pageproof": "Learn More About the Enrollment Process"
+      }
+    ],
+    "help": [
+      {
+        "pageproof": "Have a Question?"
+      },
+      {
+        "pageproof": "From your mobile phone, you can click-to-call us at 1-855-550-BLUE (2583) (TTY: 1-800-523-2847) weekdays from 8am-8pm ET."
+      },
+      {
+        "pageproof": "Contact Us"
+      }
+    ]
   },
-  "pdf": ["Your 2027 Premium", "All About Enrollment", "Your Responses"]
+  "_sources": "Both are the source of truth. A plain string is the same in both (or from the only source that shows that screen); {figma, pageproof} holds each wording where they differ - the site passes if it matches either (DESIGN_SOURCE=figma|pageproof for one only). {pageproof} alone = only in PageProof. Conflicts: defects/design2027-source-conflicts.md.",
+  "progressBar": [
+    {
+      "pageproof": "AskBlue BCBS FEP Vision Plan Finder"
+    },
+    {
+      "pageproof": "About You"
+    },
+    {
+      "pageproof": "Future Needs"
+    },
+    {
+      "pageproof": "Frames & Lenses"
+    },
+    {
+      "pageproof": "Contact Lenses"
+    },
+    {
+      "pageproof": "Vision Costs"
+    },
+    {
+      "pageproof": "Recommendation"
+    }
+  ],
+  "mobilePlanTabs": {
+    "_source": "PageProof Content Components_375px",
+    "tabs": [
+      "High Option",
+      "Standard Option"
+    ]
+  },
+  "pdf": [
+    "Your 2027 Premium",
+    "All About Enrollment",
+    "Your Responses"
+  ]
 }

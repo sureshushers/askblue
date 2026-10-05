@@ -13,10 +13,13 @@ import {
 } from "../../utils/design"
 
 /**
- * AskBlue Vision vs the 2027 Figma design (the source of truth).
+ * AskBlue Vision vs the 2027 designs. Figma and PageProof (Vision_Components_AskBluePlan_8.25.26)
+ * are both the source of truth: where they word something differently the site passes if it
+ * matches either, and the report notes which one (see "_sources" in vision.json).
  * A failing test lists every design string or element missing from the live site.
  *
  *   npx playwright test --project=vision --grep @Design2027
+ *   DESIGN_SOURCE=pageproof npx playwright test --project=vision --grep @Design2027   # one source only
  */
 
 const tags = (id: string) => ({ tag: ['@Design2027', `@${id}`, '@Vision'] });
@@ -120,7 +123,7 @@ test('DSN-17 Closed Season enrollment block matches the design', tags('DSN-17'),
 test('DSN-18 Open Season enrollment block matches the design', tags('DSN-18'), async ({ page }) => {
     test.skip(!isOpenSeason(), 'Open Season content only shows Nov 9 - Dec 14, 2026');
     await toSummary(page, 'standardOption');
-    await expectDesignText(page, 'Open Season enrollment', design.summary.enrollmentOpen);
+    await expectDesignText(page, 'Open Season enrollment', [...design.summary.enrollmentOpen, ...design.summary.faqOpen]);
 });
 
 test('DSN-19 Good News boxes describe Dental and Medical with the right buttons', tags('DSN-19'), async ({ page }) => {
@@ -169,6 +172,42 @@ test('DSN-39 "Explore Your Plan Options" table matches the design', tags('DSN-39
 test('DSN-40 "See if Your Provider is in Our Network" matches the design', tags('DSN-40'), async ({ page }) => {
     await toSummary(page, 'standardOption');
     await expectDesignText(page, 'Find a Provider', design.summary.findProvider);
+});
+
+test('DSN-44 "Have a Question?" block shows the phone, TTY, hours and Contact Us', tags('DSN-44'), async ({ page }) => {
+    await toSummary(page, 'standardOption');
+    await expectDesignText(page, 'Have a Question', design.summary.help);
+    await expect.soft(page.getByRole('link', { name: /1-855-550-BLUE/ }), 'Phone link').toHaveAttribute('href', /tel:/);
+});
+
+test('DSN-45 Footer disclaimer matches the design', tags('DSN-45'), async ({ welcomePage, page }) => {
+    await expectDesignText(page.getByRole('contentinfo'), 'Vision footer disclaimer', design.entry.footerDisclaimer);
+});
+
+test('DSN-46 Progress bar lists the six steps', tags('DSN-46'), async ({ welcomePage, page }) => {
+    await welcomePage.navigateToNextPage(true);
+    await expectDesignText(page, 'Progress bar', design.progressBar);
+});
+
+test('DSN-47 On mobile, plan options show as High / Standard tabs with Best Match on the recommended plan', tags('DSN-47'), async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await toSummary(page, 'standardOption');
+    // The live switcher is a <nav> list rather than tab/button roles, so find it by its text.
+    const switcher = page.getByRole('navigation').filter({ hasText: design.mobilePlanTabs.tabs[0] }).filter({ hasText: design.mobilePlanTabs.tabs[1] }).first();
+    const tab = (name: string) => switcher.getByText(name, { exact: true });
+    const column = (name: string) => page.getByRole('columnheader', { name, exact: true });
+    await expect(switcher, 'Mobile High / Standard plan switcher').toBeVisible();
+
+    await expect.soft(column('Standard Option'), 'Recommended plan column shows first').toBeVisible();
+    await expect.soft(column('High Option'), 'Only one plan column shows at a time').toBeHidden();
+    await expect.soft(page.getByRole('columnheader', { name: /Best Match/ }), 'Best Match on the recommended plan').toBeVisible();
+
+    await tab('High Option').click();
+    await expect.soft(column('High Option'), 'High Option tab shows the High Option column').toBeVisible();
+    await expect.soft(column('Standard Option'), 'High Option tab hides the Standard Option column').toBeHidden();
+
+    const roles = await switcher.getByRole('tab').or(switcher.getByRole('button')).or(switcher.getByRole('link')).count();
+    expect.soft(roles, 'Accessibility: plan switcher items should be tabs or buttons, not plain text').toBeGreaterThan(0);
 });
 
 // ---------------------------------------------------------------- PDF download and print

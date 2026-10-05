@@ -144,3 +144,20 @@ PDF_DESIGN_DIR=./pdfs npx playwright test --project=medical --grep @DesignPdf
 
 Mistakes in the Figma frames themselves are listed in
 `defects/design2027-pdf-defects.md`.
+
+## Design sources: Figma + PageProof
+
+The 2027 design checks treat both Figma and PageProof as the source of truth
+(vision uses `Vision_Components_AskBluePlan_8.25.26.pdf` from PageProof). In
+`test-data/design2027/*.json`, an expected string written as
+`{ "figma": "...", "pageproof": "..." }` is one the two sources word
+differently: the site passes if it matches either, and the HTML report shows
+which one under the test's `design-source` annotations. To check against one
+source only:
+
+```bash
+DESIGN_SOURCE=figma     npx playwright test --project=vision --grep @Design2027
+DESIGN_SOURCE=pageproof npx playwright test --project=vision --grep @Design2027
+```
+
+Open conflicts: `defects/design2027-source-conflicts.md`.

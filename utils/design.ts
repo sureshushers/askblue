@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 /**
  * Helpers for the 2027 Figma design checks (tests/<site>/design2027.spec.ts).
@@ -7,6 +7,53 @@ import { expect, type Locator, type Page } from "@playwright/test";
  * live page is missing in one failure, so a single run gives a complete defect
  * list instead of stopping at the first mismatch.
  */
+
+/**
+ * Expected design text. A plain string is the same in every design source; an object
+ * holds each source's wording where Figma and PageProof differ (or only one has it).
+ */
+export type DesignText = string | { figma?: string; pageproof?: string };
+
+const sourceNames = { figma: 'Figma', pageproof: 'PageProof' } as const;
+type Source = keyof typeof sourceNames;
+
+/**
+ * DESIGN_SOURCE=figma|pageproof checks against one source only. By default (both), text
+ * that differs between the sources passes if it matches either; the match is recorded as
+ * a "design-source" annotation.
+ */
+const designSource = (process.env.DESIGN_SOURCE ?? 'both').toLowerCase() as Source | 'both';
+
+/** The wordings to accept for an item under the current DESIGN_SOURCE ([] = not in that source). */
+function designOptions(item: DesignText): { source?: Source; text: string }[] {
+    if (typeof item === 'string') return [{ text: item }];
+    return (Object.keys(sourceNames) as Source[])
+        .filter(s => item[s] !== undefined && (designSource === 'both' || designSource === s))
+        .map(s => ({ source: s, text: item[s]! }));
+}
+
+function describeDesign(item: DesignText): string {
+    if (typeof item === 'string') return item;
+    return designOptions(item).map(o => `${sourceNames[o.source!]}: "${o.text}"`).join(' | ');
+}
+
+/**
+ * The items `matches` can't find. For items where the sources differ, records which
+ * source's wording was found.
+ */
+function missingDesign(items: DesignText[], matches: (expected: string) => boolean, area: string): DesignText[] {
+    const missing: DesignText[] = [];
+    for (const item of items) {
+        const options = designOptions(item);
+        if (!options.length) continue;
+        const hit = options.find(o => matches(o.text));
+        if (!hit) missing.push(item);
+        else if (typeof item !== 'string' && Object.keys(item).length > 1) {
+            test.info().annotations.push({ type: 'design-source', description: `${area}: matches ${sourceNames[hit.source!]} - "${hit.text}"` });
+        }
+    }
+    return missing;
+}
 
 /** Smooths over typography the design and the DOM render differently. */
 export function normalize(text: string): string {
@@ -26,9 +73,9 @@ async function visibleText(scope: Page | Locator): Promise<string> {
 }
 
 /** Soft-asserts every string appears in the scope's visible text; reports all misses at once. */
-export async function expectDesignText(scope: Page | Locator, area: string, expected: string[]) {
+export async function expectDesignText(scope: Page | Locator, area: string, expected: DesignText[]) {
     const text = await visibleText(scope);
-    const missing = expected.filter(e => !text.includes(normalize(e)));
+    const missing = missingDesign(expected, e => text.includes(normalize(e)), area).map(describeDesign);
     expect.soft(missing, `${area}: design text not found on the page`).toEqual([]);
 }
 
@@ -43,16 +90,16 @@ export async function expectNoDesignText(scope: Page | Locator, area: string, un
  * Checks a comparison table row by row: the row is found by its label and each
  * expected cell value must appear in that row. Rows that can't be found are reported too.
  */
-export async function expectDesignTable(page: Page, area: string, rows: Record<string, string[]>) {
+export async function expectDesignTable(page: Page, area: string, rows: Record<string, DesignText[]>) {
     const problems: string[] = [];
     for (const [label, cells] of Object.entries(rows)) {
         const row = page.getByRole('row').filter({ hasText: label }).first();
         if (!(await row.isVisible())) { problems.push(`row missing: "${label}"`); continue; }
         const text = normalize(await row.innerText());
-        for (const cell of cells) {
-            // Tables compare data, not punctuation: drop the trailing full stop so "You pay nothing."
-            // matches "You pay nothing" and "over $150." matches a footnoted "over $1501".
-            if (!text.includes(normalize(cell).replace(/\.$/, ''))) problems.push(`"${label}" row missing: "${cell}"`);
+        // Tables compare data, not punctuation: drop the trailing full stop so "You pay nothing."
+        // matches "You pay nothing" and "over $150." matches a footnoted "over $1501".
+        for (const cell of missingDesign(cells, c => text.includes(normalize(c).replace(/\.$/, '')), `${area} "${label}"`)) {
+            problems.push(`"${label}" row missing: ${typeof cell === 'string' ? `"${cell}"` : describeDesign(cell)}`);
         }
     }
     expect.soft(problems, `${area}: table does not match the design`).toEqual([]);
@@ -121,9 +168,9 @@ export async function pdfText(buffer: Buffer): Promise<string> {
 const squash = (text: string) => normalize(text).replace(/\s+/g, '');
 
 /** Soft-asserts every string appears in the PDF text. */
-export function expectPdfText(text: string, area: string, expected: string[]) {
+export function expectPdfText(text: string, area: string, expected: DesignText[]) {
     const pdf = squash(text);
-    const missing = expected.filter(e => !pdf.includes(squash(e)));
+    const missing = missingDesign(expected, e => pdf.includes(squash(e)), area).map(describeDesign);
     expect.soft(missing, `${area}: design text not found in the PDF`).toEqual([]);
 }
 
