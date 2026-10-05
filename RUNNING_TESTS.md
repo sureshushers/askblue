@@ -108,3 +108,19 @@ test('Recommendation Flow - Standard, takes specialty drugs',
 
 This hasn't been done - flagging it here so it's a quick follow-up rather
 than a rediscovery.
+
+## Defect regression tests
+
+Each JIRA defect (project `ASKB`) gets its own test in
+`tests/<site>/defects.spec.ts`, titled with its key and tagged
+`@Regression` + `@ASKB-<n>` + the site (`@Medical`/`@Dental`/`@Vision`):
+
+```bash
+npx playwright test --grep @Regression          # every defect test, all sites
+npx playwright test --grep @ASKB-184            # one defect
+npx playwright test --project=vision --grep @Regression
+```
+
+`defects/defect-test-map.csv` lists all 116 defects with where each one is
+covered (or why it isn't yet). Visual/Figma defects are parked in
+`defects/visual-defects.md`.

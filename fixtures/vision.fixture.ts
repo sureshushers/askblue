@@ -8,6 +8,7 @@ import { FramesAndLensesPage } from "../pageobjects/vision/framesandlenses.page"
 import { ContactLensesPage } from "../pageobjects/vision/contactlenses.page"
 import { VisionCostsPage } from "../pageobjects/vision/visioncosts.page"
 import { ResultsPage } from "../pageobjects/vision/results.page"
+import { ProgressBarSection } from "../pageobjects/shared/progressbar.section"
 
 type VisionFixtures = {
     welcomePage: WelcomePage,
@@ -21,6 +22,7 @@ type VisionFixtures = {
     contactLensesPage: ContactLensesPage,
     visionCostsPage: VisionCostsPage,
     resultsPage: ResultsPage,
+    progressBar: ProgressBarSection,
 }
 
 export const test = base.extend<VisionFixtures>({
@@ -84,6 +86,10 @@ export const test = base.extend<VisionFixtures>({
 
     resultsPage: async ({ page }, use) => {
         await use(new ResultsPage(page));
+    },
+
+    progressBar: async ({ page }, use) => {
+        await use(new ProgressBarSection(page));
     },
 });
 

@@ -19,6 +19,20 @@ export class ResultsPage {
         this.lnkFindAMedicalPlan = page.getByRole('link', { name: 'Find a Medical Plan' });
     }
 
+    editLink(section: string): Locator {
+        return this.page.getByRole('link', { name: `Edit ${section}` });
+    }
+
+    /** The bullet list of answers shown under a "Your Responses" tile. */
+    responseTile(section: string): Locator {
+        return this.page.getByRole('heading', { level: 3, name: section, exact: true }).locator('xpath=following-sibling::ul[1]');
+    }
+
+    /** Description paragraphs of a "Good News!" cross-sell box, found by its plan-finder heading. */
+    goodNewsBox(plan: 'Dental' | 'Medical' | 'Vision'): Locator {
+        return this.page.getByRole('heading', { level: 2, name: new RegExp(`${plan} Plan Finder`) }).locator('xpath=following-sibling::p[position() <= 2]');
+    }
+
     async assertRecommendedPlan(planName: string) {
         await expect.soft(this.txtRecommendedPlanHeading, `Recommended plan heading should mention "${planName}".`).toContainText(planName);
     }

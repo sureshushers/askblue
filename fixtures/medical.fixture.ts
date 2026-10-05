@@ -8,6 +8,7 @@ import { UpcomingCarePage } from "../pageobjects/medical/upcomingcare.page"
 import { MedicationNeedsPage } from "../pageobjects/medical/medicationneeds.page"
 import { ProviderPreferencesPage } from "../pageobjects/medical/providerpreferences.page"
 import { ResultsPage } from "../pageobjects/medical/results.page"
+import { ProgressBarSection } from "../pageobjects/shared/progressbar.section"
 
 type AskBlueFixtures = {
     welcomePage: WelcomePage,
@@ -23,6 +24,7 @@ type AskBlueFixtures = {
     medicationNeedsPage: MedicationNeedsPage,
     providerPreferencesPage: ProviderPreferencesPage,
     resultsPage: ResultsPage,
+    progressBar: ProgressBarSection,
 
 }
 
@@ -107,6 +109,11 @@ export const test = base.extend<AskBlueFixtures>({
     resultsPage: async({page}, use)=>{
         const resultsPage = new ResultsPage(page);
         use(resultsPage);
+    },
+
+    progressBar: async({page}, use)=>{
+        const progressBar = new ProgressBarSection(page);
+        use(progressBar);
     }
 
 

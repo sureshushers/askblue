@@ -7,6 +7,7 @@ import { FutureNeedsPage } from "../pageobjects/dental/futureneeds.page"
 import { DentalCostsPage } from "../pageobjects/dental/dentalcosts.page"
 import { OrthodonticsPage } from "../pageobjects/dental/orthodontics.page"
 import { ResultsPage } from "../pageobjects/dental/results.page"
+import { ProgressBarSection } from "../pageobjects/shared/progressbar.section"
 
 type DentalFixtures = {
     welcomePage: WelcomePage,
@@ -19,6 +20,7 @@ type DentalFixtures = {
     dentalCostsPage: DentalCostsPage,
     orthodonticsPage: OrthodonticsPage,
     resultsPage: ResultsPage,
+    progressBar: ProgressBarSection,
 }
 
 export const test = base.extend<DentalFixtures>({
@@ -78,6 +80,10 @@ export const test = base.extend<DentalFixtures>({
 
     resultsPage: async ({ page }, use) => {
         await use(new ResultsPage(page));
+    },
+
+    progressBar: async ({ page }, use) => {
+        await use(new ProgressBarSection(page));
     },
 });
 
