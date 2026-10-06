@@ -40,7 +40,7 @@ test('Premium rates match the published rates', { tag: ['@Rates', '@Vision'] }, 
                 }
 
                 await aboutYouPageMember.selectRadio(aboutYouPageMember.rdoFederalEmployee);
-                await { selfOnly: aboutYouPageMember.rdoSelfOnly, selfAndOne: aboutYouPageMember.rdoSelfAndOne, family: aboutYouPageMember.rdoFamily }[coverage].click();
+                await aboutYouPageMember.selectRadio({ selfOnly: aboutYouPageMember.rdoSelfOnly, selfAndOne: aboutYouPageMember.rdoSelfAndOne, family: aboutYouPageMember.rdoFamily }[coverage]);
                 await aboutYouPageMember.clickNext();
 
                 if (plan === 'highOption') await futureNeedsPage.selectSpecialtyContactLenses();

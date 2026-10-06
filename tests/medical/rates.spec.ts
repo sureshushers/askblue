@@ -52,7 +52,7 @@ test('Premium rates and enrollment codes match the published rates', { tag: ['@R
                         await aboutyouPageMember.selectRadio(aboutyouPageMember.rdoPostalServiceHealth);
                         await aboutyouPageMember.selectRadio(aboutyouPageMember.rdoEmployed);
                     }
-                    await { selfOnly: aboutyouPageMember.rdoSelfOnly, selfAndOne: aboutyouPageMember.rodSelfAndOne, family: aboutyouPageMember.rdoFamily }[coverage].click();
+                    await aboutyouPageMember.selectRadio({ selfOnly: aboutyouPageMember.rdoSelfOnly, selfAndOne: aboutyouPageMember.rodSelfAndOne, family: aboutyouPageMember.rdoFamily }[coverage]);
                     await aboutyouPageMember.clickNext();
 
                     await healthNeedsPage.selectMedicareNo();

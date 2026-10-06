@@ -14,45 +14,71 @@ export abstract class BasePage {
     constructor(public readonly page: Page) {}
 
     /** Clicks a button, link, tab, radio or checkbox; the step wording follows the element type. */
-    async click(target: Locator, name?: string) {
-        const el = describeElement(target, name);
-        const verb = el.role === 'radio' ? 'selects' : 'clicks on';
-        await test.step(`User ${verb} ${el.text}`, () => target.click(), { box: true });
-    }
+    click(target: Locator, name?: string) { return click(target, name); }
 
     /** Selects a radio button and checks it is now selected. */
-    async selectRadio(target: Locator, name?: string) {
-        await test.step(`User selects ${describeElement(target, name, 'radio').text}`, async () => {
-            await target.check();
-            await expect(target).toBeChecked();
-        }, { box: true });
-    }
+    selectRadio(target: Locator, name?: string) { return selectRadio(target, name); }
 
     /** Ticks a checkbox (no-op if it is already ticked). */
-    async check(target: Locator, name?: string) {
-        await test.step(`User checks ${describeElement(target, name, 'checkbox').text}`, () => target.check(), { box: true });
-    }
+    check(target: Locator, name?: string) { return check(target, name); }
 
     /** Clears a checkbox (no-op if it is already clear). */
-    async uncheck(target: Locator, name?: string) {
-        await test.step(`User unchecks ${describeElement(target, name, 'checkbox').text}`, () => target.uncheck(), { box: true });
-    }
+    uncheck(target: Locator, name?: string) { return uncheck(target, name); }
 
     /** Replaces the field's value with `value`. Use `secret` for values that must not appear in reports. */
-    async typeText(target: Locator, value: string, options: { name?: string; secret?: boolean } = {}) {
-        const shown = options.secret ? '******' : `"${value}"`;
-        await test.step(`User types ${shown} into ${describeElement(target, options.name, 'textbox').text}`, () => target.fill(value), { box: true });
-    }
+    typeText(target: Locator, value: string, options: { name?: string; secret?: boolean } = {}) { return typeText(target, value, options); }
 
     /** Picks an option from a <select> dropdown by its visible label. */
-    async selectOption(target: Locator, option: string, name?: string) {
-        await test.step(`User selects "${option}" from ${describeElement(target, name, 'combobox').text}`, () => target.selectOption({ label: option }), { box: true });
-    }
+    selectOption(target: Locator, option: string, name?: string) { return selectOption(target, option, name); }
 
     /** Presses a key on the element, e.g. "Enter" or "Tab". */
-    async press(target: Locator, key: string, name?: string) {
-        await test.step(`User presses "${key}" on ${describeElement(target, name).text}`, () => target.press(key), { box: true });
-    }
+    press(target: Locator, key: string, name?: string) { return press(target, key, name); }
+
+    /** Presses a key on whatever has focus, e.g. "Tab" to move focus. */
+    pressKey(key: string) { return pressKey(this.page, key); }
+}
+
+/*
+ * The same actions as standalone functions, for tests that act on a locator built
+ * in the test itself rather than on a page object, e.g. `await click(modal.getByRole('button', { name: 'Submit' }))`.
+ */
+
+export async function click(target: Locator, name?: string) {
+    const el = describeElement(target, name);
+    const verb = el.role === 'radio' ? 'selects' : 'clicks on';
+    await test.step(`User ${verb} ${el.text}`, () => target.click(), { box: true });
+}
+
+export async function selectRadio(target: Locator, name?: string) {
+    await test.step(`User selects ${describeElement(target, name, 'radio').text}`, async () => {
+        await target.check();
+        await expect(target).toBeChecked();
+    }, { box: true });
+}
+
+export async function check(target: Locator, name?: string) {
+    await test.step(`User checks ${describeElement(target, name, 'checkbox').text}`, () => target.check(), { box: true });
+}
+
+export async function uncheck(target: Locator, name?: string) {
+    await test.step(`User unchecks ${describeElement(target, name, 'checkbox').text}`, () => target.uncheck(), { box: true });
+}
+
+export async function typeText(target: Locator, value: string, options: { name?: string; secret?: boolean } = {}) {
+    const shown = options.secret ? '******' : `"${value}"`;
+    await test.step(`User types ${shown} into ${describeElement(target, options.name, 'textbox').text}`, () => target.fill(value), { box: true });
+}
+
+export async function selectOption(target: Locator, option: string, name?: string) {
+    await test.step(`User selects "${option}" from ${describeElement(target, name, 'combobox').text}`, () => target.selectOption({ label: option }), { box: true });
+}
+
+export async function press(target: Locator, key: string, name?: string) {
+    await test.step(`User presses "${key}" on ${describeElement(target, name).text}`, () => target.press(key), { box: true });
+}
+
+export async function pressKey(page: Page, key: string) {
+    await test.step(`User presses the "${key}" key`, () => page.keyboard.press(key), { box: true });
 }
 
 const roleWords: Record<string, string> = {

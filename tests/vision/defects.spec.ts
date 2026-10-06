@@ -1,5 +1,6 @@
 import { test, expect } from "../../fixtures/vision.fixture"
 import content from "../../test-data/vision.content.json"
+import { pressKey } from "../../pageobjects/base.page"
 
 /**
  * Regression tests for AskBlue Vision defects raised in JIRA (project ASKB).
@@ -43,9 +44,9 @@ test('ASKB-133 Future Needs checkboxes toggle with the Space bar', tags('ASKB-13
     await aboutYouPageMember.clickNext();
 
     await futureNeedsPage.chkContactLenses.focus();
-    await page.keyboard.press('Space');
+    await pressKey(page, 'Space');
     await expect(futureNeedsPage.chkContactLenses, 'Space should check the focused option.').toBeChecked();
-    await page.keyboard.press('Space');
+    await pressKey(page, 'Space');
     await expect(futureNeedsPage.chkContactLenses, 'Space again should uncheck it.').not.toBeChecked();
 });
 

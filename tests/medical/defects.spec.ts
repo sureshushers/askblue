@@ -1,5 +1,6 @@
 import { test, expect } from "../../fixtures/medical.fixture"
 import content from "../../test-data/medical.content.json"
+import { pressKey } from "../../pageobjects/base.page"
 
 /**
  * Regression tests for AskBlue Medical defects raised in JIRA (project ASKB).
@@ -74,13 +75,13 @@ test('ASKB-104 Plan Overview / Cost Options tabs do not flip when the active tab
 
     await expect(resultsPage.tabPlanOverview, 'Plan Overview is the default tab.').toHaveClass(/active/);
 
-    await resultsPage.tabPlanOverview.click();
+    await resultsPage.click(resultsPage.tabPlanOverview);
     await expect(resultsPage.tabPlanOverview, 'Clicking the active Plan Overview tab must keep it selected.').toHaveClass(/active/);
     await expect(resultsPage.tabCostOptions).not.toHaveClass(/active/);
 
-    await resultsPage.tabCostOptions.click();
+    await resultsPage.click(resultsPage.tabCostOptions);
     await expect(resultsPage.tabCostOptions).toHaveClass(/active/);
-    await resultsPage.tabCostOptions.click();
+    await resultsPage.click(resultsPage.tabCostOptions);
     await expect(resultsPage.tabCostOptions, 'Clicking the active Cost Options tab must keep it selected.').toHaveClass(/active/);
     await expect(resultsPage.tabPlanOverview).not.toHaveClass(/active/);
 
@@ -115,12 +116,12 @@ test('ASKB-119 Lowest-premium, no-needs answers recommend FEP Blue Focus', tags(
 
 test('ASKB-120 Welcome page options can be selected with the keyboard', tags('ASKB-120'), async ({ welcomePage, page }) => {
     // Tab to "Skip to Main Content" and follow it - focus should land on the first option.
-    await page.keyboard.press('Tab');
-    await page.keyboard.press('Enter');
+    await pressKey(page, 'Tab');
+    await pressKey(page, 'Enter');
     await expect(page.getByRole('radio').first(), 'Skip link should focus the first option.').toBeFocused();
 
     // Arrow keys select. (Space currently does not - see Notes for ASKB-120 in defect-test-map.csv.)
-    await page.keyboard.press('ArrowDown');
+    await pressKey(page, 'ArrowDown');
 
     await expect(page.getByRole('radio', { checked: true }), 'An option should be selected via the keyboard.').toHaveCount(1);
     await expect(welcomePage.btnContinue).toBeEnabled();

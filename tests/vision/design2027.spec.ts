@@ -14,6 +14,7 @@ import {
     expectDesignText, expectDesignTable, resetSession, saveResultsControl,
     downloadResultsPdf, readPdf, expectPdfMatchesFrame, summaryPremium, stubPrint, printCalls, type PdfDesign,
 } from "../../utils/design"
+import { click } from "../../pageobjects/base.page"
 
 /**
  * AskBlue Vision vs the 2027 designs. Figma and PageProof (Vision_Components_AskBluePlan_8.25.26)
@@ -205,7 +206,7 @@ test('DSN-47 On mobile, plan options show as High / Standard tabs with Best Matc
     await expect.soft(column('High Option'), 'Only one plan column shows at a time').toBeHidden();
     await expect.soft(page.getByRole('columnheader', { name: /Best Match/ }), 'Best Match on the recommended plan').toBeVisible();
 
-    await tab('High Option').click();
+    await click(tab('High Option'));
     await expect.soft(column('High Option'), 'High Option tab shows the High Option column').toBeVisible();
     await expect.soft(column('Standard Option'), 'High Option tab hides the Standard Option column').toBeHidden();
 
@@ -249,7 +250,7 @@ test('DSN-43 Print opens the browser print dialog', tags('DSN-43'), async ({ pag
     await stubPrint(page);
     await expect(saveResultsControl(page, 'Print'), 'Design: "Save your results: Print" control').toBeVisible();
     const popup = page.waitForEvent('popup', { timeout: 5_000 }).catch(() => null);
-    await saveResultsControl(page, 'Print').click();
+    await click(saveResultsControl(page, 'Print'));
     const opened = await popup;
     expect(opened !== null || (await printCalls(page)) > 0, 'Print should open the print dialog or a printable PDF').toBe(true);
 });

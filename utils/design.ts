@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { click, typeText } from "../pageobjects/base.page"
 
 /**
  * Helpers for the 2027 Figma design checks (tests/<site>/design2027.spec.ts).
@@ -130,14 +131,14 @@ export async function downloadResultsPdf(page: Page): Promise<Buffer> {
     const download = page.waitForEvent('download', { timeout: 20_000 });
     download.catch(() => {}); // reported below via `await download`; avoids an unhandled rejection if we fail earlier
     await expect(saveResultsControl(page, 'Download'), 'Design: "Save your results: Download" control').toBeVisible();
-    await saveResultsControl(page, 'Download').click();
+    await click(saveResultsControl(page, 'Download'));
 
     const modal = emailModal(page);
     if (await modal.isVisible({ timeout: 2_000 }).catch(() => false)) {
-        await modal.getByLabel(/First Name/).fill('Test');
-        await modal.getByLabel(/Last Name/).fill('Automation');
-        await modal.getByLabel(/Email Address/).fill('askblue.automation@example.com');
-        await modal.getByRole('button', { name: 'Submit' }).click();
+        await typeText(modal.getByLabel(/First Name/), 'Test');
+        await typeText(modal.getByLabel(/Last Name/), 'Automation');
+        await typeText(modal.getByLabel(/Email Address/), 'askblue.automation@example.com');
+        await click(modal.getByRole('button', { name: 'Submit' }));
     }
 
     const file = await download;

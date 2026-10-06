@@ -13,6 +13,7 @@ import {
     expectDesignText, expectDesignTable, resetSession, saveResultsControl,
     downloadResultsPdf, readPdf, expectPdfMatchesFrame, summaryPremium, stubPrint, printCalls, type PdfDesign,
 } from "../../utils/design"
+import { click } from "../../pageobjects/base.page"
 
 /**
  * AskBlue Dental vs the 2027 Figma design (the source of truth).
@@ -206,7 +207,7 @@ test('DSN-43 Print opens the browser print dialog', tags('DSN-43'), async ({ pag
     await stubPrint(page);
     await expect(saveResultsControl(page, 'Print'), 'Design: "Save your results: Print" control').toBeVisible();
     const popup = page.waitForEvent('popup', { timeout: 5_000 }).catch(() => null);
-    await saveResultsControl(page, 'Print').click();
+    await click(saveResultsControl(page, 'Print'));
     const opened = await popup;
     expect(opened !== null || (await printCalls(page)) > 0, 'Print should open the print dialog or a printable PDF').toBe(true);
 });

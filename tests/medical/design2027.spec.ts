@@ -6,6 +6,7 @@ import {
     expectDesignText, expectNoDesignText, expectDesignTable, saveResultsControl,
     emailModal, downloadResultsPdf, stubPrint, printCalls,
 } from "../../utils/design"
+import { click, typeText } from "../../pageobjects/base.page"
 
 /**
  * AskBlue Medical vs the 2027 Figma design (the source of truth).
@@ -68,7 +69,7 @@ test('DSN-11 Medical footer links and social icons match the design', tags('DSN-
 test('DSN-12 Download opens the "Email your results" modal with the design fields', tags('DSN-12'), async ({ page }) => {
     await toSummary(page, 'employedFehb', 'focusOption');
     await expect(saveResultsControl(page, 'Download'), 'Design: "Save your results: Download" control').toBeVisible();
-    await saveResultsControl(page, 'Download').click();
+    await click(saveResultsControl(page, 'Download'));
     await expect(emailModal(page), 'Email results modal should open').toBeVisible();
     await expectDesignText(emailModal(page), 'Email modal', design.emailModal.texts);
     await expect.soft(emailModal(page).getByRole('checkbox'), 'Sign-up checkbox').toBeVisible();
@@ -77,27 +78,27 @@ test('DSN-12 Download opens the "Email your results" modal with the design field
 test('DSN-13 Email modal will not submit with missing or invalid details', tags('DSN-13'), async ({ page }) => {
     await toSummary(page, 'employedFehb', 'focusOption');
     await expect(saveResultsControl(page, 'Download'), 'Design: "Save your results: Download" control').toBeVisible();
-    await saveResultsControl(page, 'Download').click();
+    await click(saveResultsControl(page, 'Download'));
     const modal = emailModal(page);
     await expect(modal, 'Email results modal should open').toBeVisible();
 
-    await modal.getByRole('button', { name: 'Submit' }).click();
+    await click(modal.getByRole('button', { name: 'Submit' }));
     await expect.soft(modal, 'Empty form must not submit').toBeVisible();
 
-    await modal.getByLabel(/First Name/).fill('Test');
-    await modal.getByLabel(/Last Name/).fill('Automation');
-    await modal.getByLabel(/Email Address/).fill('not-an-email');
-    await modal.getByRole('button', { name: 'Submit' }).click();
+    await typeText(modal.getByLabel(/First Name/), 'Test');
+    await typeText(modal.getByLabel(/Last Name/), 'Automation');
+    await typeText(modal.getByLabel(/Email Address/), 'not-an-email');
+    await click(modal.getByRole('button', { name: 'Submit' }));
     await expect.soft(modal, 'Invalid email must not submit').toBeVisible();
 });
 
 test('DSN-14 Closing the email modal returns to the Summary page', tags('DSN-14'), async ({ page }) => {
     await toSummary(page, 'employedFehb', 'focusOption');
     await expect(saveResultsControl(page, 'Download'), 'Design: "Save your results: Download" control').toBeVisible();
-    await saveResultsControl(page, 'Download').click();
+    await click(saveResultsControl(page, 'Download'));
     const modal = emailModal(page);
     await expect(modal, 'Email results modal should open').toBeVisible();
-    await modal.getByRole('button', { name: /close/i }).click();
+    await click(modal.getByRole('button', { name: /close/i }));
     await expect(modal).toBeHidden();
     await expect(page.locator('h1')).toContainText(design.summary.plans.focusOption.name);
 });
@@ -186,7 +187,7 @@ test('DSN-23 "All of Our Plans Include" lists the four design items', tags('DSN-
 
 test('DSN-24 Out-of-Pocket Cost Options table matches the design', tags('DSN-24'), async ({ page, resultsPage }) => {
     await toSummary(page, 'employedFehb', 'basicOption');
-    await resultsPage.tabCostOptions.click();
+    await resultsPage.click(resultsPage.tabCostOptions);
     await expectDesignTable(page, 'Out-of-Pocket Cost Options', design.summary.costTable.rows);
     await expectDesignText(page, 'Cost table notes', [...design.summary.costTable.notes, 'Learn More About BCBS FEP Blue Basic']);
 });
@@ -236,9 +237,9 @@ test('DSN-30 MPDP accordion collapses and expands', tags('DSN-30'), async ({ pag
     const toggle = page.getByRole('button', { name: new RegExp(design.summary.mpdp.pshbHeading.split(' for ')[0]) }).first();
     const note = page.getByText(design.summary.mpdp.note);
     const startOpen = await note.isVisible();
-    await toggle.click();
+    await click(toggle);
     await expect.soft(note, 'Accordion should toggle its content').toBeVisible({ visible: !startOpen });
-    await toggle.click();
+    await click(toggle);
     await expect.soft(note, 'Accordion should toggle back').toBeVisible({ visible: startOpen });
 });
 
@@ -268,7 +269,7 @@ test('DSN-43 Print opens the browser print dialog', tags('DSN-43'), async ({ pag
     await stubPrint(page);
     await expect(saveResultsControl(page, 'Print'), 'Design: "Save your results: Print" control').toBeVisible();
     const popup = page.waitForEvent('popup', { timeout: 5_000 }).catch(() => null);
-    await saveResultsControl(page, 'Print').click();
+    await click(saveResultsControl(page, 'Print'));
     const opened = await popup;
     expect(opened !== null || (await printCalls(page)) > 0, 'Print should open the print dialog or a printable PDF').toBe(true);
 });
