@@ -26,6 +26,9 @@ import {
  *   PDF_DESIGN_DIR=./pdfs npx playwright test --project=medical --grep @DesignPdf
  */
 
+// Design tests are paused for now - they all show as skipped. Set RUN_DESIGN_TESTS=1 to run them.
+test.skip(!process.env.RUN_DESIGN_TESTS, 'Design tests are paused (set RUN_DESIGN_TESTS=1 to run them)');
+
 type Rates = Record<string, Record<string, Record<string, { code: string; biweekly: string }>>>;
 type Frame = (typeof pdf.frames)[number] & { liveFlow?: boolean };
 

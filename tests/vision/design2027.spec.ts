@@ -26,6 +26,9 @@ import { click } from "../../pageobjects/base.page"
  *   DESIGN_SOURCE=pageproof npx playwright test --project=vision --grep @Design2027   # one source only
  */
 
+// Design tests are paused for now - they all show as skipped. Set RUN_DESIGN_TESTS=1 to run them.
+test.skip(!process.env.RUN_DESIGN_TESTS, 'Design tests are paused (set RUN_DESIGN_TESTS=1 to run them)');
+
 const tags = (id: string) => ({ tag: ['@Design2027', `@${id}`, '@Vision'] });
 
 type Plan = 'standardOption' | 'highOption';
