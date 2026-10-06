@@ -5,20 +5,89 @@
 // Usage: node build-pages-index.js <pagesDir> <newRunDir> <sha> <ref> <runId> <statsFile>
 const fs = require('fs');
 const path = require('path');
+const zlib = require('zlib');
 
 const [, , pagesDir, newRunDir, sha, ref, runId, statsFile] = process.argv;
 
 const runsRoot = path.join(pagesDir, 'runs');
 fs.mkdirSync(runsRoot, { recursive: true });
 
-function readStats() {
+const PROJECTS = [['medical', 'Medical'], ['dental', 'Dental'], ['vision', 'Vision']];
+
+function readReport() {
     if (!statsFile || !fs.existsSync(statsFile)) return null;
     try {
-        const { stats } = JSON.parse(fs.readFileSync(statsFile, 'utf8'));
-        return stats || null;
+        return JSON.parse(fs.readFileSync(statsFile, 'utf8'));
     } catch {
         return null;
     }
+}
+
+/** Every test in a Playwright JSON report, as { project, outcome, results }. */
+function testsFromJsonReport(report) {
+    const tests = [];
+    const walk = (suite) => {
+        (suite.specs || []).forEach((spec) => spec.tests.forEach((t) => tests.push({ project: t.projectName, outcome: t.status, results: t.results })));
+        (suite.suites || []).forEach(walk);
+    };
+    ((report && report.suites) || []).forEach(walk);
+    return tests;
+}
+
+/**
+ * Every test in a Playwright HTML report, read from the zip it embeds in index.html.
+ * Used once for runs recorded before per-project results were kept in meta.json.
+ */
+function testsFromHtmlReport(htmlPath) {
+    const html = fs.readFileSync(htmlPath, 'utf8');
+    const m = /<template id="playwrightReportBase64">data:application\/zip;base64,([^<]+)<\/template>/.exec(html);
+    if (!m) return null;
+    const zip = Buffer.from(m[1], 'base64');
+    const eocd = zip.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
+    if (eocd < 0) return null;
+    let p = zip.readUInt32LE(eocd + 16); // central directory
+    for (let i = zip.readUInt16LE(eocd + 10); i > 0; i--) {
+        const method = zip.readUInt16LE(p + 10);
+        const size = zip.readUInt32LE(p + 20);
+        const nameLen = zip.readUInt16LE(p + 28);
+        const local = zip.readUInt32LE(p + 42);
+        if (zip.toString('utf8', p + 46, p + 46 + nameLen) === 'report.json') {
+            const start = local + 30 + zip.readUInt16LE(local + 26) + zip.readUInt16LE(local + 28);
+            const data = zip.subarray(start, start + size);
+            const report = JSON.parse((method === 8 ? zlib.inflateRawSync(data) : data).toString('utf8'));
+            return report.files.flatMap((f) => f.tests.map((t) => ({ project: t.projectName, outcome: t.outcome, results: t.results, duration: t.duration })));
+        }
+        p += 46 + nameLen + zip.readUInt16LE(p + 30) + zip.readUInt16LE(p + 32);
+    }
+    return null;
+}
+
+/** Per-project counts, wall-clock duration and status: { dental: { passed, failed, flaky, skipped, durationMs, status } }. */
+function summarizeProjects(tests) {
+    const out = {};
+    const OUTCOME = { expected: 'passed', unexpected: 'failed', flaky: 'flaky', skipped: 'skipped' };
+    tests.forEach((t) => {
+        if (!t.project) return;
+        const s = (out[t.project] = out[t.project] || { passed: 0, failed: 0, flaky: 0, skipped: 0, start: Infinity, end: 0, sum: 0 });
+        if (OUTCOME[t.outcome]) s[OUTCOME[t.outcome]]++;
+        (t.results || []).forEach((r) => {
+            const start = Date.parse(r.startTime);
+            if (!isNaN(start)) {
+                s.start = Math.min(s.start, start);
+                // HTML report summaries leave the duration off each result; the test's own duration covers it then.
+                s.end = Math.max(s.end, start + (r.duration != null ? r.duration : t.duration || 0));
+            }
+        });
+        s.sum += t.duration || (t.results || []).reduce((a, r) => a + (r.duration || 0), 0);
+    });
+    Object.values(out).forEach((s) => {
+        s.durationMs = Math.round(isFinite(s.start) ? s.end - s.start : s.sum);
+        s.status = s.failed ? 'failed' : s.flaky ? 'flaky' : s.passed ? 'passed' : 'unknown';
+        delete s.start;
+        delete s.end;
+        delete s.sum;
+    });
+    return out;
 }
 
 function statusFromStats(stats) {
@@ -29,7 +98,8 @@ function statusFromStats(stats) {
 }
 
 if (newRunDir) {
-    const stats = readStats();
+    const report = readReport();
+    const stats = (report && report.stats) || null;
     const meta = {
         dir: path.basename(newRunDir),
         sha: (sha || '').slice(0, 7),
@@ -46,6 +116,7 @@ if (newRunDir) {
                   skipped: stats.skipped || 0,
               }
             : null,
+        projects: report ? summarizeProjects(testsFromJsonReport(report)) : null,
     };
     fs.writeFileSync(path.join(pagesDir, newRunDir, 'meta.json'), JSON.stringify(meta, null, 2));
 }
@@ -64,6 +135,18 @@ const runs = runDirs.map((dir) => {
             m = { ...m, ...JSON.parse(fs.readFileSync(metaPath, 'utf8')) };
         } catch {
             // ignore unreadable metadata, still list the run by folder name
+        }
+        // Runs from before per-project results were recorded: work them out from the HTML report once and save them.
+        const reportPath = path.join(runsRoot, dir, 'index.html');
+        if (m.projects === undefined && fs.existsSync(reportPath)) {
+            try {
+                const tests = testsFromHtmlReport(reportPath);
+                m.projects = tests ? summarizeProjects(tests) : null;
+            } catch {
+                m.projects = null;
+            }
+            const { dir: _dir, ...saved } = m;
+            fs.writeFileSync(metaPath, JSON.stringify({ dir, ...saved }, null, 2));
         }
     }
     return m;
@@ -109,26 +192,73 @@ function escapeHtml(str) {
     return String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-const historyRows = runs
-    .map((r) => {
-        const counts = r.stats
-            ? `<span class="text-ok">${r.stats.passed}✓</span>${r.stats.failed ? ` <span class="text-bad">${r.stats.failed}✗</span>` : ''}${r.stats.flaky ? ` <span class="text-warn">${r.stats.flaky}⚠</span>` : ''}`
-            : '—';
-        return `
+function countsHtml(stats) {
+    if (!stats) return '—';
+    return `<span class="text-ok">${stats.passed}✓</span>${stats.failed ? ` <span class="text-bad">${stats.failed}✗</span>` : ''}${stats.flaky ? ` <span class="text-warn">${stats.flaky}⚠</span>` : ''}`;
+}
+
+function sitesHtml(r) {
+    const sites = PROJECTS.filter(([p]) => r.projects && r.projects[p]);
+    if (!sites.length) return '<span class="text-muted">—</span>';
+    return sites.map(([, name]) => `<span class="inline-block rounded bg-brand-pale/70 px-1.5 py-0.5 text-[11px] font-medium text-navy">${name}</span>`).join(' ');
+}
+
+/** A run-history table. With a project, each run shows that project's results and its report opens filtered to it. */
+function historyTable(project) {
+    const rows = project ? runs.filter((r) => r.projects && r.projects[project]) : runs;
+    const body = rows
+        .map((r) => {
+            const s = project ? r.projects[project] : r.stats;
+            const status = project ? s.status : r.status;
+            const report = `runs/${encodeURIComponent(r.dir)}/index.html${project ? `#?q=${encodeURIComponent(`p:${project}`)}` : ''}`;
+            return `
         <tr class="border-b border-rule last:border-0 hover:bg-canvas">
-          <td class="py-3 pl-4 pr-2">${statusPill(r.status)}</td>
+          <td class="py-3 pl-4 pr-2">${statusPill(status)}</td>
           <td class="py-3 px-2 font-mono text-xs text-muted">#${escapeHtml(r.dir.split('-')[0])}</td>
           <td class="py-3 px-2 text-ink">${escapeHtml(r.ref) || '—'}</td>
-          <td class="py-3 px-2 font-mono text-xs text-muted">${escapeHtml(r.sha) || '—'}</td>
-          <td class="py-3 px-2 text-muted">${counts}</td>
-          <td class="py-3 px-2 text-muted">${formatDuration(r.stats && r.stats.durationMs)}</td>
+          <td class="py-3 px-2 font-mono text-xs text-muted">${escapeHtml(r.sha) || '—'}</td>${project ? '' : `
+          <td class="py-3 px-2 whitespace-nowrap">${sitesHtml(r)}</td>`}
+          <td class="py-3 px-2 text-muted whitespace-nowrap">${countsHtml(s)}</td>
+          <td class="py-3 px-2 text-muted">${formatDuration(s && s.durationMs)}</td>
           <td class="py-3 px-2 text-muted whitespace-nowrap">${formatDate(r.timestamp)}</td>
           <td class="py-3 pl-2 pr-4 text-right">
-            <a href="runs/${encodeURIComponent(r.dir)}/index.html" target="_blank" rel="noopener" class="inline-flex items-center gap-1 rounded-md bg-navy px-2.5 py-1.5 text-xs font-medium text-white hover:bg-brand">View report</a>
+            <a href="${report}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 rounded-md bg-navy px-2.5 py-1.5 text-xs font-medium text-white hover:bg-brand whitespace-nowrap">View report</a>
           </td>
         </tr>`;
-    })
-    .join('\n');
+        })
+        .join('\n');
+    const cols = project ? 8 : 9;
+    const name = project && PROJECTS.find(([p]) => p === project)[1];
+    return `
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="table-head text-left text-xs font-bold uppercase tracking-wider text-white">
+              <th class="py-2.5 pl-4 pr-2">Status</th>
+              <th class="py-2.5 px-2">Run</th>
+              <th class="py-2.5 px-2">Branch</th>
+              <th class="py-2.5 px-2">Commit</th>${project ? '' : `
+              <th class="py-2.5 px-2">Sites</th>`}
+              <th class="py-2.5 px-2">Tests</th>
+              <th class="py-2.5 px-2">Duration</th>
+              <th class="py-2.5 px-2">Date</th>
+              <th class="py-2.5 pl-2 pr-4"></th>
+            </tr>
+          </thead>
+          <tbody>
+${body || `<tr><td colspan="${cols}" class="py-8 text-center text-muted">${project ? `No runs have included ${name} tests yet.` : 'No runs yet.'}</td></tr>`}
+          </tbody>
+        </table>
+      </div>`;
+}
+
+const siteHistorySections = PROJECTS.map(([p, name]) => `
+    <section data-site-history="${p}" class="hidden rounded-lg bg-white shadow-sm overflow-hidden">
+      <div class="px-5 py-4 border-b border-rule">
+        <h2 class="font-display text-lg text-navy">${name} run history</h2>
+        <p class="mt-1 text-xs text-muted">Every run that included ${name} tests, with the ${name} results only. View report opens it filtered to ${name}.</p>
+      </div>${historyTable(p)}
+    </section>`).join('\n');
 
 const LOGO = `data:image/png;base64,${fs.readFileSync(path.join(__dirname, 'assets', 'fep-logo.png')).toString('base64')}`;
 
@@ -295,27 +425,9 @@ const html = `<!doctype html>
     <section data-overview class="rounded-lg bg-white shadow-sm overflow-hidden">
       <div class="px-5 py-4 border-b border-rule">
         <h2 class="font-display text-lg text-navy">Run history</h2>
-      </div>
-      <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead>
-            <tr class="table-head text-left text-xs font-bold uppercase tracking-wider text-white">
-              <th class="py-2.5 pl-4 pr-2">Status</th>
-              <th class="py-2.5 px-2">Run</th>
-              <th class="py-2.5 px-2">Branch</th>
-              <th class="py-2.5 px-2">Commit</th>
-              <th class="py-2.5 px-2">Tests</th>
-              <th class="py-2.5 px-2">Duration</th>
-              <th class="py-2.5 px-2">Date</th>
-              <th class="py-2.5 pl-2 pr-4"></th>
-            </tr>
-          </thead>
-          <tbody>
-${historyRows || '<tr><td colspan="8" class="py-8 text-center text-muted">No runs yet.</td></tr>'}
-          </tbody>
-        </table>
-      </div>
+      </div>${historyTable()}
     </section>
+${siteHistorySections}
 
   </div>
   </main>
@@ -578,6 +690,7 @@ ${historyRows || '<tr><td colspan="8" class="py-8 text-center text-muted">No run
     document.getElementById('runTestsHeading').textContent = site ? 'Run ' + siteName(site) + ' tests' : 'Run tests';
     Array.prototype.forEach.call(document.querySelectorAll('[data-overview]'), function (e) { e.classList.toggle('hidden', !!site); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-site-only]'), function (e) { e.classList.toggle('hidden', !site); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-site-history]'), function (e) { e.classList.toggle('hidden', e.getAttribute('data-site-history') !== site); });
   }
 
   function renderGroups() {
