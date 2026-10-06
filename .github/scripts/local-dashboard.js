@@ -22,7 +22,12 @@ const PROJECTS = ['medical', 'dental', 'vision'];
 const TAG_PATTERN = /^@[A-Za-z0-9_-]+$/;
 const LOCATION_PATTERN = /^(medical|dental|vision)\/[A-Za-z0-9_.-]+\.spec\.ts(:\d+)?$/;
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const npx = process.platform === 'win32' ? 'npx.cmd' : 'npx';
+// Run Playwright's CLI with this Node directly: spawning npx.cmd on Windows fails without a shell.
+const PLAYWRIGHT_CLI = path.join(ROOT, 'node_modules', '@playwright', 'test', 'cli.js');
+if (!fs.existsSync(PLAYWRIGHT_CLI)) {
+    console.error('Playwright is not installed here. Run "npm install" (and "npx playwright install") first.');
+    process.exit(1);
+}
 
 let current = null; // { label, params, startedAt, lastLine, results }
 let lastRun = null; // the finished run's { label, params, results, runDir }, shown until the next run
@@ -48,7 +53,12 @@ function buildIndex(runDir = '', statsFile = '') {
 
 function buildCatalog() {
     console.log('Listing tests…');
-    const list = spawnSync(npx, ['playwright', 'test', '--list', '--reporter=json'], { cwd: ROOT, maxBuffer: 64 * 1024 * 1024 });
+    const list = spawnSync(process.execPath, [PLAYWRIGHT_CLI, 'test', '--list', '--reporter=json'], { cwd: ROOT, maxBuffer: 64 * 1024 * 1024 });
+    if (list.error || !list.stdout) {
+        console.error('Could not list the tests:', list.error ? list.error.message : `exit ${list.status}`);
+        if (list.stderr) console.error(list.stderr.toString());
+        process.exit(1);
+    }
     const listFile = path.join(WORK, 'test-list.json');
     fs.writeFileSync(listFile, list.stdout);
     spawnSync(process.execPath, [path.join(SCRIPTS, 'build-test-catalog.js'), listFile, path.join(SITE, 'test-catalog.json')], { stdio: 'inherit' });
@@ -56,7 +66,7 @@ function buildCatalog() {
 
 /** Turns a dashboard request into Playwright arguments, or returns an error message. */
 function playwrightArgs({ project, testFilter, location, title }) {
-    const args = ['playwright', 'test', '--reporter=list,html,json'];
+    const args = [PLAYWRIGHT_CLI, 'test', '--reporter=list,html,json'];
     if (project) {
         if (!PROJECTS.includes(project)) return { error: `project must be one of ${PROJECTS.join(', ')}.` };
         args.push(`--project=${project}`);
@@ -93,9 +103,9 @@ function startRun(body) {
 
     const { project, testFilter, location, title } = body;
     current = { label: describeRun(body), params: { project, testFilter, location, title }, startedAt: new Date().toISOString(), lastLine: 'Starting…', results: {} };
-    console.log(`\n▶ ${current.label}\n  npx ${args.join(' ')}`);
+    console.log(`\n▶ ${current.label}\n  playwright ${args.slice(1).join(' ')}`);
     const log = fs.createWriteStream(path.join(WORK, 'last-run.log'));
-    const child = spawn(npx, args, {
+    const child = spawn(process.execPath, args, {
         cwd: ROOT,
         env: { ...process.env, PLAYWRIGHT_HTML_OUTPUT_DIR: report, PLAYWRIGHT_HTML_OPEN: 'never', PLAYWRIGHT_JSON_OUTPUT_NAME: stats, FORCE_COLOR: '0' },
     });
