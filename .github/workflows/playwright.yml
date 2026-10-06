@@ -1,7 +1,6 @@
-name: Playwright Tests
+name: FEP Askblue Tests
 
 on:
-  # CI runs for main only; pushes and PRs to master don't start a run.
   push:
     branches: [main]
   pull_request:
@@ -29,8 +28,6 @@ on:
         required: false
         default: ''
 
-# Carries the correlation UUID (if this run was dispatched by the platform)
-# back out via the workflow_run webhook payload's `name` field.
 run-name: ${{ github.event.inputs.run_correlation_id && format('Run {0}', github.event.inputs.run_correlation_id) || github.workflow }}
 
 jobs:
@@ -44,9 +41,6 @@ jobs:
           PROJECT: ${{ github.event.inputs.project }}
           TEST_LOCATION: ${{ github.event.inputs.test_location }}
         run: |
-          # One parallel test job per site (each runs 3 workers - see playwright.config.ts).
-          # A run for one site, or for a file/test (whose path starts with the site), only
-          # needs that site's job.
           site="$PROJECT"
           if [ -z "$site" ] && [ -n "$TEST_LOCATION" ]; then site="${TEST_LOCATION%%/*}"; fi
           case "$site" in
@@ -59,6 +53,18 @@ jobs:
     timeout-minutes: 60
     runs-on: ubuntu-latest
     needs: [setup]
+    permissions:
+      contents: read
+      packages: read
+
+    # Playwright + Google Chrome prebuilt (ci-image/Dockerfile, built by ci-image.yml),
+    # so there's no browser or OS-dependency install at run time.
+    container:
+      image: ghcr.io/sureshushers/askblue-playwright:v1.62.1
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+      options: --user 1001 --ipc=host
 
     strategy:
       fail-fast: false
@@ -67,32 +73,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 20
-          cache: npm
-
+      # Node, Chrome and its OS dependencies come with the container image.
       - name: Install dependencies
         run: npm ci
-
-      - name: Get installed Playwright version
-        id: playwright-version
-        run: echo "version=$(npm ls @playwright/test --json | node -e "let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>console.log(JSON.parse(d).dependencies['@playwright/test'].version))")" >> "$GITHUB_OUTPUT"
-
-      - name: Cache Playwright browsers
-        id: playwright-cache
-        uses: actions/cache@v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-chrome-${{ runner.os }}-${{ steps.playwright-version.outputs.version }}
-
-      - name: Install Playwright browsers (Chrome)
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: npx playwright install --with-deps chrome
-
-      - name: Install Playwright OS dependencies
-        if: steps.playwright-cache.outputs.cache-hit == 'true'
-        run: npx playwright install-deps chrome
 
       - name: Run Playwright tests (${{ matrix.project }})
         env:
@@ -100,7 +83,6 @@ jobs:
           TEST_LOCATION: ${{ github.event.inputs.test_location }}
           TEST_GREP: ${{ github.event.inputs.test_grep }}
         run: |
-          # matrix.project was validated by the setup job.
           args=(--project="${{ matrix.project }}")
           if [ -n "$TEST_LOCATION" ]; then
             if ! echo "$TEST_LOCATION" | grep -Eq '^(medical|dental|vision)/[A-Za-z0-9_.-]+\.spec\.ts(:[0-9]+)?$'; then
@@ -114,12 +96,10 @@ jobs:
             fi
             args+=(--grep "$TEST_FILTER")
           fi
-          # test_grep is passed through an env var and quoted, so the shell never evaluates it.
           if [ -n "$TEST_GREP" ]; then
             if [ ${#TEST_GREP} -gt 400 ]; then echo "::error::test_grep too long"; exit 1; fi
             args+=(--grep "$TEST_GREP")
           fi
-          # A tag or title filter may match nothing on this site; that's not a failure.
           if [ -n "$TEST_FILTER$TEST_GREP" ]; then args+=(--pass-with-no-tests); fi
           echo "npx playwright test ${args[*]}"
           npx playwright test "${args[@]}"
@@ -174,7 +154,6 @@ jobs:
           path: report-summary.json
           retention-days: 30
 
-      # Every test, however it is declared, for the dashboard's Run panel.
       - name: Build test catalog
         run: |
           npx playwright test --list --reporter=json > test-list.json
