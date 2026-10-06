@@ -94,10 +94,10 @@ function formatDate(iso) {
 }
 
 const STATUS_STYLES = {
-    passed: { label: 'Passed', dot: 'bg-emerald-500', pill: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20 dark:bg-emerald-500/10 dark:text-emerald-400 dark:ring-emerald-500/30' },
-    failed: { label: 'Failed', dot: 'bg-rose-500', pill: 'bg-rose-50 text-rose-700 ring-rose-600/20 dark:bg-rose-500/10 dark:text-rose-400 dark:ring-rose-500/30' },
-    flaky: { label: 'Flaky', dot: 'bg-amber-500', pill: 'bg-amber-50 text-amber-700 ring-amber-600/20 dark:bg-amber-500/10 dark:text-amber-400 dark:ring-amber-500/30' },
-    unknown: { label: 'Unknown', dot: 'bg-slate-400', pill: 'bg-slate-100 text-slate-600 ring-slate-500/20 dark:bg-slate-500/10 dark:text-slate-400 dark:ring-slate-500/30' },
+    passed: { label: 'Passed', dot: 'bg-ok', pill: 'bg-ok-lt text-ok ring-ok/20' },
+    failed: { label: 'Failed', dot: 'bg-bad', pill: 'bg-bad-lt text-bad ring-bad/20' },
+    flaky: { label: 'Flaky', dot: 'bg-warn', pill: 'bg-warn-lt text-warn ring-warn/20' },
+    unknown: { label: 'Unknown', dot: 'bg-muted', pill: 'bg-canvas text-muted ring-muted/20' },
 };
 
 function statusPill(status) {
@@ -112,23 +112,25 @@ function escapeHtml(str) {
 const historyRows = runs
     .map((r) => {
         const counts = r.stats
-            ? `<span class="text-emerald-600 dark:text-emerald-400">${r.stats.passed}✓</span>${r.stats.failed ? ` <span class="text-rose-600 dark:text-rose-400">${r.stats.failed}✗</span>` : ''}${r.stats.flaky ? ` <span class="text-amber-600 dark:text-amber-400">${r.stats.flaky}⚠</span>` : ''}`
+            ? `<span class="text-ok">${r.stats.passed}✓</span>${r.stats.failed ? ` <span class="text-bad">${r.stats.failed}✗</span>` : ''}${r.stats.flaky ? ` <span class="text-warn">${r.stats.flaky}⚠</span>` : ''}`
             : '—';
         return `
-        <tr class="border-b border-slate-100 dark:border-slate-800 last:border-0 hover:bg-slate-50 dark:hover:bg-slate-800/50">
+        <tr class="border-b border-rule last:border-0 hover:bg-canvas">
           <td class="py-3 pl-4 pr-2">${statusPill(r.status)}</td>
-          <td class="py-3 px-2 font-mono text-xs text-slate-500 dark:text-slate-400">#${escapeHtml(r.dir.split('-')[0])}</td>
-          <td class="py-3 px-2 text-slate-700 dark:text-slate-300">${escapeHtml(r.ref) || '—'}</td>
-          <td class="py-3 px-2 font-mono text-xs text-slate-500 dark:text-slate-400">${escapeHtml(r.sha) || '—'}</td>
-          <td class="py-3 px-2 text-slate-500 dark:text-slate-400">${counts}</td>
-          <td class="py-3 px-2 text-slate-500 dark:text-slate-400">${formatDuration(r.stats && r.stats.durationMs)}</td>
-          <td class="py-3 px-2 text-slate-500 dark:text-slate-400 whitespace-nowrap">${formatDate(r.timestamp)}</td>
+          <td class="py-3 px-2 font-mono text-xs text-muted">#${escapeHtml(r.dir.split('-')[0])}</td>
+          <td class="py-3 px-2 text-ink">${escapeHtml(r.ref) || '—'}</td>
+          <td class="py-3 px-2 font-mono text-xs text-muted">${escapeHtml(r.sha) || '—'}</td>
+          <td class="py-3 px-2 text-muted">${counts}</td>
+          <td class="py-3 px-2 text-muted">${formatDuration(r.stats && r.stats.durationMs)}</td>
+          <td class="py-3 px-2 text-muted whitespace-nowrap">${formatDate(r.timestamp)}</td>
           <td class="py-3 pl-2 pr-4 text-right">
-            <a href="runs/${encodeURIComponent(r.dir)}/index.html" target="_blank" rel="noopener" class="inline-flex items-center gap-1 rounded-md bg-slate-900 dark:bg-slate-100 px-2.5 py-1.5 text-xs font-medium text-white dark:text-slate-900 hover:bg-slate-700 dark:hover:bg-white">View report</a>
+            <a href="runs/${encodeURIComponent(r.dir)}/index.html" target="_blank" rel="noopener" class="inline-flex items-center gap-1 rounded-md bg-navy px-2.5 py-1.5 text-xs font-medium text-white hover:bg-brand">View report</a>
           </td>
         </tr>`;
     })
     .join('\n');
+
+const LOGO = `data:image/png;base64,${fs.readFileSync(path.join(__dirname, 'assets', 'fep-logo.png')).toString('base64')}`;
 
 const heroStatus = latest ? STATUS_STYLES[latest.status] || STATUS_STYLES.unknown : STATUS_STYLES.unknown;
 
@@ -138,43 +140,67 @@ const html = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AskBlue Test Reports</title>
+<link rel="icon" type="image/png" href="${LOGO}">
 <script src="https://cdn.tailwindcss.com"></script>
+<script>
+  // Colours from the FEP DX-UAT QA Dashboard (Dashy).
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          topbar: '#002743', navy: '#005876', 'navy-dark': '#003A52',
+          brand: '#008CC6', 'brand-light': '#92CDEA', 'brand-pale': '#D6E4F0',
+          accent: '#E78D1F', 'accent-lt': '#FDF0DC', teal: '#00797C',
+          ink: '#404040', muted: '#767B7A', canvas: '#F2F6F9', rule: '#E0E6EA',
+          ok: '#1B7A3E', 'ok-lt': '#E3F2E9', bad: '#B71C1C', 'bad-lt': '#FCE4E4', warn: '#C98A02', 'warn-lt': '#FFF6E0',
+        },
+        fontFamily: { display: ['Georgia', '"Times New Roman"', 'serif'] },
+      },
+    },
+  };
+</script>
 <style>
-  body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  .topbar-stripe { height: 3px; background: linear-gradient(90deg, #008CC6 0%, #00797C 34%, #E78D1F 67%, #B71C1C 100%); }
+  .card-accent { position: relative; overflow: hidden; }
+  .card-accent::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, #008CC6, #92CDEA); }
+  .card-accent.accent-teal::before { background: linear-gradient(90deg, #00797C, #5FC9CB); }
+  .card-accent.accent-orange::before { background: linear-gradient(90deg, #E78D1F, #F7C877); }
   .toast { transition: opacity .2s ease, transform .2s ease; }
 </style>
 </head>
-<body class="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+<body class="min-h-screen bg-canvas text-ink">
 
-  <header class="border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur sticky top-0 z-10">
-    <div class="mx-auto max-w-6xl px-4 sm:px-6 py-4 flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <span class="text-xl">🩺</span>
-        <span class="font-semibold tracking-tight">AskBlue Test Reports</span>
+  <header class="bg-topbar sticky top-0 z-10 shadow-md">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 h-[52px] flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3.5 min-w-0">
+        <img src="${LOGO}" alt="BlueCross BlueShield Federal Employee Program" class="h-9 w-auto shrink-0">
+        <span class="font-display text-base text-white truncate">AskBlue Test Reports</span>
       </div>
-      <div class="flex items-center gap-4">
-        <span id="localBadge" class="hidden rounded-full bg-emerald-50 dark:bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-400 ring-1 ring-inset ring-emerald-600/20">Local - runs on this computer</span>
-        <a href="https://github.com/sureshushers/askblue/actions" target="_blank" rel="noopener" class="text-sm text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">GitHub Actions ↗</a>
-        <button id="signOutBtn" class="hidden text-sm text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">Sign out</button>
+      <div class="flex items-center gap-4 shrink-0">
+        <span id="localBadge" class="hidden rounded-full bg-white/10 px-2.5 py-1 text-xs font-medium text-brand-light ring-1 ring-inset ring-brand-light/30">Local<span class="hidden sm:inline"> - runs on this computer</span></span>
+        <a href="https://github.com/sureshushers/askblue/actions" target="_blank" rel="noopener" class="hidden sm:inline text-sm text-brand-light hover:text-white">GitHub Actions ↗</a>
+        <button id="signOutBtn" class="hidden text-sm text-brand-light hover:text-white">Sign out</button>
       </div>
     </div>
+    <div class="topbar-stripe"></div>
   </header>
 
   <div id="loginGate" class="mx-auto max-w-sm px-4 py-16 sm:py-24">
-    <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm p-6">
-      <h1 class="font-semibold text-lg">Sign in</h1>
-      <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Sign in to view test reports and trigger runs.</p>
+    <div class="rounded-lg bg-white shadow-sm p-6">
+      <h1 class="font-display text-xl text-navy">Sign in</h1>
+      <p class="mt-1 text-sm text-muted">Sign in to view test reports and trigger runs.</p>
       <form id="loginForm" class="mt-4 space-y-3">
         <div>
-          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1" for="loginUsername">Username</label>
-          <input id="loginUsername" type="text" autocomplete="username" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <label class="block text-xs font-medium text-muted mb-1" for="loginUsername">Username</label>
+          <input id="loginUsername" type="text" autocomplete="username" class="w-full rounded-lg border border-rule bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:border-brand focus:ring-brand/20" />
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1" for="loginPassword">Password</label>
-          <input id="loginPassword" type="password" autocomplete="current-password" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <label class="block text-xs font-medium text-muted mb-1" for="loginPassword">Password</label>
+          <input id="loginPassword" type="password" autocomplete="current-password" class="w-full rounded-lg border border-rule bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:border-brand focus:ring-brand/20" />
         </div>
-        <p id="loginError" class="hidden text-sm text-rose-600 dark:text-rose-400"></p>
-        <button type="submit" id="loginSubmit" class="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50">Sign in</button>
+        <p id="loginError" class="hidden text-sm text-bad"></p>
+        <button type="submit" id="loginSubmit" class="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-navy disabled:opacity-50">Sign in</button>
       </form>
     </div>
   </div>
@@ -182,57 +208,57 @@ const html = `<!doctype html>
   <main id="dashboardApp" class="hidden mx-auto max-w-6xl px-4 sm:px-6 py-8 space-y-8">
 
     <section class="grid grid-cols-1 sm:grid-cols-4 gap-4">
-      <div class="sm:col-span-2 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm">
-        <div class="text-xs font-medium uppercase tracking-wide text-slate-400">Latest run</div>
+      <div class="card-accent sm:col-span-2 rounded-lg bg-white p-5 shadow-sm">
+        <div class="text-xs font-semibold uppercase tracking-wide text-muted">Latest run</div>
         <div class="mt-2 flex items-center gap-3">
           <span class="h-3 w-3 rounded-full ${heroStatus.dot}"></span>
-          <span class="text-2xl font-semibold">${heroStatus.label}</span>
+          <span class="font-display text-3xl text-navy">${heroStatus.label}</span>
         </div>
-        <div class="mt-2 text-sm text-slate-500 dark:text-slate-400">${latest ? `Run #${escapeHtml(latest.dir.split('-')[0])} on ${escapeHtml(latest.ref) || 'unknown branch'} · ${formatDate(latest.timestamp)}` : 'No runs yet'}</div>
-        ${latest ? `<a href="runs/${encodeURIComponent(latest.dir)}/index.html" target="_blank" rel="noopener" class="mt-4 inline-flex items-center gap-1 rounded-md bg-slate-900 dark:bg-slate-100 px-3 py-1.5 text-sm font-medium text-white dark:text-slate-900 hover:bg-slate-700 dark:hover:bg-white">View latest report</a>` : ''}
+        <div class="mt-2 text-sm text-muted">${latest ? `Run #${escapeHtml(latest.dir.split('-')[0])} on ${escapeHtml(latest.ref) || 'unknown branch'} · ${formatDate(latest.timestamp)}` : 'No runs yet'}</div>
+        ${latest ? `<a href="runs/${encodeURIComponent(latest.dir)}/index.html" target="_blank" rel="noopener" class="mt-4 inline-flex items-center gap-1 rounded-md bg-navy px-3 py-1.5 text-sm font-medium text-white hover:bg-brand">View latest report</a>` : ''}
       </div>
-      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm">
-        <div class="text-xs font-medium uppercase tracking-wide text-slate-400">Pass rate</div>
-        <div class="mt-2 text-2xl font-semibold">${passRate == null ? '—' : `${passRate}%`}</div>
-        <div class="mt-1 text-sm text-slate-500 dark:text-slate-400">across ${runsWithStats.length} run(s)</div>
+      <div class="card-accent accent-teal rounded-lg bg-white p-5 shadow-sm">
+        <div class="text-xs font-semibold uppercase tracking-wide text-muted">Pass rate</div>
+        <div class="mt-2 font-display text-3xl text-navy">${passRate == null ? '—' : `${passRate}%`}</div>
+        <div class="mt-1 text-sm text-muted">across ${runsWithStats.length} run(s)</div>
       </div>
-      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm">
-        <div class="text-xs font-medium uppercase tracking-wide text-slate-400">Total runs</div>
-        <div class="mt-2 text-2xl font-semibold">${totalRuns}</div>
-        <div class="mt-1 text-sm text-slate-500 dark:text-slate-400">last ${formatDuration(latest && latest.stats && latest.stats.durationMs)}</div>
+      <div class="card-accent accent-orange rounded-lg bg-white p-5 shadow-sm">
+        <div class="text-xs font-semibold uppercase tracking-wide text-muted">Total runs</div>
+        <div class="mt-2 font-display text-3xl text-navy">${totalRuns}</div>
+        <div class="mt-1 text-sm text-muted">last ${formatDuration(latest && latest.stats && latest.stats.durationMs)}</div>
       </div>
     </section>
 
-    <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
-      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800">
-        <h2 class="font-semibold">Run tests</h2>
+    <section class="rounded-lg bg-white shadow-sm">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-rule">
+        <h2 class="font-display text-lg text-navy">Run tests</h2>
       </div>
       <div class="p-5 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center gap-3">
-          <div id="siteTabs" class="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-1 text-sm" role="tablist" aria-label="Site"></div>
+          <div id="siteTabs" class="inline-flex rounded-lg bg-canvas ring-1 ring-inset ring-rule p-1 text-sm" role="tablist" aria-label="Site"></div>
           <input id="testSearch" type="search" placeholder="Search tests or tags, e.g. DSN-42, @Rates" aria-label="Search tests"
-            class="flex-1 min-w-0 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            class="flex-1 min-w-0 rounded-lg border border-rule bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:border-brand focus:ring-brand/20" />
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button id="runAllBtn" class="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed">
+          <button id="runAllBtn" class="inline-flex items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-navy disabled:opacity-50 disabled:cursor-not-allowed">
             ▶ Run full regression suite
           </button>
           <div id="groupChips" class="flex flex-wrap gap-2"></div>
         </div>
-        <div id="testCount" class="text-xs text-slate-500 dark:text-slate-400"></div>
+        <div id="testCount" class="text-xs text-muted"></div>
         <div id="testMenu" class="max-h-[32rem] overflow-y-auto space-y-4 pr-1"></div>
-        <p id="statusMsg" class="text-sm text-slate-500 dark:text-slate-400 min-h-[1.25rem]"></p>
+        <p id="statusMsg" class="text-sm text-muted min-h-[1.25rem]"></p>
       </div>
     </section>
 
-    <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800">
-        <h2 class="font-semibold">Run history</h2>
+    <section class="rounded-lg bg-white shadow-sm overflow-hidden">
+      <div class="px-5 py-4 border-b border-rule">
+        <h2 class="font-display text-lg text-navy">Run history</h2>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-sm">
           <thead>
-            <tr class="text-left text-xs font-medium uppercase tracking-wide text-slate-400 border-b border-slate-100 dark:border-slate-800">
+            <tr class="text-left text-xs font-semibold uppercase tracking-wide text-muted bg-canvas border-b border-rule">
               <th class="py-2.5 pl-4 pr-2">Status</th>
               <th class="py-2.5 px-2">Run</th>
               <th class="py-2.5 px-2">Branch</th>
@@ -244,7 +270,7 @@ const html = `<!doctype html>
             </tr>
           </thead>
           <tbody>
-${historyRows || '<tr><td colspan="8" class="py-8 text-center text-slate-400">No runs yet.</td></tr>'}
+${historyRows || '<tr><td colspan="8" class="py-8 text-center text-muted">No runs yet.</td></tr>'}
           </tbody>
         </table>
       </div>
@@ -252,7 +278,7 @@ ${historyRows || '<tr><td colspan="8" class="py-8 text-center text-slate-400">No
 
   </main>
 
-  <div id="toast" class="toast fixed bottom-6 right-6 max-w-sm rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 px-4 py-3 text-sm shadow-lg opacity-0 translate-y-2 pointer-events-none"></div>
+  <div id="toast" class="toast fixed bottom-6 right-6 max-w-sm rounded-lg bg-navy text-white px-4 py-3 text-sm shadow-lg opacity-0 translate-y-2 pointer-events-none"></div>
 
 <script>
 (function () {
@@ -276,10 +302,8 @@ ${historyRows || '<tr><td colspan="8" class="py-8 text-center text-slate-400">No
   function toast(message, ok) {
     var el = document.getElementById('toast');
     el.textContent = message;
-    el.classList.toggle('bg-rose-600', !ok);
-    el.classList.toggle('dark:bg-rose-600', !ok);
-    el.classList.toggle('bg-slate-900', ok);
-    el.classList.toggle('dark:bg-slate-100', ok);
+    el.classList.toggle('bg-bad', !ok);
+    el.classList.toggle('bg-navy', ok);
     el.classList.remove('opacity-0', 'translate-y-2');
     clearTimeout(toast._t);
     toast._t = setTimeout(function () {
@@ -474,8 +498,8 @@ ${historyRows || '<tr><td colspan="8" class="py-8 text-center text-slate-400">No
   }
   function runButton(text, primary) {
     return el('button', primary
-      ? 'shrink-0 inline-flex items-center gap-1 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 px-3 py-1.5 text-xs font-medium text-indigo-700 dark:text-indigo-300 ring-1 ring-inset ring-indigo-600/20 hover:bg-indigo-100 dark:hover:bg-indigo-500/20 disabled:opacity-50 disabled:cursor-not-allowed'
-      : 'shrink-0 inline-flex items-center gap-1 rounded-md bg-slate-100 dark:bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-60 disabled:cursor-not-allowed', text);
+      ? 'shrink-0 inline-flex items-center gap-1 rounded-lg bg-brand-pale/60 px-3 py-1.5 text-xs font-medium text-navy ring-1 ring-inset ring-brand/25 hover:bg-brand-pale disabled:opacity-50 disabled:cursor-not-allowed'
+      : 'shrink-0 inline-flex items-center gap-1 rounded-md bg-canvas px-2.5 py-1 text-xs font-medium text-navy ring-1 ring-inset ring-rule hover:bg-brand-pale disabled:opacity-60 disabled:cursor-not-allowed', text);
   }
   function siteName(p) { return (SITES.filter(function (s) { return s[0] === p; })[0] || [p, p])[1]; }
   function inSite(t) { return !site || t.plan === site; }
@@ -486,8 +510,8 @@ ${historyRows || '<tr><td colspan="8" class="py-8 text-center text-slate-400">No
     SITES.forEach(function (s) {
       var count = catalog.filter(function (t) { return !s[0] || t.plan === s[0]; }).length;
       var b = el('button', 'rounded-md px-3 py-1.5 font-medium ' + (site === s[0]
-        ? 'bg-white dark:bg-slate-900 shadow-sm text-slate-900 dark:text-white'
-        : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'), s[1] + ' (' + count + ')');
+        ? 'bg-white shadow-sm text-navy'
+        : 'text-muted hover:text-navy'), s[1] + ' (' + count + ')');
       b.setAttribute('role', 'tab');
       b.setAttribute('aria-selected', site === s[0] ? 'true' : 'false');
       b.addEventListener('click', function () { site = s[0]; render(); });
@@ -532,19 +556,19 @@ ${historyRows || '<tr><td colspan="8" class="py-8 text-center text-slate-400">No
       var tests = byFile[key];
       var group = el('div', 'space-y-1.5');
       var head = el('div', 'flex items-center justify-between gap-2');
-      head.appendChild(el('h3', 'text-xs font-semibold uppercase tracking-wide text-slate-400', key));
+      head.appendChild(el('h3', 'text-xs font-semibold uppercase tracking-wide text-muted', key));
       var fileBtn = runButton('▶ Run file (' + tests.length + ')');
       fileBtn.addEventListener('click', function () { triggerRun({ project: tests[0].plan, location: tests[0].file }, fileBtn, tests[0].file + ' on ' + siteName(tests[0].plan)); });
       if (!q) head.appendChild(fileBtn);
       group.appendChild(head);
       tests.forEach(function (t) {
-        var row = el('div', 'flex items-center justify-between gap-3 rounded-lg border border-slate-200 dark:border-slate-800 px-3 py-2');
+        var row = el('div', 'flex items-center justify-between gap-3 rounded-lg border border-rule px-3 py-2');
         row.setAttribute('data-test-key', testKey(t));
         row._test = t;
         var text = el('div', 'min-w-0');
-        text.appendChild(el('div', 'text-sm text-slate-700 dark:text-slate-300 truncate', (t.describe ? t.describe + ' › ' : '') + t.title));
+        text.appendChild(el('div', 'text-sm text-ink truncate', (t.describe ? t.describe + ' › ' : '') + t.title));
         text.lastChild.title = t.title;
-        text.appendChild(el('div', 'text-xs text-slate-400 truncate', t.tags.filter(function (g) { return !SITE_TAGS[g]; }).join(' ') + '  ·  ' + t.location));
+        text.appendChild(el('div', 'text-xs text-muted truncate', t.tags.filter(function (g) { return !SITE_TAGS[g]; }).join(' ') + '  ·  ' + t.location));
         var btn = runButton('▶ Run');
         btn.addEventListener('click', function () {
           var params = { project: t.plan, location: t.location };
@@ -560,7 +584,7 @@ ${historyRows || '<tr><td colspan="8" class="py-8 text-center text-slate-400">No
       });
       menu.appendChild(group);
     });
-    if (!shown.length) menu.appendChild(el('p', 'text-sm text-slate-400', 'No tests match.'));
+    if (!shown.length) menu.appendChild(el('p', 'text-sm text-muted', 'No tests match.'));
     updateRunIcons();
   }
 
@@ -575,10 +599,10 @@ ${historyRows || '<tr><td colspan="8" class="py-8 text-center text-slate-400">No
   function testKey(t) { return t.plan + '|' + t.location + '|' + t.title; }
 
   var RUN_ICONS = {
-    passed: '<span class="text-emerald-600 dark:text-emerald-400" title="Passed">✓</span>',
-    failed: '<span class="text-rose-600 dark:text-rose-400" title="Failed">✗</span>',
-    flaky: '<span class="text-amber-600 dark:text-amber-400" title="Flaky">⚠</span>',
-    skipped: '<span class="text-slate-400" title="Skipped">–</span>',
+    passed: '<span class="text-ok" title="Passed">✓</span>',
+    failed: '<span class="text-bad" title="Failed">✗</span>',
+    flaky: '<span class="text-warn" title="Flaky">⚠</span>',
+    skipped: '<span class="text-muted" title="Skipped">–</span>',
   };
 
   // Spinner on every test in the running local run, then its result as it finishes.
@@ -639,7 +663,7 @@ ${historyRows || '<tr><td colspan="8" class="py-8 text-center text-slate-400">No
         render();
       })
       .catch(function () {
-        document.getElementById('testMenu').innerHTML = '<p class="text-sm text-slate-400">Test catalog unavailable.</p>';
+        document.getElementById('testMenu').innerHTML = '<p class="text-sm text-muted">Test catalog unavailable.</p>';
       });
   }
 })();
