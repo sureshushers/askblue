@@ -65,6 +65,10 @@ jobs:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
       options: --user 1001 --ipc=host
+    # Container jobs default to sh; the run step uses bash arrays.
+    defaults:
+      run:
+        shell: bash
 
     strategy:
       fail-fast: false
