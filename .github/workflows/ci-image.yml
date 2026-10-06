@@ -1,0 +1,39 @@
+name: Build CI image
+
+# Builds the test job's container image (ci-image/Dockerfile: Playwright + Google
+# Chrome) and pushes it to GitHub's container registry. Runs when the Dockerfile
+# changes, or on demand from the Actions tab.
+on:
+  push:
+    branches: [main]
+    paths: ['ci-image/**', '.github/workflows/ci-image.yml']
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/sureshushers/askblue-playwright
+      TAG: v1.62.1
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Log in to GitHub's container registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: ci-image
+          push: true
+          tags: ${{ env.IMAGE }}:${{ env.TAG }}
+
+      - name: Check Chrome is in the image
+        run: docker run --rm "$IMAGE:$TAG" google-chrome --version
