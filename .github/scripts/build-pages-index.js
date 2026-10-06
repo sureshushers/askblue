@@ -124,7 +124,7 @@ const historyRows = runs
           <td class="py-3 px-2 text-slate-500 dark:text-slate-400">${formatDuration(r.stats && r.stats.durationMs)}</td>
           <td class="py-3 px-2 text-slate-500 dark:text-slate-400 whitespace-nowrap">${formatDate(r.timestamp)}</td>
           <td class="py-3 pl-2 pr-4 text-right">
-            <a href="runs/${encodeURIComponent(r.dir)}/index.html" class="inline-flex items-center gap-1 rounded-md bg-slate-900 dark:bg-slate-100 px-2.5 py-1.5 text-xs font-medium text-white dark:text-slate-900 hover:bg-slate-700 dark:hover:bg-white">View report</a>
+            <a href="runs/${encodeURIComponent(r.dir)}/index.html" target="_blank" rel="noopener" class="inline-flex items-center gap-1 rounded-md bg-slate-900 dark:bg-slate-100 px-2.5 py-1.5 text-xs font-medium text-white dark:text-slate-900 hover:bg-slate-700 dark:hover:bg-white">View report</a>
           </td>
         </tr>`;
     })
@@ -189,7 +189,7 @@ const html = `<!doctype html>
           <span class="text-2xl font-semibold">${heroStatus.label}</span>
         </div>
         <div class="mt-2 text-sm text-slate-500 dark:text-slate-400">${latest ? `Run #${escapeHtml(latest.dir.split('-')[0])} on ${escapeHtml(latest.ref) || 'unknown branch'} · ${formatDate(latest.timestamp)}` : 'No runs yet'}</div>
-        ${latest ? `<a href="runs/${encodeURIComponent(latest.dir)}/index.html" class="mt-4 inline-flex items-center gap-1 rounded-md bg-slate-900 dark:bg-slate-100 px-3 py-1.5 text-sm font-medium text-white dark:text-slate-900 hover:bg-slate-700 dark:hover:bg-white">View latest report</a>` : ''}
+        ${latest ? `<a href="runs/${encodeURIComponent(latest.dir)}/index.html" target="_blank" rel="noopener" class="mt-4 inline-flex items-center gap-1 rounded-md bg-slate-900 dark:bg-slate-100 px-3 py-1.5 text-sm font-medium text-white dark:text-slate-900 hover:bg-slate-700 dark:hover:bg-white">View latest report</a>` : ''}
       </div>
       <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm">
         <div class="text-xs font-medium uppercase tracking-wide text-slate-400">Pass rate</div>
