@@ -139,7 +139,7 @@ const html = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AskBlue Test Reports</title>
+<title>DXUAT-Automation</title>
 <link rel="icon" type="image/png" href="${LOGO}">
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
@@ -162,20 +162,52 @@ const html = `<!doctype html>
 <style>
   body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
   .topbar-stripe { height: 3px; background: linear-gradient(90deg, #008CC6 0%, #00797C 34%, #E78D1F 67%, #B71C1C 100%); }
+  .table-head th { background: linear-gradient(180deg, #005876 0%, #003A52 100%); }
   .card-accent { position: relative; overflow: hidden; }
   .card-accent::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, #008CC6, #92CDEA); }
   .card-accent.accent-teal::before { background: linear-gradient(90deg, #00797C, #5FC9CB); }
   .card-accent.accent-orange::before { background: linear-gradient(90deg, #E78D1F, #F7C877); }
   .toast { transition: opacity .2s ease, transform .2s ease; }
+
+  /* Sidebar, as on the FEP DX-UAT QA Dashboard (Dashy). The header is 52px plus its 3px stripe. */
+  .app-shell { display: flex; align-items: flex-start; }
+  .sidebar {
+    width: 220px; flex-shrink: 0; display: flex; flex-direction: column; padding: 14px 0;
+    background: linear-gradient(180deg, #005876 0%, #003A52 100%); border-right: 2px solid #003A52;
+    min-height: calc(100vh - 55px); position: sticky; top: 55px;
+  }
+  .tab-btn {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 13px 24px; font-size: 12.5px; font-weight: 600; color: #92CDEA; text-align: left;
+    letter-spacing: .04em; text-transform: uppercase; border-left: 3px solid transparent;
+    transition: color .15s, border-color .15s, background .15s;
+  }
+  .tab-btn:hover { color: #fff; background: rgba(255,255,255,.06); }
+  .tab-btn.active { color: #fff; border-left-color: #E78D1F; background: rgba(255,255,255,.1); }
+  .tab-count { font-size: 11px; font-weight: 500; letter-spacing: 0; opacity: .75; }
+  .section-heading { font-family: Georgia, "Times New Roman", serif; font-size: 22px; color: #005876; padding-bottom: 11px; position: relative; }
+  .section-heading::after {
+    content: ""; position: absolute; left: 0; bottom: 0; width: 44px; height: 3px; border-radius: 2px;
+    background: linear-gradient(90deg, #008CC6, #00797C);
+  }
+  @media (max-width: 900px) {
+    .app-shell { flex-direction: column; align-items: stretch; }
+    .sidebar {
+      width: 100%; flex-direction: row; min-height: auto; position: static; padding: 0;
+      border-right: none; border-bottom: 2px solid #003A52; overflow-x: auto; -webkit-overflow-scrolling: touch;
+    }
+    .tab-btn { border-left: none; border-bottom: 3px solid transparent; flex-shrink: 0; white-space: nowrap; padding: 12px 18px; }
+    .tab-btn.active { border-bottom-color: #E78D1F; }
+  }
 </style>
 </head>
 <body class="min-h-screen bg-canvas text-ink">
 
   <header class="bg-topbar sticky top-0 z-10 shadow-md">
-    <div class="mx-auto max-w-6xl px-4 sm:px-6 h-[52px] flex items-center justify-between gap-3">
+    <div class="px-4 sm:px-8 h-[52px] flex items-center justify-between gap-3">
       <div class="flex items-center gap-3.5 min-w-0">
         <img src="${LOGO}" alt="BlueCross BlueShield Federal Employee Program" class="h-9 w-auto shrink-0">
-        <span class="font-display text-base text-white truncate">AskBlue Test Reports</span>
+        <span class="font-display text-base text-white truncate">DXUAT-Automation</span>
       </div>
       <div class="flex items-center gap-4 shrink-0">
         <span id="localBadge" class="hidden rounded-full bg-white/10 px-2.5 py-1 text-xs font-medium text-brand-light ring-1 ring-inset ring-brand-light/30">Local<span class="hidden sm:inline"> - runs on this computer</span></span>
@@ -205,9 +237,20 @@ const html = `<!doctype html>
     </div>
   </div>
 
-  <main id="dashboardApp" class="hidden mx-auto max-w-6xl px-4 sm:px-6 py-8 space-y-8">
+  <div id="dashboardApp" class="hidden">
+  <div class="app-shell">
+  <nav id="sidebar" class="sidebar" aria-label="Pages"></nav>
+  <main class="flex-1 min-w-0">
+  <div class="mx-auto max-w-6xl px-4 sm:px-8 pt-7 pb-12 space-y-7">
 
-    <section class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+    <div>
+      <h1 id="pageHeading" class="section-heading">Overview</h1>
+      <p id="pageSub" class="mt-2 text-xs text-muted"></p>
+    </div>
+
+    <p id="statusMsg" class="hidden rounded-lg bg-brand-pale/60 ring-1 ring-inset ring-brand/20 px-4 py-2.5 text-sm text-navy"></p>
+
+    <section data-overview class="grid grid-cols-1 sm:grid-cols-4 gap-4">
       <div class="card-accent sm:col-span-2 rounded-lg bg-white p-5 shadow-sm">
         <div class="text-xs font-semibold uppercase tracking-wide text-muted">Latest run</div>
         <div class="mt-2 flex items-center gap-3">
@@ -231,34 +274,32 @@ const html = `<!doctype html>
 
     <section class="rounded-lg bg-white shadow-sm">
       <div class="flex items-center justify-between px-5 py-4 border-b border-rule">
-        <h2 class="font-display text-lg text-navy">Run tests</h2>
+        <h2 id="runTestsHeading" class="font-display text-lg text-navy">Run tests</h2>
       </div>
       <div class="p-5 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center gap-3">
-          <div id="siteTabs" class="inline-flex rounded-lg bg-canvas ring-1 ring-inset ring-rule p-1 text-sm" role="tablist" aria-label="Site"></div>
-          <input id="testSearch" type="search" placeholder="Search tests or tags, e.g. DSN-42, @Rates" aria-label="Search tests"
-            class="flex-1 min-w-0 rounded-lg border border-rule bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:border-brand focus:ring-brand/20" />
-        </div>
         <div class="flex flex-wrap items-center gap-2">
           <button id="runAllBtn" class="inline-flex items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-navy disabled:opacity-50 disabled:cursor-not-allowed">
             ▶ Run full regression suite
           </button>
           <div id="groupChips" class="flex flex-wrap gap-2"></div>
         </div>
-        <div id="testCount" class="text-xs text-muted"></div>
-        <div id="testMenu" class="max-h-[32rem] overflow-y-auto space-y-4 pr-1"></div>
-        <p id="statusMsg" class="text-sm text-muted min-h-[1.25rem]"></p>
+        <div data-site-only class="hidden space-y-4">
+          <input id="testSearch" type="search" placeholder="Search tests or tags, e.g. DSN-42, @Rates" aria-label="Search tests"
+            class="w-full rounded-lg border border-rule bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:border-brand focus:ring-brand/20" />
+          <div id="testCount" class="text-xs text-muted"></div>
+          <div id="testMenu" class="space-y-4"></div>
+        </div>
       </div>
     </section>
 
-    <section class="rounded-lg bg-white shadow-sm overflow-hidden">
+    <section data-overview class="rounded-lg bg-white shadow-sm overflow-hidden">
       <div class="px-5 py-4 border-b border-rule">
         <h2 class="font-display text-lg text-navy">Run history</h2>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-sm">
           <thead>
-            <tr class="text-left text-xs font-semibold uppercase tracking-wide text-muted bg-canvas border-b border-rule">
+            <tr class="table-head text-left text-xs font-bold uppercase tracking-wider text-white">
               <th class="py-2.5 pl-4 pr-2">Status</th>
               <th class="py-2.5 px-2">Run</th>
               <th class="py-2.5 px-2">Branch</th>
@@ -276,7 +317,10 @@ ${historyRows || '<tr><td colspan="8" class="py-8 text-center text-muted">No run
       </div>
     </section>
 
+  </div>
   </main>
+  </div>
+  </div>
 
   <div id="toast" class="toast fixed bottom-6 right-6 max-w-sm rounded-lg bg-navy text-white px-4 py-3 text-sm shadow-lg opacity-0 translate-y-2 pointer-events-none"></div>
 
@@ -334,6 +378,8 @@ ${historyRows || '<tr><td colspan="8" class="py-8 text-center text-muted">No run
     signOutBtn.classList.remove('hidden');
     if (!testMenuLoaded) {
       testMenuLoaded = true;
+      renderNav();
+      renderPage();
       loadTestMenu();
     }
   }
@@ -481,14 +527,15 @@ ${historyRows || '<tr><td colspan="8" class="py-8 text-center text-muted">No run
       });
   }
 
-  var SITES = [['', 'All sites'], ['medical', 'Medical'], ['dental', 'Dental'], ['vision', 'Vision']];
+  var SITES = [['', 'Overview'], ['medical', 'Medical'], ['dental', 'Dental'], ['vision', 'Vision']];
   var SITE_TAGS = { '@Medical': 1, '@Dental': 1, '@Vision': 1 };
   var GROUP_LABELS = {
     '@Design2027': '2027 design', '@DesignPdf': 'Results PDF vs Figma', '@Regression': 'Defect regression',
     '@RecommendationFlow': 'Recommendation logic', '@Rates': 'Premium rates',
   };
   var catalog = [];
-  var site = '';
+  // The open page: '' is the Overview, otherwise a site. Kept in the URL hash so a reload stays on it.
+  var site = SITES.some(function (s) { return s[0] && s[0] === location.hash.slice(1); }) ? location.hash.slice(1) : '';
 
   function el(tag, cls, text) {
     var e = document.createElement(tag);
@@ -504,19 +551,33 @@ ${historyRows || '<tr><td colspan="8" class="py-8 text-center text-muted">No run
   function siteName(p) { return (SITES.filter(function (s) { return s[0] === p; })[0] || [p, p])[1]; }
   function inSite(t) { return !site || t.plan === site; }
 
-  function renderTabs() {
-    var tabs = document.getElementById('siteTabs');
-    tabs.innerHTML = '';
+  function renderNav() {
+    var nav = document.getElementById('sidebar');
+    nav.innerHTML = '';
     SITES.forEach(function (s) {
-      var count = catalog.filter(function (t) { return !s[0] || t.plan === s[0]; }).length;
-      var b = el('button', 'rounded-md px-3 py-1.5 font-medium ' + (site === s[0]
-        ? 'bg-white shadow-sm text-navy'
-        : 'text-muted hover:text-navy'), s[1] + ' (' + count + ')');
-      b.setAttribute('role', 'tab');
-      b.setAttribute('aria-selected', site === s[0] ? 'true' : 'false');
-      b.addEventListener('click', function () { site = s[0]; render(); });
-      tabs.appendChild(b);
+      var b = el('button', 'tab-btn' + (site === s[0] ? ' active' : ''), s[1]);
+      if (s[0] && catalog.length) b.appendChild(el('span', 'tab-count', String(catalog.filter(function (t) { return t.plan === s[0]; }).length)));
+      if (site === s[0]) b.setAttribute('aria-current', 'page');
+      b.addEventListener('click', function () {
+        site = s[0];
+        history.replaceState(null, '', site ? '#' + site : location.pathname + location.search);
+        document.getElementById('testSearch').value = '';
+        render();
+        window.scrollTo(0, 0);
+      });
+      nav.appendChild(b);
     });
+  }
+
+  function renderPage() {
+    var count = catalog.filter(inSite).length;
+    document.getElementById('pageHeading').textContent = site ? siteName(site) : 'Overview';
+    document.getElementById('pageSub').textContent = site
+      ? (catalog.length ? count + ' test' + (count === 1 ? '' : 's') + ' on the ' + siteName(site) + ' site.' : '')
+      : 'Latest results, run history and suite-wide runs across Medical, Dental and Vision.';
+    document.getElementById('runTestsHeading').textContent = site ? 'Run ' + siteName(site) + ' tests' : 'Run tests';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-overview]'), function (e) { e.classList.toggle('hidden', !!site); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-site-only]'), function (e) { e.classList.toggle('hidden', !site); });
   }
 
   function renderGroups() {
@@ -543,6 +604,7 @@ ${historyRows || '<tr><td colspan="8" class="py-8 text-center text-muted">No run
     var q = document.getElementById('testSearch').value.trim().toLowerCase();
     var menu = document.getElementById('testMenu');
     menu.innerHTML = '';
+    if (!site) { updateRunIcons(); return; } // the Overview has no test list
     var shown = catalog.filter(function (t) {
       return inSite(t) && (!q || (t.title + ' ' + t.describe + ' ' + t.tags.join(' ') + ' ' + t.file).toLowerCase().indexOf(q) >= 0);
     });
@@ -551,7 +613,8 @@ ${historyRows || '<tr><td colspan="8" class="py-8 text-center text-muted">No run
     catalog.forEach(function (t) { var k = t.plan + '|' + t.location; sharedLocation[k] = (sharedLocation[k] || 0) + 1; });
 
     var byFile = {};
-    shown.forEach(function (t) { (byFile[t.plan + ' · ' + t.file] = byFile[t.plan + ' · ' + t.file] || []).push(t); });
+    // One site per page, so group by file alone.
+    shown.forEach(function (t) { (byFile[t.file] = byFile[t.file] || []).push(t); });
     Object.keys(byFile).forEach(function (key) {
       var tests = byFile[key];
       var group = el('div', 'space-y-1.5');
@@ -640,9 +703,10 @@ ${historyRows || '<tr><td colspan="8" class="py-8 text-center text-muted">No run
     var msg = document.getElementById('statusMsg');
     if (runState) msg.textContent = '⏳ Running on this computer: ' + runState.label + tally;
     else if (lastRunState) msg.textContent = 'Last run: ' + lastRunState.label + tally;
+    msg.classList.toggle('hidden', !msg.textContent);
   }
 
-  function render() { renderTabs(); renderGroups(); renderList(); }
+  function render() { renderNav(); renderPage(); renderGroups(); renderList(); }
 
   document.getElementById('runAllBtn').addEventListener('click', function () {
     triggerRun({ project: site }, this, site ? 'all ' + siteName(site) + ' tests' : 'full regression suite');
