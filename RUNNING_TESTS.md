@@ -193,7 +193,7 @@ Tests can call the same actions on a page object, e.g.
 each run's HTML report, and Run buttons that start GitHub Actions runs - the full
 suite, one site, a tag group (2027 design, Results PDF vs Figma, Regression...),
 one file or one test. Deployed by the workflow's publish step on every push to
-master/main.
+main (pushes to master don't run CI).
 
 **Local** - same page, but runs on this computer:
 
