@@ -16,10 +16,11 @@ const sharedProjectSettings = {
   headless: true,
   viewport: { width: 1500, height: 1200 },
   ignoreHTTPSErrors: true,
-  // Traces and screenshots only for failing tests - recording them for every test made
-  // each CI run ~2.8 GB and filled the GitHub Actions artifact quota.
-  trace: 'retain-on-failure' as const,
-  screenshot: 'only-on-failure' as const,
+  // On CI, traces and screenshots only for failing tests - recording them for every test made
+  // each CI run ~2.8 GB and filled the GitHub Actions artifact quota. Local runs (including
+  // the local dashboard) keep them for every test; they only use local disk.
+  trace: process.env.CI ? ('retain-on-failure' as const) : ('on' as const),
+  screenshot: process.env.CI ? ('only-on-failure' as const) : ('on' as const),
   channel: 'chrome',
   video: 'off' as const,
 };
@@ -38,8 +39,8 @@ export default defineConfig({
   reporter: process.env.CI ? 'blob' : 'html',
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
-    /* Keep a trace only for failing tests. See https://playwright.dev/docs/trace-viewer */
-    trace: 'retain-on-failure',
+    /* Traces: every test locally, failing tests only on CI. See https://playwright.dev/docs/trace-viewer */
+    trace: process.env.CI ? 'retain-on-failure' : 'on',
   },
 
   /*

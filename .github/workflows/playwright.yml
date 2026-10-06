@@ -108,13 +108,16 @@ jobs:
           echo "npx playwright test ${args[*]}"
           npx playwright test "${args[@]}"
 
+      # Artifacts only hand results between this run's jobs; the published copy lives on
+      # gh-pages. Keeping them 1 day stops failure traces and screenshots from filling
+      # the account's Actions artifact storage quota.
       - name: Upload blob report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
           name: blob-report-${{ matrix.project }}
           path: blob-report
-          retention-days: 30
+          retention-days: 1
 
   merge-reports:
     if: ${{ !cancelled() }}
@@ -149,14 +152,14 @@ jobs:
         with:
           name: playwright-report
           path: playwright-report
-          retention-days: 30
+          retention-days: 1
 
       - name: Upload JSON stats summary
         uses: actions/upload-artifact@v7
         with:
           name: report-summary
           path: report-summary.json
-          retention-days: 30
+          retention-days: 1
 
       - name: Build test catalog
         run: |
@@ -168,7 +171,7 @@ jobs:
         with:
           name: test-catalog
           path: test-catalog.json
-          retention-days: 30
+          retention-days: 1
 
   publish-pages:
     if: ${{ !cancelled() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref_name == 'main' }}
