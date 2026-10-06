@@ -1,366 +1,2143 @@
 [
   {
     "title": "Welcome Page Certification",
-    "tag": "@WelcomePage",
+    "describe": "",
+    "tags": [
+      "@WelcomePage"
+    ],
     "plan": "dental",
     "file": "dental/askblue.spec.ts",
-    "line": 5
+    "line": 5,
+    "location": "dental/askblue.spec.ts:5"
   },
   {
     "title": "Intro Page - Current Member Certification",
-    "tag": "@IntroPage-Member",
+    "describe": "",
+    "tags": [
+      "@IntroPage-Member"
+    ],
     "plan": "dental",
     "file": "dental/askblue.spec.ts",
-    "line": 11
+    "line": 11,
+    "location": "dental/askblue.spec.ts:11"
   },
   {
     "title": "Intro Page - Non Member Certification",
-    "tag": "@IntroPage-NonMember",
+    "describe": "",
+    "tags": [
+      "@IntroPage-NonMember"
+    ],
     "plan": "dental",
     "file": "dental/askblue.spec.ts",
-    "line": 16
+    "line": 16,
+    "location": "dental/askblue.spec.ts:16"
   },
   {
     "title": "AboutYou Page - Header, Questions & Footer Validation.",
-    "tag": "@AboutYouPageQuestionsSection",
+    "describe": "",
+    "tags": [
+      "@AboutYouPageQuestionsSection"
+    ],
     "plan": "dental",
     "file": "dental/askblue.spec.ts",
-    "line": 21
+    "line": 21,
+    "location": "dental/askblue.spec.ts:21"
   },
   {
     "title": "Future Needs Page - Questions & Glossary Validation.",
-    "tag": "@FutureNeedsPageQuestionsSection",
+    "describe": "",
+    "tags": [
+      "@FutureNeedsPageQuestionsSection"
+    ],
     "plan": "dental",
     "file": "dental/askblue.spec.ts",
-    "line": 28
+    "line": 28,
+    "location": "dental/askblue.spec.ts:28"
   },
   {
     "title": "Dental Costs Page - Questions, Links & Glossary Validation.",
-    "tag": "@DentalCostsPageQuestionsSection",
+    "describe": "",
+    "tags": [
+      "@DentalCostsPageQuestionsSection"
+    ],
     "plan": "dental",
     "file": "dental/askblue.spec.ts",
-    "line": 37
+    "line": 37,
+    "location": "dental/askblue.spec.ts:37"
   },
   {
     "title": "Orthodontics Page - Questions, Links & Glossary Validation.",
-    "tag": "@OrthodonticsPageQuestionsSection",
+    "describe": "",
+    "tags": [
+      "@OrthodonticsPageQuestionsSection"
+    ],
     "plan": "dental",
     "file": "dental/askblue.spec.ts",
-    "line": 50
+    "line": 50,
+    "location": "dental/askblue.spec.ts:50"
   },
   {
     "title": "Recommendation Page - Cross-sell Links Validation.",
-    "tag": "@RecommendationPageLinks",
+    "describe": "",
+    "tags": [
+      "@RecommendationPageLinks"
+    ],
     "plan": "dental",
     "file": "dental/askblue.spec.ts",
-    "line": 70
+    "line": 70,
+    "location": "dental/askblue.spec.ts:70"
+  },
+  {
+    "title": "ASKB-164 Choosing \"None of the above\" in About You greys out the filled-in steps",
+    "describe": "",
+    "tags": [
+      "@Regression",
+      "@ASKB-164",
+      "@Dental"
+    ],
+    "plan": "dental",
+    "file": "dental/defects.spec.ts",
+    "line": 16,
+    "location": "dental/defects.spec.ts:16"
+  },
+  {
+    "title": "ASKB-170 \"Your Responses\" tells the user to click the Edit link, not an Edit button",
+    "describe": "",
+    "tags": [
+      "@Regression",
+      "@ASKB-170",
+      "@Dental"
+    ],
+    "plan": "dental",
+    "file": "dental/defects.spec.ts",
+    "line": 35,
+    "location": "dental/defects.spec.ts:35"
+  },
+  {
+    "title": "DSN-05 Dental start page matches the design",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-05",
+      "@Dental"
+    ],
+    "plan": "dental",
+    "file": "dental/design2027.spec.ts",
+    "line": 67,
+    "location": "dental/design2027.spec.ts:67"
+  },
+  {
+    "title": "DSN-06 Dental member page matches the design",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-06",
+      "@Dental"
+    ],
+    "plan": "dental",
+    "file": "dental/design2027.spec.ts",
+    "line": 71,
+    "location": "dental/design2027.spec.ts:71"
+  },
+  {
+    "title": "DSN-07 Dental non-member page matches the design, including the video link",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-07",
+      "@Dental"
+    ],
+    "plan": "dental",
+    "file": "dental/design2027.spec.ts",
+    "line": 76,
+    "location": "dental/design2027.spec.ts:76"
+  },
+  {
+    "title": "DSN-11 Dental footer links, FEDVIP logo and social icons match the design",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-11",
+      "@Dental"
+    ],
+    "plan": "dental",
+    "file": "dental/design2027.spec.ts",
+    "line": 82,
+    "location": "dental/design2027.spec.ts:82"
+  },
+  {
+    "title": "DSN-15 Summary header has Start Over and \"Save your results: Download / Print\"",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-15",
+      "@Dental"
+    ],
+    "plan": "dental",
+    "file": "dental/design2027.spec.ts",
+    "line": 95,
+    "location": "dental/design2027.spec.ts:95"
+  },
+  {
+    "title": "DSN-16 Overview card shows 2027 premium, coverage sentence and the Blue365 card",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-16",
+      "@Dental"
+    ],
+    "plan": "dental",
+    "file": "dental/design2027.spec.ts",
+    "line": 102,
+    "location": "dental/design2027.spec.ts:102"
+  },
+  {
+    "title": "DSN-17 Closed Season enrollment block matches the design",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-17",
+      "@Dental"
+    ],
+    "plan": "dental",
+    "file": "dental/design2027.spec.ts",
+    "line": 113,
+    "location": "dental/design2027.spec.ts:113"
+  },
+  {
+    "title": "DSN-18 Open Season enrollment block matches the design",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-18",
+      "@Dental"
+    ],
+    "plan": "dental",
+    "file": "dental/design2027.spec.ts",
+    "line": 119,
+    "location": "dental/design2027.spec.ts:119"
+  },
+  {
+    "title": "DSN-19 Good News boxes describe Vision and Medical with the right buttons",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-19",
+      "@Dental"
+    ],
+    "plan": "dental",
+    "file": "dental/design2027.spec.ts",
+    "line": 125,
+    "location": "dental/design2027.spec.ts:125"
+  },
+  {
+    "title": "DSN-20 Your Responses has a tile with an Edit control for every step",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-20",
+      "@Dental"
+    ],
+    "plan": "dental",
+    "file": "dental/design2027.spec.ts",
+    "line": 133,
+    "location": "dental/design2027.spec.ts:133"
+  },
+  {
+    "title": "DSN-33 \"About\" text and bullets match the design for Standard and High Option",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-33",
+      "@Dental"
+    ],
+    "plan": "dental",
+    "file": "dental/design2027.spec.ts",
+    "line": 145,
+    "location": "dental/design2027.spec.ts:145"
+  },
+  {
+    "title": "DSN-34 BENEFEDS enrollment details and FAQs match the design",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-34",
+      "@Dental"
+    ],
+    "plan": "dental",
+    "file": "dental/design2027.spec.ts",
+    "line": 154,
+    "location": "dental/design2027.spec.ts:154"
+  },
+  {
+    "title": "DSN-35 \"Explore Your Plan Options\" table matches the design",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-35",
+      "@Dental"
+    ],
+    "plan": "dental",
+    "file": "dental/design2027.spec.ts",
+    "line": 161,
+    "location": "dental/design2027.spec.ts:161"
+  },
+  {
+    "title": "DSN-36 Find a Dentist and the help block match the design",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-36",
+      "@Dental"
+    ],
+    "plan": "dental",
+    "file": "dental/design2027.spec.ts",
+    "line": 168,
+    "location": "dental/design2027.spec.ts:168"
+  },
+  {
+    "title": "DSN-41 Download saves the results as a PDF",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-41",
+      "@Dental"
+    ],
+    "plan": "dental",
+    "file": "dental/design2027.spec.ts",
+    "line": 176,
+    "location": "dental/design2027.spec.ts:176"
+  },
+  {
+    "title": "DSN-42 Results PDF matches Figma \"Print PDF_High Option_CLOSED\"",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-42",
+      "@DesignPdf",
+      "@Dental"
+    ],
+    "plan": "dental",
+    "file": "dental/design2027.spec.ts",
+    "line": 186,
+    "location": "dental/design2027.spec.ts:186"
+  },
+  {
+    "title": "DSN-42 Results PDF matches Figma \"Print PDF_High Option_OPEN\"",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-42",
+      "@DesignPdf",
+      "@Dental"
+    ],
+    "plan": "dental",
+    "file": "dental/design2027.spec.ts",
+    "line": 186,
+    "location": "dental/design2027.spec.ts:186"
+  },
+  {
+    "title": "DSN-42 Results PDF matches Figma \"Print PDF_Standard Option_CLOSED\"",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-42",
+      "@DesignPdf",
+      "@Dental"
+    ],
+    "plan": "dental",
+    "file": "dental/design2027.spec.ts",
+    "line": 186,
+    "location": "dental/design2027.spec.ts:186"
+  },
+  {
+    "title": "DSN-42 Results PDF matches Figma \"Print PDF_Standard Option_OPEN\"",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-42",
+      "@DesignPdf",
+      "@Dental"
+    ],
+    "plan": "dental",
+    "file": "dental/design2027.spec.ts",
+    "line": 186,
+    "location": "dental/design2027.spec.ts:186"
+  },
+  {
+    "title": "DSN-43 Print opens the browser print dialog",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-43",
+      "@Dental"
+    ],
+    "plan": "dental",
+    "file": "dental/design2027.spec.ts",
+    "line": 205,
+    "location": "dental/design2027.spec.ts:205"
   },
   {
     "title": "Recommendation Flow - Standard Option, no High Option triggers met",
-    "tag": "@RecommendationFlow",
+    "describe": "",
+    "tags": [
+      "@RecommendationFlow"
+    ],
     "plan": "dental",
     "file": "dental/logic.spec.ts",
-    "line": 21
+    "line": 21,
+    "location": "dental/logic.spec.ts:21"
   },
   {
     "title": "Recommendation Flow - High Option, anticipates periodontal/root canal services",
-    "tag": "@RecommendationFlow",
+    "describe": "",
+    "tags": [
+      "@RecommendationFlow"
+    ],
     "plan": "dental",
     "file": "dental/logic.spec.ts",
-    "line": 45
+    "line": 45,
+    "location": "dental/logic.spec.ts:45"
   },
   {
     "title": "Recommendation Flow - High Option, prefers unlimited-coverage dental plan",
-    "tag": "@RecommendationFlow",
+    "describe": "",
+    "tags": [
+      "@RecommendationFlow"
+    ],
     "plan": "dental",
     "file": "dental/logic.spec.ts",
-    "line": 69
+    "line": 69,
+    "location": "dental/logic.spec.ts:69"
   },
   {
     "title": "Recommendation Flow - High Option, strongly agrees on paying more for unexpected needs",
-    "tag": "@RecommendationFlow",
+    "describe": "",
+    "tags": [
+      "@RecommendationFlow"
+    ],
     "plan": "dental",
     "file": "dental/logic.spec.ts",
-    "line": 93
+    "line": 93,
+    "location": "dental/logic.spec.ts:93"
   },
   {
     "title": "Recommendation Flow - High Option, agrees on wanting out-of-network flexibility",
-    "tag": "@RecommendationFlow",
+    "describe": "",
+    "tags": [
+      "@RecommendationFlow"
+    ],
     "plan": "dental",
     "file": "dental/logic.spec.ts",
-    "line": 117
+    "line": 117,
+    "location": "dental/logic.spec.ts:117"
   },
   {
     "title": "Recommendation Flow - High Option, prefers $3,500 lifetime max orthodontic coverage",
-    "tag": "@RecommendationFlow",
+    "describe": "",
+    "tags": [
+      "@RecommendationFlow"
+    ],
     "plan": "dental",
     "file": "dental/logic.spec.ts",
-    "line": 141
+    "line": 141,
+    "location": "dental/logic.spec.ts:141"
+  },
+  {
+    "title": "Premium rates match the published rates - Area 1 (ZIP 75001)",
+    "describe": "",
+    "tags": [
+      "@Rates",
+      "@Dental"
+    ],
+    "plan": "dental",
+    "file": "dental/rates.spec.ts",
+    "line": 33,
+    "location": "dental/rates.spec.ts:33"
+  },
+  {
+    "title": "Premium rates match the published rates - Area 2 (ZIP 84101)",
+    "describe": "",
+    "tags": [
+      "@Rates",
+      "@Dental"
+    ],
+    "plan": "dental",
+    "file": "dental/rates.spec.ts",
+    "line": 33,
+    "location": "dental/rates.spec.ts:33"
+  },
+  {
+    "title": "Premium rates match the published rates - Area 3 (ZIP 22202)",
+    "describe": "",
+    "tags": [
+      "@Rates",
+      "@Dental"
+    ],
+    "plan": "dental",
+    "file": "dental/rates.spec.ts",
+    "line": 33,
+    "location": "dental/rates.spec.ts:33"
+  },
+  {
+    "title": "Premium rates match the published rates - Area 4 (ZIP 80202)",
+    "describe": "",
+    "tags": [
+      "@Rates",
+      "@Dental"
+    ],
+    "plan": "dental",
+    "file": "dental/rates.spec.ts",
+    "line": 33,
+    "location": "dental/rates.spec.ts:33"
+  },
+  {
+    "title": "Premium rates match the published rates - Area 5 (ZIP 99501)",
+    "describe": "",
+    "tags": [
+      "@Rates",
+      "@Dental"
+    ],
+    "plan": "dental",
+    "file": "dental/rates.spec.ts",
+    "line": 33,
+    "location": "dental/rates.spec.ts:33"
+  },
+  {
+    "title": "Premium rates match the published rates - International",
+    "describe": "",
+    "tags": [
+      "@Rates",
+      "@Dental"
+    ],
+    "plan": "dental",
+    "file": "dental/rates.spec.ts",
+    "line": 33,
+    "location": "dental/rates.spec.ts:33"
   },
   {
     "title": "Welcome Page Certification",
-    "tag": "@WelcomePage",
+    "describe": "",
+    "tags": [
+      "@WelcomePage"
+    ],
     "plan": "medical",
     "file": "medical/askblue.spec.ts",
-    "line": 4
+    "line": 4,
+    "location": "medical/askblue.spec.ts:4"
   },
   {
     "title": "Intro Page - Current Member Certification",
-    "tag": "@IntroPage-Member",
+    "describe": "",
+    "tags": [
+      "@IntroPage-Member"
+    ],
     "plan": "medical",
     "file": "medical/askblue.spec.ts",
-    "line": 13
+    "line": 13,
+    "location": "medical/askblue.spec.ts:13"
   },
   {
     "title": "Intro Page - Non Member Certification",
-    "tag": "@IntroPage-NonMember",
+    "describe": "",
+    "tags": [
+      "@IntroPage-NonMember"
+    ],
     "plan": "medical",
     "file": "medical/askblue.spec.ts",
-    "line": 25
+    "line": 25,
+    "location": "medical/askblue.spec.ts:25"
   },
   {
     "title": "AboutYou Page- Header & Footer Validation for an existing member.",
-    "tag": "@AboutYouPageHeader",
+    "describe": "",
+    "tags": [
+      "@AboutYouPageHeader"
+    ],
     "plan": "medical",
     "file": "medical/askblue.spec.ts",
-    "line": 36
+    "line": 36,
+    "location": "medical/askblue.spec.ts:36"
   },
   {
     "title": "AboutYou Page- Questions Validation.",
-    "tag": "@AboutYouPageQuestionsSection",
+    "describe": "",
+    "tags": [
+      "@AboutYouPageQuestionsSection"
+    ],
     "plan": "medical",
     "file": "medical/askblue.spec.ts",
-    "line": 47
+    "line": 47,
+    "location": "medical/askblue.spec.ts:47"
   },
   {
     "title": "Progress -New",
-    "tag": "@NonMemberNavigation",
+    "describe": "",
+    "tags": [
+      "@NonMemberNavigation"
+    ],
     "plan": "medical",
     "file": "medical/askblue.spec.ts",
-    "line": 56
+    "line": 56,
+    "location": "medical/askblue.spec.ts:56"
   },
   {
     "title": "Current Needs Page - Questions & Glossary Validation.",
-    "tag": "@CurrentNeedsPageQuestionsSection",
+    "describe": "",
+    "tags": [
+      "@CurrentNeedsPageQuestionsSection"
+    ],
     "plan": "medical",
     "file": "medical/askblue.spec.ts",
-    "line": 62
+    "line": 62,
+    "location": "medical/askblue.spec.ts:62"
   },
   {
     "title": "Future Needs Page - Questions Validation.",
-    "tag": "@FutureNeedsPageQuestionsSection",
+    "describe": "",
+    "tags": [
+      "@FutureNeedsPageQuestionsSection"
+    ],
     "plan": "medical",
     "file": "medical/askblue.spec.ts",
-    "line": 74
+    "line": 74,
+    "location": "medical/askblue.spec.ts:74"
   },
   {
     "title": "Prescriptions Page - Questions & Glossary Validation.",
-    "tag": "@PrescriptionsPageQuestionsSection",
+    "describe": "",
+    "tags": [
+      "@PrescriptionsPageQuestionsSection"
+    ],
     "plan": "medical",
     "file": "medical/askblue.spec.ts",
-    "line": 88
+    "line": 88,
+    "location": "medical/askblue.spec.ts:88"
   },
   {
     "title": "Budget Page - Questions & Glossary Validation.",
-    "tag": "@BudgetPageQuestionsSection",
+    "describe": "",
+    "tags": [
+      "@BudgetPageQuestionsSection"
+    ],
     "plan": "medical",
     "file": "medical/askblue.spec.ts",
-    "line": 106
+    "line": 106,
+    "location": "medical/askblue.spec.ts:106"
   },
   {
     "title": "Recommendation Page - Cross-sell Links Validation.",
-    "tag": "@RecommendationPageLinks",
+    "describe": "",
+    "tags": [
+      "@RecommendationPageLinks"
+    ],
     "plan": "medical",
     "file": "medical/askblue.spec.ts",
-    "line": 127
+    "line": 127,
+    "location": "medical/askblue.spec.ts:127"
+  },
+  {
+    "title": "ASKB-101 Summary shows Medicare context for an \"Unsure\" Medicare answer",
+    "describe": "",
+    "tags": [
+      "@Regression",
+      "@ASKB-101",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/defects.spec.ts",
+    "line": 17,
+    "location": "medical/defects.spec.ts:17"
+  },
+  {
+    "title": "ASKB-103 Future Needs asks a self-only birth question when coverage is self only",
+    "describe": "",
+    "tags": [
+      "@Regression",
+      "@ASKB-103",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/defects.spec.ts",
+    "line": 44,
+    "location": "medical/defects.spec.ts:44"
+  },
+  {
+    "title": "ASKB-104 Plan Overview / Cost Options tabs do not flip when the active tab is clicked again",
+    "describe": "",
+    "tags": [
+      "@Regression",
+      "@ASKB-104",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/defects.spec.ts",
+    "line": 58,
+    "location": "medical/defects.spec.ts:58"
+  },
+  {
+    "title": "ASKB-119 Lowest-premium, no-needs answers recommend FEP Blue Focus",
+    "describe": "",
+    "tags": [
+      "@Regression",
+      "@ASKB-119",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/defects.spec.ts",
+    "line": 93,
+    "location": "medical/defects.spec.ts:93"
+  },
+  {
+    "title": "ASKB-120 Welcome page options can be selected with the keyboard",
+    "describe": "",
+    "tags": [
+      "@Regression",
+      "@ASKB-120",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/defects.spec.ts",
+    "line": 117,
+    "location": "medical/defects.spec.ts:117"
+  },
+  {
+    "title": "ASKB-180 Editing Current Needs locks later steps until the flow is completed again",
+    "describe": "",
+    "tags": [
+      "@Regression",
+      "@ASKB-180",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/defects.spec.ts",
+    "line": 130,
+    "location": "medical/defects.spec.ts:130"
+  },
+  {
+    "title": "ASKB-184 Recommendation flips back from Standard after the triggering answer is undone",
+    "describe": "",
+    "tags": [
+      "@Regression",
+      "@ASKB-184",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/defects.spec.ts",
+    "line": 167,
+    "location": "medical/defects.spec.ts:167"
+  },
+  {
+    "title": "ASKB-191 Switching PSHB to FEHB while editing About You does not blank the page",
+    "describe": "",
+    "tags": [
+      "@Regression",
+      "@ASKB-191",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/defects.spec.ts",
+    "line": 207,
+    "location": "medical/defects.spec.ts:207"
+  },
+  {
+    "title": "DSN-01 Landing page heading and \"Just AskBlue\" intro match the design",
+    "describe": "Integrated Landing Page",
+    "tags": [
+      "@Design2027",
+      "@DSN-01",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/design2027.spec.ts",
+    "line": 31,
+    "location": "medical/design2027.spec.ts:31"
+  },
+  {
+    "title": "DSN-02 Plan finder cards list who each finder is available to and link to the right site",
+    "describe": "Integrated Landing Page",
+    "tags": [
+      "@Design2027",
+      "@DSN-02",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/design2027.spec.ts",
+    "line": 35,
+    "location": "medical/design2027.spec.ts:35"
+  },
+  {
+    "title": "DSN-03 Eligibility help links to OPM.gov and BENEFEDS.gov and the footer disclaimer is shown",
+    "describe": "Integrated Landing Page",
+    "tags": [
+      "@Design2027",
+      "@DSN-03",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/design2027.spec.ts",
+    "line": 43,
+    "location": "medical/design2027.spec.ts:43"
+  },
+  {
+    "title": "DSN-04 Medical start page matches the design",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-04",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/design2027.spec.ts",
+    "line": 53,
+    "location": "medical/design2027.spec.ts:53"
+  },
+  {
+    "title": "DSN-11 Medical footer links and social icons match the design",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-11",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/design2027.spec.ts",
+    "line": 57,
+    "location": "medical/design2027.spec.ts:57"
+  },
+  {
+    "title": "DSN-12 Download opens the \"Email your results\" modal with the design fields",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-12",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/design2027.spec.ts",
+    "line": 69,
+    "location": "medical/design2027.spec.ts:69"
+  },
+  {
+    "title": "DSN-13 Email modal will not submit with missing or invalid details",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-13",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/design2027.spec.ts",
+    "line": 78,
+    "location": "medical/design2027.spec.ts:78"
+  },
+  {
+    "title": "DSN-14 Closing the email modal returns to the Summary page",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-14",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/design2027.spec.ts",
+    "line": 95,
+    "location": "medical/design2027.spec.ts:95"
+  },
+  {
+    "title": "DSN-15 Summary header has Start Over and \"Save your results: Download / Print\"",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-15",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/design2027.spec.ts",
+    "line": 108,
+    "location": "medical/design2027.spec.ts:108"
+  },
+  {
+    "title": "DSN-16 Overview card shows 2027 premium, coverage sentence, enrollment code and 2027 brochure",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-16",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/design2027.spec.ts",
+    "line": 115,
+    "location": "medical/design2027.spec.ts:115"
+  },
+  {
+    "title": "DSN-17 Closed Season enrollment block matches the design",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-17",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/design2027.spec.ts",
+    "line": 128,
+    "location": "medical/design2027.spec.ts:128"
+  },
+  {
+    "title": "DSN-18 Open Season enrollment block matches the design",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-18",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/design2027.spec.ts",
+    "line": 134,
+    "location": "medical/design2027.spec.ts:134"
+  },
+  {
+    "title": "DSN-19 Good News boxes describe Dental and Vision with the right buttons",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-19",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/design2027.spec.ts",
+    "line": 140,
+    "location": "medical/design2027.spec.ts:140"
+  },
+  {
+    "title": "DSN-20 Your Responses has a tile with an Edit control for every step",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-20",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/design2027.spec.ts",
+    "line": 148,
+    "location": "medical/design2027.spec.ts:148"
+  },
+  {
+    "title": "DSN-21 \"About <plan>\" text and bullets match the design for each plan",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-21",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/design2027.spec.ts",
+    "line": 160,
+    "location": "medical/design2027.spec.ts:160"
+  },
+  {
+    "title": "DSN-22 Plan comparison cards show the design bullets and Best Match on the recommended plan only",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-22",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/design2027.spec.ts",
+    "line": 169,
+    "location": "medical/design2027.spec.ts:169"
+  },
+  {
+    "title": "DSN-23 \"All of Our Plans Include\" lists the four design items",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-23",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/design2027.spec.ts",
+    "line": 183,
+    "location": "medical/design2027.spec.ts:183"
+  },
+  {
+    "title": "DSN-24 Out-of-Pocket Cost Options table matches the design",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-24",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/design2027.spec.ts",
+    "line": 188,
+    "location": "medical/design2027.spec.ts:188"
+  },
+  {
+    "title": "DSN-25 Retired PSHB Basic shows the Medicare-specific \"About\" text",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-25",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/design2027.spec.ts",
+    "line": 195,
+    "location": "medical/design2027.spec.ts:195"
+  },
+  {
+    "title": "DSN-26 Retired PSHB shows the MPDP section with Focus, Basic and Standard columns",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-26",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/design2027.spec.ts",
+    "line": 201,
+    "location": "medical/design2027.spec.ts:201"
+  },
+  {
+    "title": "DSN-27 Retired FEHB shows the MPDP section with Basic and Standard columns only",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-27",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/design2027.spec.ts",
+    "line": 209,
+    "location": "medical/design2027.spec.ts:209"
+  },
+  {
+    "title": "DSN-28 FEHB Blue Focus never shows the MPDP section",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-28",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/design2027.spec.ts",
+    "line": 218,
+    "location": "medical/design2027.spec.ts:218"
+  },
+  {
+    "title": "DSN-29 Employed FEHB has no MPDP section for any plan",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-29",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/design2027.spec.ts",
+    "line": 224,
+    "location": "medical/design2027.spec.ts:224"
+  },
+  {
+    "title": "DSN-30 MPDP accordion collapses and expands",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-30",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/design2027.spec.ts",
+    "line": 233,
+    "location": "medical/design2027.spec.ts:233"
+  },
+  {
+    "title": "DSN-31 Retired FEHB enrollment shows the OPM retirement email link",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-31",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/design2027.spec.ts",
+    "line": 246,
+    "location": "medical/design2027.spec.ts:246"
+  },
+  {
+    "title": "DSN-32 Help block shows Skye, the phone number, live-agent hours and Contact Us",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-32",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/design2027.spec.ts",
+    "line": 252,
+    "location": "medical/design2027.spec.ts:252"
+  },
+  {
+    "title": "DSN-41 Download saves the results as a PDF",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-41",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/design2027.spec.ts",
+    "line": 260,
+    "location": "medical/design2027.spec.ts:260"
+  },
+  {
+    "title": "DSN-43 Print opens the browser print dialog",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-43",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/design2027.spec.ts",
+    "line": 267,
+    "location": "medical/design2027.spec.ts:267"
+  },
+  {
+    "title": "DSN-42 Results PDF matches Figma \"Print PDF_Basic_Employed FEHB_CLOSED\"",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-42",
+      "@DesignPdf",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/designPdf2027.spec.ts",
+    "line": 38,
+    "location": "medical/designPdf2027.spec.ts:38"
+  },
+  {
+    "title": "DSN-42 Results PDF matches Figma \"Print PDF_Basic_Employed FEHB_OPEN\"",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-42",
+      "@DesignPdf",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/designPdf2027.spec.ts",
+    "line": 38,
+    "location": "medical/designPdf2027.spec.ts:38"
+  },
+  {
+    "title": "DSN-42 Results PDF matches Figma \"Print PDF_Basic_Employed PSHB_CLOSED\"",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-42",
+      "@DesignPdf",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/designPdf2027.spec.ts",
+    "line": 38,
+    "location": "medical/designPdf2027.spec.ts:38"
+  },
+  {
+    "title": "DSN-42 Results PDF matches Figma \"Print PDF_Basic_Employed PSHB_OPEN\"",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-42",
+      "@DesignPdf",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/designPdf2027.spec.ts",
+    "line": 38,
+    "location": "medical/designPdf2027.spec.ts:38"
+  },
+  {
+    "title": "DSN-42 Results PDF matches Figma \"Print PDF_Basic_Retired FEHB_CLOSED\"",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-42",
+      "@DesignPdf",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/designPdf2027.spec.ts",
+    "line": 38,
+    "location": "medical/designPdf2027.spec.ts:38"
+  },
+  {
+    "title": "DSN-42 Results PDF matches Figma \"Print PDF_Basic_Retired FEHB_OPEN\"",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-42",
+      "@DesignPdf",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/designPdf2027.spec.ts",
+    "line": 38,
+    "location": "medical/designPdf2027.spec.ts:38"
+  },
+  {
+    "title": "DSN-42 Results PDF matches Figma \"Print PDF_Basic_Retired PSHB_CLOSED\"",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-42",
+      "@DesignPdf",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/designPdf2027.spec.ts",
+    "line": 38,
+    "location": "medical/designPdf2027.spec.ts:38"
+  },
+  {
+    "title": "DSN-42 Results PDF matches Figma \"Print PDF_Basic_Retired PSHB_OPEN\"",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-42",
+      "@DesignPdf",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/designPdf2027.spec.ts",
+    "line": 38,
+    "location": "medical/designPdf2027.spec.ts:38"
+  },
+  {
+    "title": "DSN-42 Results PDF matches Figma \"Print PDF_Focus_Employed FEHB_CLOSED\"",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-42",
+      "@DesignPdf",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/designPdf2027.spec.ts",
+    "line": 38,
+    "location": "medical/designPdf2027.spec.ts:38"
+  },
+  {
+    "title": "DSN-42 Results PDF matches Figma \"Print PDF_Focus_Employed FEHB_OPEN\"",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-42",
+      "@DesignPdf",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/designPdf2027.spec.ts",
+    "line": 38,
+    "location": "medical/designPdf2027.spec.ts:38"
+  },
+  {
+    "title": "DSN-42 Results PDF matches Figma \"Print PDF_Focus_Employed PSHB_CLOSED\"",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-42",
+      "@DesignPdf",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/designPdf2027.spec.ts",
+    "line": 38,
+    "location": "medical/designPdf2027.spec.ts:38"
+  },
+  {
+    "title": "DSN-42 Results PDF matches Figma \"Print PDF_Focus_Employed PSHB_OPEN\"",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-42",
+      "@DesignPdf",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/designPdf2027.spec.ts",
+    "line": 38,
+    "location": "medical/designPdf2027.spec.ts:38"
+  },
+  {
+    "title": "DSN-42 Results PDF matches Figma \"Print PDF_Focus_Retired PSHB_CLOSED\"",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-42",
+      "@DesignPdf",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/designPdf2027.spec.ts",
+    "line": 38,
+    "location": "medical/designPdf2027.spec.ts:38"
+  },
+  {
+    "title": "DSN-42 Results PDF matches Figma \"Print PDF_Focus_Retired PSHB_OPEN\"",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-42",
+      "@DesignPdf",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/designPdf2027.spec.ts",
+    "line": 38,
+    "location": "medical/designPdf2027.spec.ts:38"
+  },
+  {
+    "title": "DSN-42 Results PDF matches Figma \"Print PDF_Standard_Employed FEHB_CLOSED\"",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-42",
+      "@DesignPdf",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/designPdf2027.spec.ts",
+    "line": 38,
+    "location": "medical/designPdf2027.spec.ts:38"
+  },
+  {
+    "title": "DSN-42 Results PDF matches Figma \"Print PDF_Standard_Employed FEHB_OPEN\"",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-42",
+      "@DesignPdf",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/designPdf2027.spec.ts",
+    "line": 38,
+    "location": "medical/designPdf2027.spec.ts:38"
+  },
+  {
+    "title": "DSN-42 Results PDF matches Figma \"Print PDF_Standard_Employed PSHB_CLOSED\"",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-42",
+      "@DesignPdf",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/designPdf2027.spec.ts",
+    "line": 38,
+    "location": "medical/designPdf2027.spec.ts:38"
+  },
+  {
+    "title": "DSN-42 Results PDF matches Figma \"Print PDF_Standard_Employed PSHB_OPEN\"",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-42",
+      "@DesignPdf",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/designPdf2027.spec.ts",
+    "line": 38,
+    "location": "medical/designPdf2027.spec.ts:38"
+  },
+  {
+    "title": "DSN-42 Results PDF matches Figma \"Print PDF_Standard_Retired FEHB_CLOSED\"",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-42",
+      "@DesignPdf",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/designPdf2027.spec.ts",
+    "line": 38,
+    "location": "medical/designPdf2027.spec.ts:38"
+  },
+  {
+    "title": "DSN-42 Results PDF matches Figma \"Print PDF_Standard_Retired FEHB_OPEN\"",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-42",
+      "@DesignPdf",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/designPdf2027.spec.ts",
+    "line": 38,
+    "location": "medical/designPdf2027.spec.ts:38"
+  },
+  {
+    "title": "DSN-42 Results PDF matches Figma \"Print PDF_Standard_Retired PSHB_CLOSED\"",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-42",
+      "@DesignPdf",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/designPdf2027.spec.ts",
+    "line": 38,
+    "location": "medical/designPdf2027.spec.ts:38"
+  },
+  {
+    "title": "DSN-42 Results PDF matches Figma \"Print PDF_Standard_Retired PSHB_OPEN\"",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-42",
+      "@DesignPdf",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/designPdf2027.spec.ts",
+    "line": 38,
+    "location": "medical/designPdf2027.spec.ts:38"
   },
   {
     "title": "Recommendation Flow - Basic, no triggers met",
-    "tag": "@RecommendationFlow",
+    "describe": "",
+    "tags": [
+      "@RecommendationFlow"
+    ],
     "plan": "medical",
     "file": "medical/logic.spec.ts",
-    "line": 51
+    "line": 51,
+    "location": "medical/logic.spec.ts:51"
   },
   {
     "title": "Recommendation Flow - Standard, takes specialty drugs",
-    "tag": "@RecommendationFlow",
+    "describe": "",
+    "tags": [
+      "@RecommendationFlow"
+    ],
     "plan": "medical",
     "file": "medical/logic.spec.ts",
-    "line": 81
+    "line": 81,
+    "location": "medical/logic.spec.ts:81"
   },
   {
     "title": "Recommendation Flow - Standard, chronic condition with frequent provider visits",
-    "tag": "@RecommendationFlow",
+    "describe": "",
+    "tags": [
+      "@RecommendationFlow"
+    ],
     "plan": "medical",
     "file": "medical/logic.spec.ts",
-    "line": 111
+    "line": 111,
+    "location": "medical/logic.spec.ts:111"
   },
   {
     "title": "Recommendation Flow - Standard, brand-name drug preference with specialty drugs",
-    "tag": "@RecommendationFlow",
+    "describe": "",
+    "tags": [
+      "@RecommendationFlow"
+    ],
     "plan": "medical",
     "file": "medical/logic.spec.ts",
-    "line": 141
+    "line": 141,
+    "location": "medical/logic.spec.ts:141"
   },
   {
     "title": "Recommendation Flow - Standard, enrolled in Medicare with frequent-visit chronic condition",
-    "tag": "@RecommendationFlow",
+    "describe": "",
+    "tags": [
+      "@RecommendationFlow"
+    ],
     "plan": "medical",
     "file": "medical/logic.spec.ts",
-    "line": 171
+    "line": 171,
+    "location": "medical/logic.spec.ts:171"
   },
   {
     "title": "Recommendation Flow - Standard, frequent-visit chronic condition with specialty drugs",
-    "tag": "@RecommendationFlow",
+    "describe": "",
+    "tags": [
+      "@RecommendationFlow"
+    ],
     "plan": "medical",
     "file": "medical/logic.spec.ts",
-    "line": 201
+    "line": 201,
+    "location": "medical/logic.spec.ts:201"
   },
   {
     "title": "Recommendation Flow - Standard, giving birth with predictable-costs/no-deductible preference",
-    "tag": "@RecommendationFlow",
+    "describe": "",
+    "tags": [
+      "@RecommendationFlow"
+    ],
     "plan": "medical",
     "file": "medical/logic.spec.ts",
-    "line": 231
+    "line": 231,
+    "location": "medical/logic.spec.ts:231"
   },
   {
     "title": "Recommendation Flow - Standard, frequent-visit chronic condition outranks lowest-premium downgrade",
-    "tag": "@RecommendationFlow",
+    "describe": "",
+    "tags": [
+      "@RecommendationFlow"
+    ],
     "plan": "medical",
     "file": "medical/logic.spec.ts",
-    "line": 261
+    "line": 261,
+    "location": "medical/logic.spec.ts:261"
   },
   {
     "title": "Recommendation Flow - Basic, upcoming surgery or hospital stay",
-    "tag": "@RecommendationFlow",
+    "describe": "",
+    "tags": [
+      "@RecommendationFlow"
+    ],
     "plan": "medical",
     "file": "medical/logic.spec.ts",
-    "line": 291
+    "line": 291,
+    "location": "medical/logic.spec.ts:291"
   },
   {
     "title": "Recommendation Flow - Basic, giving birth with lowest-premium preference",
-    "tag": "@RecommendationFlow",
+    "describe": "",
+    "tags": [
+      "@RecommendationFlow"
+    ],
     "plan": "medical",
     "file": "medical/logic.spec.ts",
-    "line": 321
+    "line": 321,
+    "location": "medical/logic.spec.ts:321"
   },
   {
     "title": "Recommendation Flow - Basic, brand-name drug preference without specialty drugs",
-    "tag": "@RecommendationFlow",
+    "describe": "",
+    "tags": [
+      "@RecommendationFlow"
+    ],
     "plan": "medical",
     "file": "medical/logic.spec.ts",
-    "line": 351
+    "line": 351,
+    "location": "medical/logic.spec.ts:351"
   },
   {
     "title": "Recommendation Flow - Basic, enrolled in Medicare with lowest-premium preference stays Basic",
-    "tag": "@RecommendationFlow",
+    "describe": "",
+    "tags": [
+      "@RecommendationFlow"
+    ],
     "plan": "medical",
     "file": "medical/logic.spec.ts",
-    "line": 381
+    "line": 381,
+    "location": "medical/logic.spec.ts:381"
   },
   {
     "title": "Recommendation Flow - Focus, not on Medicare with no needs and lowest-premium preference",
-    "tag": "@RecommendationFlow",
+    "describe": "",
+    "tags": [
+      "@RecommendationFlow"
+    ],
     "plan": "medical",
     "file": "medical/logic.spec.ts",
-    "line": 411
+    "line": 411,
+    "location": "medical/logic.spec.ts:411"
+  },
+  {
+    "title": "Premium rates and enrollment codes match the published rates",
+    "describe": "",
+    "tags": [
+      "@Rates",
+      "@Medical"
+    ],
+    "plan": "medical",
+    "file": "medical/rates.spec.ts",
+    "line": 25,
+    "location": "medical/rates.spec.ts:25"
   },
   {
     "title": "Welcome Page Certification",
-    "tag": "@WelcomePage",
+    "describe": "",
+    "tags": [
+      "@WelcomePage"
+    ],
     "plan": "vision",
     "file": "vision/askblue.spec.ts",
-    "line": 3
+    "line": 3,
+    "location": "vision/askblue.spec.ts:3"
   },
   {
     "title": "Intro Page - Current Member Certification",
-    "tag": "@IntroPage-Member",
+    "describe": "",
+    "tags": [
+      "@IntroPage-Member"
+    ],
     "plan": "vision",
     "file": "vision/askblue.spec.ts",
-    "line": 9
+    "line": 9,
+    "location": "vision/askblue.spec.ts:9"
   },
   {
     "title": "Intro Page - Non Member Certification",
-    "tag": "@IntroPage-NonMember",
+    "describe": "",
+    "tags": [
+      "@IntroPage-NonMember"
+    ],
     "plan": "vision",
     "file": "vision/askblue.spec.ts",
-    "line": 14
+    "line": 14,
+    "location": "vision/askblue.spec.ts:14"
   },
   {
     "title": "AboutYou Page - Header, Questions & Footer Validation.",
-    "tag": "@AboutYouPageQuestionsSection",
+    "describe": "",
+    "tags": [
+      "@AboutYouPageQuestionsSection"
+    ],
     "plan": "vision",
     "file": "vision/askblue.spec.ts",
-    "line": 19
+    "line": 19,
+    "location": "vision/askblue.spec.ts:19"
   },
   {
     "title": "Future Needs Page - Questions & Glossary Validation.",
-    "tag": "@FutureNeedsPageQuestionsSection",
+    "describe": "",
+    "tags": [
+      "@FutureNeedsPageQuestionsSection"
+    ],
     "plan": "vision",
     "file": "vision/askblue.spec.ts",
-    "line": 26
+    "line": 26,
+    "location": "vision/askblue.spec.ts:26"
   },
   {
     "title": "Frames & Lenses Page - Questions & Glossary Validation.",
-    "tag": "@FramesAndLensesPageQuestionsSection",
+    "describe": "",
+    "tags": [
+      "@FramesAndLensesPageQuestionsSection"
+    ],
     "plan": "vision",
     "file": "vision/askblue.spec.ts",
-    "line": 35
+    "line": 35,
+    "location": "vision/askblue.spec.ts:35"
   },
   {
     "title": "Contact Lenses Page - Questions & Glossary Validation.",
-    "tag": "@ContactLensesPageQuestionsSection",
+    "describe": "",
+    "tags": [
+      "@ContactLensesPageQuestionsSection"
+    ],
     "plan": "vision",
     "file": "vision/askblue.spec.ts",
-    "line": 47
+    "line": 47,
+    "location": "vision/askblue.spec.ts:47"
   },
   {
     "title": "Vision Costs Page - Questions & Glossary Validation.",
-    "tag": "@VisionCostsPageQuestionsSection",
+    "describe": "",
+    "tags": [
+      "@VisionCostsPageQuestionsSection"
+    ],
     "plan": "vision",
     "file": "vision/askblue.spec.ts",
-    "line": 65
+    "line": 65,
+    "location": "vision/askblue.spec.ts:65"
   },
   {
     "title": "Recommendation Page - Cross-sell Links Validation.",
-    "tag": "@RecommendationPageLinks",
+    "describe": "",
+    "tags": [
+      "@RecommendationPageLinks"
+    ],
     "plan": "vision",
     "file": "vision/askblue.spec.ts",
-    "line": 87
+    "line": 87,
+    "location": "vision/askblue.spec.ts:87"
+  },
+  {
+    "title": "ASKB-124 \"No, I'm not a Member\" starts the non-member experience",
+    "describe": "",
+    "tags": [
+      "@Regression",
+      "@ASKB-124",
+      "@Vision"
+    ],
+    "plan": "vision",
+    "file": "vision/defects.spec.ts",
+    "line": 17,
+    "location": "vision/defects.spec.ts:17"
+  },
+  {
+    "title": "ASKB-126 Good News medical box does not call a USPS user an FEHB enrollee",
+    "describe": "",
+    "tags": [
+      "@Regression",
+      "@ASKB-126",
+      "@Vision"
+    ],
+    "plan": "vision",
+    "file": "vision/defects.spec.ts",
+    "line": 22,
+    "location": "vision/defects.spec.ts:22"
+  },
+  {
+    "title": "ASKB-133 Future Needs checkboxes toggle with the Space bar",
+    "describe": "",
+    "tags": [
+      "@Regression",
+      "@ASKB-133",
+      "@Vision"
+    ],
+    "plan": "vision",
+    "file": "vision/defects.spec.ts",
+    "line": 42,
+    "location": "vision/defects.spec.ts:42"
+  },
+  {
+    "title": "ASKB-135 Choosing \"None of the above\" while editing About You locks every later step",
+    "describe": "",
+    "tags": [
+      "@Regression",
+      "@ASKB-135",
+      "@Vision"
+    ],
+    "plan": "vision",
+    "file": "vision/defects.spec.ts",
+    "line": 53,
+    "location": "vision/defects.spec.ts:53"
+  },
+  {
+    "title": "ASKB-138 Good News boxes describe their own product and the CTA reads \"Find a Medical Plan\"",
+    "describe": "",
+    "tags": [
+      "@Regression",
+      "@ASKB-138",
+      "@Vision"
+    ],
+    "plan": "vision",
+    "file": "vision/defects.spec.ts",
+    "line": 79,
+    "location": "vision/defects.spec.ts:79"
+  },
+  {
+    "title": "ASKB-145 Vision Costs \"5\" on the higher-premium scale keeps Standard Option",
+    "describe": "",
+    "tags": [
+      "@Regression",
+      "@ASKB-145",
+      "@Vision"
+    ],
+    "plan": "vision",
+    "file": "vision/defects.spec.ts",
+    "line": 105,
+    "location": "vision/defects.spec.ts:105"
+  },
+  {
+    "title": "ASKB-146 Editing About You keeps answered steps reachable until an answer changes",
+    "describe": "",
+    "tags": [
+      "@Regression",
+      "@ASKB-146",
+      "@Vision"
+    ],
+    "plan": "vision",
+    "file": "vision/defects.spec.ts",
+    "line": 125,
+    "location": "vision/defects.spec.ts:125"
+  },
+  {
+    "title": "DSN-08 Vision start page matches the design",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-08",
+      "@Vision"
+    ],
+    "plan": "vision",
+    "file": "vision/design2027.spec.ts",
+    "line": 75,
+    "location": "vision/design2027.spec.ts:75"
+  },
+  {
+    "title": "DSN-09 Vision member page matches the design",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-09",
+      "@Vision"
+    ],
+    "plan": "vision",
+    "file": "vision/design2027.spec.ts",
+    "line": 79,
+    "location": "vision/design2027.spec.ts:79"
+  },
+  {
+    "title": "DSN-10 Vision non-member page matches the design, including the video link",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-10",
+      "@Vision"
+    ],
+    "plan": "vision",
+    "file": "vision/design2027.spec.ts",
+    "line": 84,
+    "location": "vision/design2027.spec.ts:84"
+  },
+  {
+    "title": "DSN-11 Vision footer links, FEDVIP logo and social icons match the design",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-11",
+      "@Vision"
+    ],
+    "plan": "vision",
+    "file": "vision/design2027.spec.ts",
+    "line": 90,
+    "location": "vision/design2027.spec.ts:90"
+  },
+  {
+    "title": "DSN-15 Summary header has Start Over and \"Save your results: Download / Print\"",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-15",
+      "@Vision"
+    ],
+    "plan": "vision",
+    "file": "vision/design2027.spec.ts",
+    "line": 103,
+    "location": "vision/design2027.spec.ts:103"
+  },
+  {
+    "title": "DSN-16 Overview card shows 2027 premium, coverage sentence and the Blue365 card",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-16",
+      "@Vision"
+    ],
+    "plan": "vision",
+    "file": "vision/design2027.spec.ts",
+    "line": 110,
+    "location": "vision/design2027.spec.ts:110"
+  },
+  {
+    "title": "DSN-17 Closed Season enrollment block matches the design",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-17",
+      "@Vision"
+    ],
+    "plan": "vision",
+    "file": "vision/design2027.spec.ts",
+    "line": 121,
+    "location": "vision/design2027.spec.ts:121"
+  },
+  {
+    "title": "DSN-18 Open Season enrollment block matches the design",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-18",
+      "@Vision"
+    ],
+    "plan": "vision",
+    "file": "vision/design2027.spec.ts",
+    "line": 127,
+    "location": "vision/design2027.spec.ts:127"
+  },
+  {
+    "title": "DSN-19 Good News boxes describe Dental and Medical with the right buttons",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-19",
+      "@Vision"
+    ],
+    "plan": "vision",
+    "file": "vision/design2027.spec.ts",
+    "line": 133,
+    "location": "vision/design2027.spec.ts:133"
+  },
+  {
+    "title": "DSN-20 Your Responses has a tile with an Edit control for every step",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-20",
+      "@Vision"
+    ],
+    "plan": "vision",
+    "file": "vision/design2027.spec.ts",
+    "line": 141,
+    "location": "vision/design2027.spec.ts:141"
+  },
+  {
+    "title": "DSN-37 \"About\" text and bullets match the design for Standard and High Option",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-37",
+      "@Vision"
+    ],
+    "plan": "vision",
+    "file": "vision/design2027.spec.ts",
+    "line": 153,
+    "location": "vision/design2027.spec.ts:153"
+  },
+  {
+    "title": "DSN-38 BENEFEDS enrollment details and FAQs match the design",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-38",
+      "@Vision"
+    ],
+    "plan": "vision",
+    "file": "vision/design2027.spec.ts",
+    "line": 162,
+    "location": "vision/design2027.spec.ts:162"
+  },
+  {
+    "title": "DSN-39 \"Explore Your Plan Options\" table matches the design",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-39",
+      "@Vision"
+    ],
+    "plan": "vision",
+    "file": "vision/design2027.spec.ts",
+    "line": 169,
+    "location": "vision/design2027.spec.ts:169"
+  },
+  {
+    "title": "DSN-40 \"See if Your Provider is in Our Network\" matches the design",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-40",
+      "@Vision"
+    ],
+    "plan": "vision",
+    "file": "vision/design2027.spec.ts",
+    "line": 176,
+    "location": "vision/design2027.spec.ts:176"
+  },
+  {
+    "title": "DSN-44 \"Have a Question?\" block shows the phone, TTY, hours and Contact Us",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-44",
+      "@Vision"
+    ],
+    "plan": "vision",
+    "file": "vision/design2027.spec.ts",
+    "line": 181,
+    "location": "vision/design2027.spec.ts:181"
+  },
+  {
+    "title": "DSN-45 Footer disclaimer matches the design",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-45",
+      "@Vision"
+    ],
+    "plan": "vision",
+    "file": "vision/design2027.spec.ts",
+    "line": 187,
+    "location": "vision/design2027.spec.ts:187"
+  },
+  {
+    "title": "DSN-46 Progress bar lists the six steps",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-46",
+      "@Vision"
+    ],
+    "plan": "vision",
+    "file": "vision/design2027.spec.ts",
+    "line": 191,
+    "location": "vision/design2027.spec.ts:191"
+  },
+  {
+    "title": "DSN-47 On mobile, plan options show as High / Standard tabs with Best Match on the recommended plan",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-47",
+      "@Vision"
+    ],
+    "plan": "vision",
+    "file": "vision/design2027.spec.ts",
+    "line": 196,
+    "location": "vision/design2027.spec.ts:196"
+  },
+  {
+    "title": "DSN-41 Download saves the results as a PDF",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-41",
+      "@Vision"
+    ],
+    "plan": "vision",
+    "file": "vision/design2027.spec.ts",
+    "line": 219,
+    "location": "vision/design2027.spec.ts:219"
+  },
+  {
+    "title": "DSN-42 Results PDF matches Figma \"Print PDF_High Option_CLOSED\"",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-42",
+      "@DesignPdf",
+      "@Vision"
+    ],
+    "plan": "vision",
+    "file": "vision/design2027.spec.ts",
+    "line": 229,
+    "location": "vision/design2027.spec.ts:229"
+  },
+  {
+    "title": "DSN-42 Results PDF matches Figma \"Print PDF_High Option_OPEN\"",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-42",
+      "@DesignPdf",
+      "@Vision"
+    ],
+    "plan": "vision",
+    "file": "vision/design2027.spec.ts",
+    "line": 229,
+    "location": "vision/design2027.spec.ts:229"
+  },
+  {
+    "title": "DSN-42 Results PDF matches Figma \"Print PDF_Standard Option_CLOSED\"",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-42",
+      "@DesignPdf",
+      "@Vision"
+    ],
+    "plan": "vision",
+    "file": "vision/design2027.spec.ts",
+    "line": 229,
+    "location": "vision/design2027.spec.ts:229"
+  },
+  {
+    "title": "DSN-42 Results PDF matches Figma \"Print PDF_Standard Option_OPEN\"",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-42",
+      "@DesignPdf",
+      "@Vision"
+    ],
+    "plan": "vision",
+    "file": "vision/design2027.spec.ts",
+    "line": 229,
+    "location": "vision/design2027.spec.ts:229"
+  },
+  {
+    "title": "DSN-43 Print opens the browser print dialog",
+    "describe": "",
+    "tags": [
+      "@Design2027",
+      "@DSN-43",
+      "@Vision"
+    ],
+    "plan": "vision",
+    "file": "vision/design2027.spec.ts",
+    "line": 248,
+    "location": "vision/design2027.spec.ts:248"
   },
   {
     "title": "Recommendation Flow - Standard Option, no High Option triggers met",
-    "tag": "@RecommendationFlow",
+    "describe": "",
+    "tags": [
+      "@RecommendationFlow"
+    ],
     "plan": "vision",
     "file": "vision/logic.spec.ts",
-    "line": 22
+    "line": 22,
+    "location": "vision/logic.spec.ts:22"
   },
   {
     "title": "Recommendation Flow - High Option, anticipates specialty contact lenses",
-    "tag": "@RecommendationFlow",
+    "describe": "",
+    "tags": [
+      "@RecommendationFlow"
+    ],
     "plan": "vision",
     "file": "vision/logic.spec.ts",
-    "line": 50
+    "line": 50,
+    "location": "vision/logic.spec.ts:50"
   },
   {
     "title": "Recommendation Flow - High Option, prefers lower copays for specialty lens treatments",
-    "tag": "@RecommendationFlow",
+    "describe": "",
+    "tags": [
+      "@RecommendationFlow"
+    ],
     "plan": "vision",
     "file": "vision/logic.spec.ts",
-    "line": 78
+    "line": 78,
+    "location": "vision/logic.spec.ts:78"
   },
   {
     "title": "Recommendation Flow - High Option, prefers allowance and discounts for specialty contact lenses",
-    "tag": "@RecommendationFlow",
+    "describe": "",
+    "tags": [
+      "@RecommendationFlow"
+    ],
     "plan": "vision",
     "file": "vision/logic.spec.ts",
-    "line": 106
+    "line": 106,
+    "location": "vision/logic.spec.ts:106"
   },
   {
     "title": "Recommendation Flow - High Option, strongly agrees on paying more for unexpected needs",
-    "tag": "@RecommendationFlow",
+    "describe": "",
+    "tags": [
+      "@RecommendationFlow"
+    ],
     "plan": "vision",
     "file": "vision/logic.spec.ts",
-    "line": 134
+    "line": 134,
+    "location": "vision/logic.spec.ts:134"
+  },
+  {
+    "title": "Premium rates match the published rates",
+    "describe": "",
+    "tags": [
+      "@Rates",
+      "@Vision"
+    ],
+    "plan": "vision",
+    "file": "vision/rates.spec.ts",
+    "line": 23,
+    "location": "vision/rates.spec.ts:23"
   }
 ]
