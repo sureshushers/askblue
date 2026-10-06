@@ -9,3 +9,7 @@ node_modules/
 
 # Self-hosted runner secrets (runner/.env holds a real PAT - never commit it)
 runner/.env
+.vercel
+
+# Local test dashboard (npm run dashboard)
+/.dashboard/

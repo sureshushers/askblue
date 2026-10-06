@@ -186,3 +186,22 @@ etc.). For a locator without an accessible name, add `.describe('ZIP Code')` whe
 it is defined, or pass a name: `this.click(locator, 'the first question group')`.
 Tests can call the same actions on a page object, e.g.
 `await aboutYou.selectRadio(aboutYou.rdoSelfOnly)`.
+
+## Test dashboard
+
+**Hosted** (askblue-test-reports.vercel.app, sign-in required): run history with
+each run's HTML report, and Run buttons that start GitHub Actions runs - the full
+suite, one site, a tag group (2027 design, Results PDF vs Figma, Regression...),
+one file or one test. Deployed by the workflow's publish step on every push to
+master/main.
+
+**Local** - same page, but runs on this computer:
+
+```bash
+npm run dashboard            # http://localhost:4173  (PORT=5000 to change)
+```
+
+No sign-in (it only listens on 127.0.0.1). While a run is going, each running
+test's Run button shows a spinner and is disabled; finished tests show ✓/✗.
+Reports are kept in `.dashboard/runs/` (git-ignored). Restart the command after
+pulling dashboard changes.

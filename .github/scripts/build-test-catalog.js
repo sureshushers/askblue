@@ -1,52 +1,46 @@
 #!/usr/bin/env node
-// Scans tests/<plan>/*.spec.ts (one subfolder per plan finder - medical, dental,
-// vision, ...) for `test('Title', { tag: '@Tag' }, ...)` declarations and emits
-// a JSON catalog the dashboard uses to list runnable tests.
-// Usage: node build-test-catalog.js <testsDir> <outFile>
+// Builds the dashboard's test catalog from Playwright's own test list, so every
+// test is included however it is declared (tag arrays, tag helpers, titles built
+// in loops, describe blocks).
+//
+//   npx playwright test --list --reporter=json > test-list.json
+//   node build-test-catalog.js test-list.json test-catalog.json
+//
+// Each entry: { title, describe, tags, plan, file, line, location }. "plan" is the
+// Playwright project (medical/dental/vision); "location" is "medical/x.spec.ts:12",
+// which the dashboard sends back to run exactly that test.
 const fs = require('fs');
-const path = require('path');
 
-const [, , testsDir, outFile] = process.argv;
+const [, , listFile, outFile] = process.argv;
 
-const TEST_DECL = /^test\(\s*(['"`])((?:\\.|(?!\1).)*)\1\s*,\s*\{\s*tag\s*:\s*(['"`])((?:\\.|(?!\3).)*)\3\s*\}/;
-
-// Recurse so tests/medical/foo.spec.ts, tests/dental/foo.spec.ts, etc. are all found.
-function findSpecFiles(dir) {
-  const results = [];
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const fullPath = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      results.push(...findSpecFiles(fullPath));
-    } else if (entry.isFile() && entry.name.endsWith('.spec.ts')) {
-      results.push(fullPath);
-    }
-  }
-  return results;
-}
-
-const files = findSpecFiles(testsDir).sort();
-
+const list = JSON.parse(fs.readFileSync(listFile, 'utf8'));
 const catalog = [];
 
-for (const file of files) {
-  const relativePath = path.relative(testsDir, file);
-  // First path segment under tests/ is the plan finder this spec belongs to
-  // (e.g. "medical" for tests/medical/logic.spec.ts).
-  const plan = relativePath.split(path.sep)[0];
-  const lines = fs.readFileSync(file, 'utf8').split('\n');
-  lines.forEach((line, idx) => {
-    const match = TEST_DECL.exec(line.trim());
-    if (match) {
-      catalog.push({
-        title: match[2],
-        tag: match[4],
-        plan,
-        file: relativePath,
-        line: idx + 1,
-      });
+function walk(suite, describe) {
+    for (const spec of suite.specs || []) {
+        const file = spec.file.replace(/^tests\//, '');
+        for (const t of spec.tests) {
+            catalog.push({
+                title: spec.title,
+                describe: describe.join(' › '),
+                tags: (spec.tags || []).map((tag) => (tag.startsWith('@') ? tag : `@${tag}`)),
+                plan: t.projectName,
+                file,
+                line: spec.line,
+                location: `${file}:${spec.line}`,
+            });
+        }
     }
-  });
+    for (const child of suite.suites || []) {
+        // A file's top-level suite is titled with the file name - leave it out of the describe path.
+        walk(child, child.title === suite.file || /\.spec\.ts$/.test(child.title) ? describe : [...describe, child.title]);
+    }
 }
 
+for (const fileSuite of list.suites || []) walk(fileSuite, []);
+
+catalog.sort((a, b) => a.plan.localeCompare(b.plan) || a.file.localeCompare(b.file) || a.line - b.line || a.title.localeCompare(b.title));
+
 fs.writeFileSync(outFile, JSON.stringify(catalog, null, 2) + '\n');
-console.log(`Catalogued ${catalog.length} test(s) from ${files.length} file(s).`);
+const plans = [...new Set(catalog.map((t) => t.plan))];
+console.log(`Catalogued ${catalog.length} test(s) across ${plans.join(', ')}.`);

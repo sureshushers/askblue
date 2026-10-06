@@ -153,6 +153,7 @@ const html = `<!doctype html>
         <span class="font-semibold tracking-tight">AskBlue Test Reports</span>
       </div>
       <div class="flex items-center gap-4">
+        <span id="localBadge" class="hidden rounded-full bg-emerald-50 dark:bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-400 ring-1 ring-inset ring-emerald-600/20">Local - runs on this computer</span>
         <a href="https://github.com/sureshushers/askblue/actions" target="_blank" rel="noopener" class="text-sm text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">GitHub Actions ↗</a>
         <button id="signOutBtn" class="hidden text-sm text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">Sign out</button>
       </div>
@@ -206,11 +207,20 @@ const html = `<!doctype html>
       <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800">
         <h2 class="font-semibold">Run tests</h2>
       </div>
-      <div class="p-5 space-y-3">
-        <button id="runAllBtn" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed">
-          ▶ Run full regression suite
-        </button>
-        <div id="testMenu" class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2"></div>
+      <div class="p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+          <div id="siteTabs" class="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-1 text-sm" role="tablist" aria-label="Site"></div>
+          <input id="testSearch" type="search" placeholder="Search tests or tags, e.g. DSN-42, @Rates" aria-label="Search tests"
+            class="flex-1 min-w-0 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="runAllBtn" class="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed">
+            ▶ Run full regression suite
+          </button>
+          <div id="groupChips" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div id="testCount" class="text-xs text-slate-500 dark:text-slate-400"></div>
+        <div id="testMenu" class="max-h-[32rem] overflow-y-auto space-y-4 pr-1"></div>
         <p id="statusMsg" class="text-sm text-slate-500 dark:text-slate-400 min-h-[1.25rem]"></p>
       </div>
     </section>
@@ -349,28 +359,65 @@ ${historyRows || '<tr><td colspan="8" class="py-8 text-center text-slate-400">No
 
   // On load: if we have stored creds, silently verify them (covers a
   // rotated password) before revealing the dashboard; otherwise show login.
-  var stored = getCreds();
-  if (stored) {
-    verify(stored.username, stored.password).then(function (res) {
-      if (res.ok) {
-        showDashboard();
-      } else {
-        clearCreds();
-        showLogin('Your session is no longer valid - please sign in again.');
-      }
-    }).catch(function () {
-      showLogin('Could not verify your session - please sign in again.');
-    });
-  } else {
-    showLogin();
+  function startSession() {
+    var stored = getCreds();
+    if (stored) {
+      verify(stored.username, stored.password).then(function (res) {
+        if (res.ok) {
+          showDashboard();
+        } else {
+          clearCreds();
+          showLogin('Your session is no longer valid - please sign in again.');
+        }
+      }).catch(function () {
+        showLogin('Could not verify your session - please sign in again.');
+      });
+    } else {
+      showLogin();
+    }
   }
+
+  // Served by .github/scripts/local-dashboard.js (npm run dashboard)? Then there is no
+  // login, runs happen on this computer, and progress is shown while one is running.
+  // On the hosted dashboard /api/status doesn't exist, so this falls through to sign-in.
+  var wasRunning = false;
+  var runState = null; // the local run in progress: { label, params, results: { "plan|file:line|title": status } }
+  var lastRunState = null; // the last finished local run, same shape - its results stay on the rows until the next run
+  function pollLocalStatus() {
+    return fetch('/api/status')
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (st) {
+        if (!st || !st.local) return false;
+        runState = st.running ? st : null;
+        lastRunState = st.running ? null : st.lastRun;
+        updateRunIcons();
+        if (st.running) {
+          wasRunning = true;
+          setTimeout(pollLocalStatus, 3000);
+        } else if (wasRunning) {
+          location.reload();
+        }
+        return true;
+      })
+      .catch(function () { return false; });
+  }
+
+  pollLocalStatus().then(function (local) {
+    if (local) {
+      setCreds('local', 'local');
+      signOutBtn.remove();
+      document.getElementById('localBadge').classList.remove('hidden');
+    }
+    startSession();
+  });
 
   var SPINNER_SVG = '<svg class="animate-spin h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">'
     + '<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>'
     + '<path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>'
     + '</svg>';
 
-  function triggerRun(testFilter, btn) {
+  // params: { project, testFilter, location, title } - see vercel-dashboard/api/trigger.js.
+  function triggerRun(params, btn, label) {
     var creds = getCreds();
     if (!creds) {
       showLogin('Please sign in again.');
@@ -378,16 +425,23 @@ ${historyRows || '<tr><td colspan="8" class="py-8 text-center text-slate-400">No
     }
     var original = btn.innerHTML;
     btn.disabled = true;
-    btn.innerHTML = SPINNER_SVG + '<span>Running…</span>';
+    btn.innerHTML = SPINNER_SVG + '<span>Starting…</span>';
+    var body = { username: creds.username, password: creds.password };
+    Object.keys(params || {}).forEach(function (k) { if (params[k]) body[k] = params[k]; });
     fetch('/api/trigger', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username: creds.username, password: creds.password, testFilter: testFilter || undefined }),
+      body: JSON.stringify(body),
     })
-      .then(function (r) { return r.json().then(function (body) { return { ok: r.ok, body: body }; }); })
+      .then(function (r) { return r.json().then(function (b) { return { ok: r.ok, body: b }; }); })
       .then(function (res) {
         if (res.ok) {
-          toast('Run triggered' + (testFilter ? ' for ' + testFilter : ' (full suite)') + '. Check GitHub Actions in a minute.', true);
+          if (res.body && res.body.local) {
+            toast('Running on this computer: ' + label + '. The report appears under Run history when it finishes.', true);
+            pollLocalStatus();
+          } else {
+            toast('Run started: ' + label + '. The report appears under Run history when it finishes (usually a few minutes).', true);
+          }
         } else {
           toast('Failed: ' + (res.body && res.body.error ? res.body.error : 'unknown error'), false);
           if (res.body && /username or password/i.test(res.body.error || '')) {
@@ -403,30 +457,180 @@ ${historyRows || '<tr><td colspan="8" class="py-8 text-center text-slate-400">No
       });
   }
 
+  var SITES = [['', 'All sites'], ['medical', 'Medical'], ['dental', 'Dental'], ['vision', 'Vision']];
+  var SITE_TAGS = { '@Medical': 1, '@Dental': 1, '@Vision': 1 };
+  var GROUP_LABELS = {
+    '@Design2027': '2027 design', '@DesignPdf': 'Results PDF vs Figma', '@Regression': 'Defect regression',
+    '@RecommendationFlow': 'Recommendation logic', '@Rates': 'Premium rates',
+  };
+  var catalog = [];
+  var site = '';
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function runButton(text, primary) {
+    return el('button', primary
+      ? 'shrink-0 inline-flex items-center gap-1 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 px-3 py-1.5 text-xs font-medium text-indigo-700 dark:text-indigo-300 ring-1 ring-inset ring-indigo-600/20 hover:bg-indigo-100 dark:hover:bg-indigo-500/20 disabled:opacity-50 disabled:cursor-not-allowed'
+      : 'shrink-0 inline-flex items-center gap-1 rounded-md bg-slate-100 dark:bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-60 disabled:cursor-not-allowed', text);
+  }
+  function siteName(p) { return (SITES.filter(function (s) { return s[0] === p; })[0] || [p, p])[1]; }
+  function inSite(t) { return !site || t.plan === site; }
+
+  function renderTabs() {
+    var tabs = document.getElementById('siteTabs');
+    tabs.innerHTML = '';
+    SITES.forEach(function (s) {
+      var count = catalog.filter(function (t) { return !s[0] || t.plan === s[0]; }).length;
+      var b = el('button', 'rounded-md px-3 py-1.5 font-medium ' + (site === s[0]
+        ? 'bg-white dark:bg-slate-900 shadow-sm text-slate-900 dark:text-white'
+        : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'), s[1] + ' (' + count + ')');
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', site === s[0] ? 'true' : 'false');
+      b.addEventListener('click', function () { site = s[0]; render(); });
+      tabs.appendChild(b);
+    });
+  }
+
+  function renderGroups() {
+    var runAll = document.getElementById('runAllBtn');
+    runAll.innerHTML = site ? '▶ Run all ' + siteName(site) + ' tests' : '▶ Run full regression suite';
+    var chips = document.getElementById('groupChips');
+    chips.innerHTML = '';
+    var counts = {};
+    catalog.filter(inSite).forEach(function (t) {
+      t.tags.forEach(function (tag) { if (!SITE_TAGS[tag] && !/^@DSN-[0-9]+$/.test(tag)) counts[tag] = (counts[tag] || 0) + 1; });
+    });
+    Object.keys(counts).filter(function (tag) { return GROUP_LABELS[tag] || counts[tag] >= 5; })
+      .sort(function (a, b) { return counts[b] - counts[a]; })
+      .forEach(function (tag) {
+        var label = (GROUP_LABELS[tag] || tag) + (site ? '' : ' - all sites');
+        var b = runButton('▶ ' + (GROUP_LABELS[tag] || tag) + ' (' + counts[tag] + ')', true);
+        b.title = 'Run every ' + tag + ' test' + (site ? ' on ' + siteName(site) : ' on all sites');
+        b.addEventListener('click', function () { triggerRun({ project: site, testFilter: tag }, b, label + (site ? ' on ' + siteName(site) : '')); });
+        chips.appendChild(b);
+      });
+  }
+
+  function renderList() {
+    var q = document.getElementById('testSearch').value.trim().toLowerCase();
+    var menu = document.getElementById('testMenu');
+    menu.innerHTML = '';
+    var shown = catalog.filter(function (t) {
+      return inSite(t) && (!q || (t.title + ' ' + t.describe + ' ' + t.tags.join(' ') + ' ' + t.file).toLowerCase().indexOf(q) >= 0);
+    });
+    document.getElementById('testCount').textContent = shown.length + ' test' + (shown.length === 1 ? '' : 's') + (q ? ' match "' + q + '"' : '');
+    var sharedLocation = {};
+    catalog.forEach(function (t) { var k = t.plan + '|' + t.location; sharedLocation[k] = (sharedLocation[k] || 0) + 1; });
+
+    var byFile = {};
+    shown.forEach(function (t) { (byFile[t.plan + ' · ' + t.file] = byFile[t.plan + ' · ' + t.file] || []).push(t); });
+    Object.keys(byFile).forEach(function (key) {
+      var tests = byFile[key];
+      var group = el('div', 'space-y-1.5');
+      var head = el('div', 'flex items-center justify-between gap-2');
+      head.appendChild(el('h3', 'text-xs font-semibold uppercase tracking-wide text-slate-400', key));
+      var fileBtn = runButton('▶ Run file (' + tests.length + ')');
+      fileBtn.addEventListener('click', function () { triggerRun({ project: tests[0].plan, location: tests[0].file }, fileBtn, tests[0].file + ' on ' + siteName(tests[0].plan)); });
+      if (!q) head.appendChild(fileBtn);
+      group.appendChild(head);
+      tests.forEach(function (t) {
+        var row = el('div', 'flex items-center justify-between gap-3 rounded-lg border border-slate-200 dark:border-slate-800 px-3 py-2');
+        row.setAttribute('data-test-key', testKey(t));
+        row._test = t;
+        var text = el('div', 'min-w-0');
+        text.appendChild(el('div', 'text-sm text-slate-700 dark:text-slate-300 truncate', (t.describe ? t.describe + ' › ' : '') + t.title));
+        text.lastChild.title = t.title;
+        text.appendChild(el('div', 'text-xs text-slate-400 truncate', t.tags.filter(function (g) { return !SITE_TAGS[g]; }).join(' ') + '  ·  ' + t.location));
+        var btn = runButton('▶ Run');
+        btn.addEventListener('click', function () {
+          var params = { project: t.plan, location: t.location };
+          if (sharedLocation[t.plan + '|' + t.location] > 1) params.title = t.title;
+          triggerRun(params, btn, '"' + t.title + '" on ' + siteName(t.plan));
+        });
+        var actions = el('div', 'shrink-0 flex items-center gap-2');
+        actions.appendChild(el('span', 'run-icon inline-flex items-center text-sm'));
+        actions.appendChild(btn);
+        row.appendChild(text);
+        row.appendChild(actions);
+        group.appendChild(row);
+      });
+      menu.appendChild(group);
+    });
+    if (!shown.length) menu.appendChild(el('p', 'text-sm text-slate-400', 'No tests match.'));
+    updateRunIcons();
+  }
+
+  // Is catalog test t part of the run started with these params? (Mirrors the Playwright filters.)
+  function inRun(t, p) {
+    if (p.project && t.plan !== p.project) return false;
+    if (p.location && (p.location.indexOf(':') >= 0 ? t.location !== p.location : t.file !== p.location)) return false;
+    if (p.testFilter && t.tags.indexOf(p.testFilter) < 0) return false;
+    if (p.title && t.title !== p.title) return false;
+    return true;
+  }
+  function testKey(t) { return t.plan + '|' + t.location + '|' + t.title; }
+
+  var RUN_ICONS = {
+    passed: '<span class="text-emerald-600 dark:text-emerald-400" title="Passed">✓</span>',
+    failed: '<span class="text-rose-600 dark:text-rose-400" title="Failed">✗</span>',
+    flaky: '<span class="text-amber-600 dark:text-amber-400" title="Flaky">⚠</span>',
+    skipped: '<span class="text-slate-400" title="Skipped">–</span>',
+  };
+
+  // Spinner on every test in the running local run, then its result as it finishes.
+  function updateRunIcons() {
+    var state = runState || lastRunState;
+    var counts = { total: 0, done: 0, passed: 0, failed: 0, skipped: 0, flaky: 0 };
+    catalog.forEach(function (t) {
+      if (!state || !inRun(t, state.params || {})) return;
+      counts.total++;
+      var status = (state.results || {})[testKey(t)];
+      if (status) { counts.done++; counts[status]++; }
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-test-key]'), function (row) {
+      var t = row._test;
+      var icon = row.querySelector('.run-icon');
+      var btn = row.querySelector('button');
+      var included = state && inRun(t, state.params || {});
+      var status = included ? (state.results || {})[testKey(t)] : null;
+      var running = included && runState && !status;
+      // A running test's Run button turns into a disabled spinner; it comes back when the test finishes.
+      btn.disabled = !!running;
+      btn.innerHTML = running ? SPINNER_SVG + '<span>Running</span>' : '▶ Run';
+      btn.title = running ? 'This test is running' : '';
+      icon.innerHTML = status ? RUN_ICONS[status] : '';
+    });
+    var tally = '  ·  ' + counts.done + '/' + counts.total + ' done'
+      + (counts.passed ? '  ·  ' + counts.passed + ' passed' : '') + (counts.failed ? '  ·  ' + counts.failed + ' failed' : '')
+      + (counts.skipped ? '  ·  ' + counts.skipped + ' skipped' : '');
+    var msg = document.getElementById('statusMsg');
+    if (runState) msg.textContent = '⏳ Running on this computer: ' + runState.label + tally;
+    else if (lastRunState) msg.textContent = 'Last run: ' + lastRunState.label + tally;
+  }
+
+  function render() { renderTabs(); renderGroups(); renderList(); }
+
   document.getElementById('runAllBtn').addEventListener('click', function () {
-    triggerRun(null, this);
+    triggerRun({ project: site }, this, site ? 'all ' + siteName(site) + ' tests' : 'full regression suite');
   });
+  document.getElementById('testSearch').addEventListener('input', renderList);
 
   function loadTestMenu() {
     fetch('test-catalog.json')
       .then(function (r) { return r.json(); })
-      .then(function (catalog) {
-        var menu = document.getElementById('testMenu');
-        catalog.forEach(function (t) {
-          var row = document.createElement('div');
-          row.className = 'flex items-center justify-between gap-3 rounded-lg border border-slate-200 dark:border-slate-800 px-3 py-2';
-          var label = document.createElement('span');
-          label.className = 'text-sm text-slate-700 dark:text-slate-300 truncate';
-          label.textContent = t.title;
-          label.title = t.title + ' (' + t.tag + ')';
-          var btn = document.createElement('button');
-          btn.className = 'shrink-0 inline-flex items-center gap-1 rounded-md bg-slate-100 dark:bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700';
-          btn.textContent = '▶ Run';
-          btn.addEventListener('click', function () { triggerRun(t.tag, btn); });
-          row.appendChild(label);
-          row.appendChild(btn);
-          menu.appendChild(row);
+      .then(function (data) {
+        // Older catalogs had one "tag" string; newer ones a "tags" array plus location.
+        catalog = data.map(function (t) {
+          return {
+            title: t.title, describe: t.describe || '', tags: t.tags || (t.tag ? [t.tag] : []),
+            plan: t.plan, file: t.file, location: t.location || t.file,
+          };
         });
+        render();
       })
       .catch(function () {
         document.getElementById('testMenu').innerHTML = '<p class="text-sm text-slate-400">Test catalog unavailable.</p>';

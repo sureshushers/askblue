@@ -8,7 +8,19 @@ on:
   workflow_dispatch:
     inputs:
       test_filter:
-        description: 'Tag of a single test to run (e.g. @WelcomePage). Leave blank to run the full regression suite.'
+        description: 'Tag to run (e.g. @WelcomePage, @Design2027). Leave all filters blank to run the full regression suite.'
+        required: false
+        default: ''
+      project:
+        description: 'Site to run: medical, dental or vision. Blank = all sites.'
+        required: false
+        default: ''
+      test_location:
+        description: 'One test by location under tests/, e.g. medical/design2027.spec.ts:118.'
+        required: false
+        default: ''
+      test_grep:
+        description: 'Regex matched against test titles (the dashboard sends an escaped exact title).'
         required: false
         default: ''
       run_correlation_id:
@@ -28,12 +40,12 @@ jobs:
     steps:
       - id: set-matrix
         env:
-          TEST_FILTER: ${{ github.event.inputs.test_filter }}
+          FILTERS: ${{ github.event.inputs.test_filter }}${{ github.event.inputs.project }}${{ github.event.inputs.test_location }}${{ github.event.inputs.test_grep }}
         run: |
-          # A single-tag run only ever matches one test, so shard 2/2 would find zero
+          # A filtered run can match a single test, so shard 2/2 could find zero
           # tests and fail the job (Playwright exits non-zero on "No tests found").
           # Only shard the full, unfiltered regression suite.
-          if [ -n "$TEST_FILTER" ]; then
+          if [ -n "$FILTERS" ]; then
             echo 'matrix={"shardIndex":[1],"shardTotal":[1]}' >> "$GITHUB_OUTPUT"
           else
             echo 'matrix={"shardIndex":[1,2],"shardTotal":[2]}' >> "$GITHUB_OUTPUT"
@@ -81,16 +93,36 @@ jobs:
       - name: Run Playwright tests (shard ${{ matrix.shardIndex }}/${{ matrix.shardTotal }})
         env:
           TEST_FILTER: ${{ github.event.inputs.test_filter }}
+          PROJECT: ${{ github.event.inputs.project }}
+          TEST_LOCATION: ${{ github.event.inputs.test_location }}
+          TEST_GREP: ${{ github.event.inputs.test_grep }}
         run: |
+          args=(--shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }})
+          if [ -n "$PROJECT" ]; then
+            if ! echo "$PROJECT" | grep -Eq '^(medical|dental|vision)$'; then
+              echo "::error::Invalid project: $PROJECT"; exit 1
+            fi
+            args+=(--project="$PROJECT")
+          fi
+          if [ -n "$TEST_LOCATION" ]; then
+            if ! echo "$TEST_LOCATION" | grep -Eq '^(medical|dental|vision)/[A-Za-z0-9_.-]+\.spec\.ts(:[0-9]+)?$'; then
+              echo "::error::Invalid test_location: $TEST_LOCATION"; exit 1
+            fi
+            args+=("tests/$TEST_LOCATION")
+          fi
           if [ -n "$TEST_FILTER" ]; then
             if ! echo "$TEST_FILTER" | grep -Eq '^@[A-Za-z0-9_-]+$'; then
-              echo "::error::Invalid test_filter format: $TEST_FILTER"
-              exit 1
+              echo "::error::Invalid test_filter format: $TEST_FILTER"; exit 1
             fi
-            npx playwright test --shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }} --grep "$TEST_FILTER"
-          else
-            npx playwright test --shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }}
+            args+=(--grep "$TEST_FILTER")
           fi
+          # test_grep is passed through an env var and quoted, so the shell never evaluates it.
+          if [ -n "$TEST_GREP" ]; then
+            if [ ${#TEST_GREP} -gt 400 ]; then echo "::error::test_grep too long"; exit 1; fi
+            args+=(--grep "$TEST_GREP")
+          fi
+          echo "npx playwright test ${args[*]}"
+          npx playwright test "${args[@]}"
 
       - name: Upload blob report
         if: ${{ !cancelled() }}
@@ -142,6 +174,19 @@ jobs:
           path: report-summary.json
           retention-days: 30
 
+      # Every test, however it is declared, for the dashboard's Run panel.
+      - name: Build test catalog
+        run: |
+          npx playwright test --list --reporter=json > test-list.json
+          node .github/scripts/build-test-catalog.js test-list.json test-catalog.json
+
+      - name: Upload test catalog
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-catalog
+          path: test-catalog.json
+          retention-days: 30
+
   publish-pages:
     if: ${{ !cancelled() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && (github.ref_name == 'main' || github.ref_name == 'master') }}
     needs: [merge-reports]
@@ -172,8 +217,10 @@ jobs:
           name: report-summary
           path: report-summary
 
-      - name: Build test catalog
-        run: node .github/scripts/build-test-catalog.js tests test-catalog.json
+      - name: Download test catalog
+        uses: actions/download-artifact@v8
+        with:
+          name: test-catalog
 
       - name: Checkout existing gh-pages content
         uses: actions/checkout@v7
