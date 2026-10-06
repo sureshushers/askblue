@@ -599,10 +599,16 @@ ${historyRows || '<tr><td colspan="8" class="py-8 text-center text-slate-400">No
       var status = included ? (state.results || {})[testKey(t)] : null;
       var running = included && runState && !status;
       // A running test's Run button turns into a disabled spinner; it comes back when the test finishes.
-      btn.disabled = !!running;
+      btn.disabled = !!runState;
       btn.innerHTML = running ? SPINNER_SVG + '<span>Running</span>' : '▶ Run';
-      btn.title = running ? 'This test is running' : '';
+      btn.title = running ? 'This test is running' : runState ? 'A run is already in progress' : '';
       icon.innerHTML = status ? RUN_ICONS[status] : '';
+    });
+    // Only one local run at a time: every other Run button waits until it finishes.
+    Array.prototype.forEach.call(document.querySelectorAll('#runAllBtn, #groupChips button, #testMenu h3 + button'), function (b) {
+      if (b.dataset.idleTitle == null) b.dataset.idleTitle = b.title || '';
+      b.disabled = !!runState;
+      b.title = runState ? 'A run is already in progress' : b.dataset.idleTitle;
     });
     var tally = '  ·  ' + counts.done + '/' + counts.total + ' done'
       + (counts.passed ? '  ·  ' + counts.passed + ' passed' : '') + (counts.failed ? '  ·  ' + counts.failed + ' failed' : '')
