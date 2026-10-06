@@ -170,5 +170,5 @@ http.createServer((req, res) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405).end(); return; }
     serveFile(req, res);
 }).listen(PORT, '127.0.0.1', () => {
-    console.log(`\nAskBlue test dashboard (local): http://localhost:${PORT}\nRuns execute on this computer; reports are kept in .dashboard/runs/. Ctrl+C to stop.`);
+    console.log(`\nDXUAT-Automation dashboard (local): http://localhost:${PORT}\nRuns execute on this computer; reports are kept in .dashboard/runs/. Ctrl+C to stop.`);
 });

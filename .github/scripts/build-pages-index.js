@@ -287,7 +287,7 @@ const html = `<!doctype html>
           <input id="testSearch" type="search" placeholder="Search tests or tags, e.g. DSN-42, @Rates" aria-label="Search tests"
             class="w-full rounded-lg border border-rule bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:border-brand focus:ring-brand/20" />
           <div id="testCount" class="text-xs text-muted"></div>
-          <div id="testMenu" class="space-y-4"></div>
+          <div id="testMenu" class="space-y-2"></div>
         </div>
       </div>
     </section>
@@ -600,6 +600,12 @@ ${historyRows || '<tr><td colspan="8" class="py-8 text-center text-muted">No run
       });
   }
 
+  // Spec files the user has opened, by "plan|file"; files start collapsed. Kept for the session so the
+  // reload after a local run finishes doesn't close them.
+  var EXPANDED_KEY = 'askblue-dashboard-expanded';
+  var expanded = {};
+  try { expanded = JSON.parse(sessionStorage.getItem(EXPANDED_KEY) || '{}') || {}; } catch (e) { expanded = {}; }
+
   function renderList() {
     var q = document.getElementById('testSearch').value.trim().toLowerCase();
     var menu = document.getElementById('testMenu');
@@ -615,17 +621,41 @@ ${historyRows || '<tr><td colspan="8" class="py-8 text-center text-muted">No run
     var byFile = {};
     // One site per page, so group by file alone.
     shown.forEach(function (t) { (byFile[t.file] = byFile[t.file] || []).push(t); });
-    Object.keys(byFile).forEach(function (key) {
+    Object.keys(byFile).forEach(function (key, i) {
       var tests = byFile[key];
-      var group = el('div', 'space-y-1.5');
-      var head = el('div', 'flex items-center justify-between gap-2');
-      head.appendChild(el('h3', 'text-xs font-semibold uppercase tracking-wide text-muted', key));
+      var fileKey = tests[0].plan + '|' + key;
+      var open = !!(q || expanded[fileKey]); // a search opens every file with a match
+      var group = el('div', 'rounded-lg border border-rule overflow-hidden');
+      group.setAttribute('data-file-key', fileKey);
+      group._tests = tests;
+      var head = el('div', 'flex items-center justify-between gap-2 pr-3' + (open ? ' bg-canvas' : ''));
+      var toggle = el('button', 'flex-1 min-w-0 flex items-center gap-2 px-3 py-2.5 text-left hover:text-brand');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      toggle.setAttribute('aria-controls', 'file-tests-' + i);
+      var chevron = el('span', 'shrink-0 inline-flex text-brand transition-transform' + (open ? ' rotate-90' : ''));
+      chevron.innerHTML = '<svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.17 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" clip-rule="evenodd"/></svg>';
+      toggle.appendChild(chevron);
+      toggle.appendChild(el('h3', 'text-sm font-semibold text-navy truncate', key));
+      toggle.appendChild(el('span', 'shrink-0 text-xs text-muted', tests.length + ' test' + (tests.length === 1 ? '' : 's') + (q ? ' match' + (tests.length === 1 ? 'es' : '') : '')));
+      toggle.addEventListener('click', function () {
+        if (open) delete expanded[fileKey]; else expanded[fileKey] = true;
+        try { sessionStorage.setItem(EXPANDED_KEY, JSON.stringify(expanded)); } catch (e) { /* not kept; fine */ }
+        renderList();
+      });
+      head.appendChild(toggle);
+      var headActions = el('div', 'shrink-0 flex items-center gap-2');
+      headActions.appendChild(el('span', 'file-icon inline-flex items-center text-sm'));
       var fileBtn = runButton('▶ Run file (' + tests.length + ')');
+      fileBtn.classList.add('file-run');
       fileBtn.addEventListener('click', function () { triggerRun({ project: tests[0].plan, location: tests[0].file }, fileBtn, tests[0].file + ' on ' + siteName(tests[0].plan)); });
-      if (!q) head.appendChild(fileBtn);
+      if (!q) headActions.appendChild(fileBtn);
+      head.appendChild(headActions);
       group.appendChild(head);
+      var body = el('div', 'border-t border-rule divide-y divide-rule' + (open ? '' : ' hidden'));
+      body.id = 'file-tests-' + i;
+      group.appendChild(body);
       tests.forEach(function (t) {
-        var row = el('div', 'flex items-center justify-between gap-3 rounded-lg border border-rule px-3 py-2');
+        var row = el('div', 'flex items-center justify-between gap-3 pl-8 pr-3 py-2 hover:bg-canvas');
         row.setAttribute('data-test-key', testKey(t));
         row._test = t;
         var text = el('div', 'min-w-0');
@@ -643,7 +673,7 @@ ${historyRows || '<tr><td colspan="8" class="py-8 text-center text-muted">No run
         actions.appendChild(btn);
         row.appendChild(text);
         row.appendChild(actions);
-        group.appendChild(row);
+        body.appendChild(row);
       });
       menu.appendChild(group);
     });
@@ -691,8 +721,20 @@ ${historyRows || '<tr><td colspan="8" class="py-8 text-center text-muted">No run
       btn.title = running ? 'This test is running' : runState ? 'A run is already in progress' : '';
       icon.innerHTML = status ? RUN_ICONS[status] : '';
     });
+    // Collapsed files still show how their tests are doing: a spinner while any is running, then the worst result.
+    Array.prototype.forEach.call(document.querySelectorAll('[data-file-key]'), function (group) {
+      var statuses = [], running = false;
+      group._tests.forEach(function (t) {
+        if (!state || !inRun(t, state.params || {})) return;
+        var status = (state.results || {})[testKey(t)];
+        if (status) statuses.push(status);
+        else if (runState) running = true;
+      });
+      var worst = ['failed', 'flaky', 'passed', 'skipped'].filter(function (st) { return statuses.indexOf(st) >= 0; })[0];
+      group.querySelector('.file-icon').innerHTML = running ? '<span class="text-brand" title="Running">' + SPINNER_SVG + '</span>' : worst ? RUN_ICONS[worst] : '';
+    });
     // Only one local run at a time: every other Run button waits until it finishes.
-    Array.prototype.forEach.call(document.querySelectorAll('#runAllBtn, #groupChips button, #testMenu h3 + button'), function (b) {
+    Array.prototype.forEach.call(document.querySelectorAll('#runAllBtn, #groupChips button, #testMenu .file-run'), function (b) {
       if (b.dataset.idleTitle == null) b.dataset.idleTitle = b.title || '';
       b.disabled = !!runState;
       b.title = runState ? 'A run is already in progress' : b.dataset.idleTitle;
