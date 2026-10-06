@@ -29,10 +29,10 @@ export default defineConfig({
   fullyParallel: true,
   /* Fail the build on CI if you accidentally left test.only in the source code. */
   forbidOnly: !!process.env.CI,
-  /* Retry on CI only */
-  retries: process.env.CI ? 2 : 0,
-  /* Opt out of parallel tests on CI. */
-  workers: process.env.CI ? 1 : undefined,
+  /* No retries: a failure is reported on its first attempt, locally and on CI. */
+  retries: 0,
+  /* CI runs one job per site (medical, dental, vision), each with 3 workers - 9 tests at once. */
+  workers: process.env.CI ? 3 : undefined,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
   /* CI runs tests in shards and merges the per-shard "blob" reports into one HTML report afterwards. */
   reporter: process.env.CI ? 'blob' : 'html',

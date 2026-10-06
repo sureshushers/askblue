@@ -40,16 +40,19 @@ jobs:
     steps:
       - id: set-matrix
         env:
-          FILTERS: ${{ github.event.inputs.test_filter }}${{ github.event.inputs.project }}${{ github.event.inputs.test_location }}${{ github.event.inputs.test_grep }}
+          PROJECT: ${{ github.event.inputs.project }}
+          TEST_LOCATION: ${{ github.event.inputs.test_location }}
         run: |
-          # A filtered run can match a single test, so shard 2/2 could find zero
-          # tests and fail the job (Playwright exits non-zero on "No tests found").
-          # Only shard the full, unfiltered regression suite.
-          if [ -n "$FILTERS" ]; then
-            echo 'matrix={"shardIndex":[1],"shardTotal":[1]}' >> "$GITHUB_OUTPUT"
-          else
-            echo 'matrix={"shardIndex":[1,2],"shardTotal":[2]}' >> "$GITHUB_OUTPUT"
-          fi
+          # One parallel test job per site (each runs 3 workers - see playwright.config.ts).
+          # A run for one site, or for a file/test (whose path starts with the site), only
+          # needs that site's job.
+          site="$PROJECT"
+          if [ -z "$site" ] && [ -n "$TEST_LOCATION" ]; then site="${TEST_LOCATION%%/*}"; fi
+          case "$site" in
+            medical|dental|vision) echo "matrix={\"project\":[\"$site\"]}" >> "$GITHUB_OUTPUT" ;;
+            "") echo 'matrix={"project":["medical","dental","vision"]}' >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::Invalid project: $site"; exit 1 ;;
+          esac
 
   test:
     timeout-minutes: 60
@@ -90,20 +93,14 @@ jobs:
         if: steps.playwright-cache.outputs.cache-hit == 'true'
         run: npx playwright install-deps chrome
 
-      - name: Run Playwright tests (shard ${{ matrix.shardIndex }}/${{ matrix.shardTotal }})
+      - name: Run Playwright tests (${{ matrix.project }})
         env:
           TEST_FILTER: ${{ github.event.inputs.test_filter }}
-          PROJECT: ${{ github.event.inputs.project }}
           TEST_LOCATION: ${{ github.event.inputs.test_location }}
           TEST_GREP: ${{ github.event.inputs.test_grep }}
         run: |
-          args=(--shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }})
-          if [ -n "$PROJECT" ]; then
-            if ! echo "$PROJECT" | grep -Eq '^(medical|dental|vision)$'; then
-              echo "::error::Invalid project: $PROJECT"; exit 1
-            fi
-            args+=(--project="$PROJECT")
-          fi
+          # matrix.project was validated by the setup job.
+          args=(--project="${{ matrix.project }}")
           if [ -n "$TEST_LOCATION" ]; then
             if ! echo "$TEST_LOCATION" | grep -Eq '^(medical|dental|vision)/[A-Za-z0-9_.-]+\.spec\.ts(:[0-9]+)?$'; then
               echo "::error::Invalid test_location: $TEST_LOCATION"; exit 1
@@ -121,6 +118,8 @@ jobs:
             if [ ${#TEST_GREP} -gt 400 ]; then echo "::error::test_grep too long"; exit 1; fi
             args+=(--grep "$TEST_GREP")
           fi
+          # A tag or title filter may match nothing on this site; that's not a failure.
+          if [ -n "$TEST_FILTER$TEST_GREP" ]; then args+=(--pass-with-no-tests); fi
           echo "npx playwright test ${args[*]}"
           npx playwright test "${args[@]}"
 
@@ -128,7 +127,7 @@ jobs:
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
-          name: blob-report-${{ matrix.shardIndex }}
+          name: blob-report-${{ matrix.project }}
           path: blob-report
           retention-days: 30
 
