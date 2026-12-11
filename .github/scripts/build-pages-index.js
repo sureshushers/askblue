@@ -12,7 +12,8 @@ const [, , pagesDir, newRunDir, sha, ref, runId, statsFile] = process.argv;
 const runsRoot = path.join(pagesDir, 'runs');
 fs.mkdirSync(runsRoot, { recursive: true });
 
-const PROJECTS = [['medical', 'Medical'], ['dental', 'Dental'], ['vision', 'Vision']];
+const PROJECTS = [['medical', 'Medical'], ['dental', 'Dental'], ['vision', 'Vision'],
+    ['baseline-medical', 'Baseline · Medical'], ['baseline-dental', 'Baseline · Dental'], ['baseline-vision', 'Baseline · Vision']];
 
 function readReport() {
     if (!statsFile || !fs.existsSync(statsFile)) return null;
@@ -407,6 +408,37 @@ const html = `<!doctype html>
         <h2 id="runTestsHeading" class="font-display text-lg text-navy">Run tests</h2>
       </div>
       <div class="p-5 space-y-4">
+        <div id="baselineControls" class="hidden rounded-lg bg-brand-pale/40 ring-1 ring-inset ring-brand/20 p-4 space-y-3">
+          <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-navy">
+            <label class="flex items-center gap-2">Environment
+              <select id="baselineEnv" class="rounded-md border border-rule bg-white px-2 py-1 text-sm">
+                <option value="onprem">On-Prem</option>
+                <option value="aws">AWS</option>
+              </select>
+            </label>
+            <label class="flex items-center gap-2" title="Opens a visible Chrome window so you can watch the run. Tests then run one at a time.">
+              <input id="baselineHeaded" type="checkbox" class="rounded border-rule" />
+              Show browser (runs one test at a time)
+            </label>
+            <label class="flex items-center gap-2">
+              <input id="baselineCapture" type="checkbox" class="rounded border-rule" />
+              Capture baseline (overwrite saved screenshots)
+            </label>
+          </div>
+          <p class="text-xs text-muted">Unchecked = compare this environment against the saved baseline. Capture is On-Prem only.
+            <a href="/baselines/" target="_blank" rel="noopener" class="ml-2 font-semibold text-brand underline">View baseline screenshots &#8599;</a></p>
+          <details id="envPanel" class="rounded-md bg-white/70 ring-1 ring-inset ring-rule">
+            <summary class="cursor-pointer select-none px-3 py-2 text-sm font-medium text-navy">Environment URLs (On-Prem and AWS, per tool)</summary>
+            <div class="px-3 pb-3 space-y-2">
+              <div id="envTable" class="space-y-2 text-sm"></div>
+              <div class="flex items-center gap-3 pt-1">
+                <button id="envSave" type="button" class="rounded-md bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-navy disabled:opacity-50">Save URLs</button>
+                <span id="envMsg" class="text-xs text-muted" role="status"></span>
+              </div>
+              <p class="text-xs text-muted">Saved to baseline/environments.json on this computer (not committed). Runs pick the new URLs up on their next start. A blank AWS URL blocks AWS runs for that tool.</p>
+            </div>
+          </details>
+        </div>
         <div class="flex flex-wrap items-center gap-2">
           <button id="runAllBtn" class="inline-flex items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-navy disabled:opacity-50 disabled:cursor-not-allowed">
             ▶ Run full regression suite
@@ -585,6 +617,7 @@ ${siteHistorySections}
   }
 
   pollLocalStatus().then(function (local) {
+    isLocal = !!local;
     if (local) {
       setCreds('local', 'local');
       signOutBtn.remove();
@@ -605,11 +638,18 @@ ${siteHistorySections}
       showLogin('Please sign in again.');
       return;
     }
+    if (isBaseline(params && params.project) && document.getElementById('baselineCapture').checked
+        && !confirm('Capture will OVERWRITE the saved baseline screenshots with what the On-Prem site shows now. Continue?')) return;
     var original = btn.innerHTML;
     btn.disabled = true;
     btn.innerHTML = SPINNER_SVG + '<span>Starting…</span>';
     var body = { username: creds.username, password: creds.password };
     Object.keys(params || {}).forEach(function (k) { if (params[k]) body[k] = params[k]; });
+    if (isBaseline(params && params.project)) {
+      body.env = document.getElementById('baselineEnv').value;
+      if (document.getElementById('baselineCapture').checked) body.updateSnapshots = true;
+      if (document.getElementById('baselineHeaded').checked) body.headed = true;
+    }
     fetch('/api/trigger', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -639,7 +679,99 @@ ${siteHistorySections}
       });
   }
 
-  var SITES = [['', 'Overview'], ['medical', 'Medical'], ['dental', 'Dental'], ['vision', 'Vision']];
+  // The page reloads itself when a local run finishes, so the chosen environment is kept in sessionStorage.
+  // (The capture checkbox is deliberately NOT remembered: overwriting the baseline should always be a fresh choice.)
+  function syncCapture() {
+    var cap = document.getElementById('baselineCapture');
+    cap.disabled = document.getElementById('baselineEnv').value !== 'onprem';
+    if (cap.disabled) cap.checked = false;
+  }
+  try { var savedEnv = sessionStorage.getItem('askblue-baseline-env'); if (savedEnv === 'aws' || savedEnv === 'onprem') document.getElementById('baselineEnv').value = savedEnv; } catch (e) { /* storage unavailable */ }
+  try { document.getElementById('baselineHeaded').checked = sessionStorage.getItem('askblue-baseline-headed') === '1'; } catch (e) { /* storage unavailable */ }
+  document.getElementById('baselineHeaded').addEventListener('change', function () {
+    try { sessionStorage.setItem('askblue-baseline-headed', this.checked ? '1' : '0'); } catch (e) { /* ignore */ }
+  });
+  syncCapture();
+  document.getElementById('baselineEnv').addEventListener('change', function () {
+    try { sessionStorage.setItem('askblue-baseline-env', this.value); } catch (e) { /* ignore */ }
+    syncCapture();
+  });
+  // ---- Environment URLs editor (baseline tabs, local dashboard only) ----
+  var ENV_SITES = [['medical', 'Medical'], ['dental', 'Dental'], ['vision', 'Vision']];
+  var envLoaded = false;
+  function envInput(s, e) { return document.getElementById('envUrl-' + s + '-' + e); }
+  function envMessage(text, ok) {
+    var m = document.getElementById('envMsg');
+    m.textContent = text;
+    m.className = 'text-xs ' + (ok === false ? 'text-bad' : ok ? 'text-ok' : 'text-muted');
+  }
+  function renderEnvTable(cfg) {
+    var t = document.getElementById('envTable');
+    t.innerHTML = '';
+    var head = el('div', 'grid gap-2 text-xs font-semibold text-navy');
+    head.style.gridTemplateColumns = '5rem 1fr 1fr';
+    head.appendChild(el('div', '', 'Tool'));
+    head.appendChild(el('div', '', 'On-Prem URL'));
+    head.appendChild(el('div', '', 'AWS URL'));
+    t.appendChild(head);
+    ENV_SITES.forEach(function (s) {
+      var row = el('div', 'grid gap-2 items-start');
+      row.style.gridTemplateColumns = '5rem 1fr 1fr';
+      row.appendChild(el('div', 'pt-1.5 font-medium text-navy', s[1]));
+      ['onprem', 'aws'].forEach(function (e) {
+        var cell = el('div', 'space-y-1');
+        var line = el('div', 'flex gap-1');
+        var inp = el('input', 'w-full min-w-0 rounded-md border border-rule bg-white px-2 py-1 text-sm font-mono');
+        inp.id = 'envUrl-' + s[0] + '-' + e;
+        inp.type = 'url';
+        inp.value = (cfg[s[0]] && cfg[s[0]][e]) || '';
+        inp.placeholder = e === 'aws' ? 'https://… (not set)' : 'https://…';
+        inp.setAttribute('aria-label', s[1] + ' ' + (e === 'aws' ? 'AWS' : 'On-Prem') + ' URL');
+        var test = runButton('Test', false);
+        var res = el('div', 'text-xs text-muted');
+        test.type = 'button';
+        test.addEventListener('click', function () {
+          res.className = 'text-xs text-muted'; res.textContent = 'Checking…';
+          fetch('/api/environments/check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: inp.value }) })
+            .then(function (r) { return r.json(); })
+            .then(function (b) {
+              if (b.error && b.httpStatus === undefined) { res.className = 'text-xs text-bad'; res.textContent = b.error; return; }
+              res.className = 'text-xs ' + (b.ok ? 'text-ok' : 'text-bad');
+              res.textContent = b.ok ? 'Reachable (HTTP ' + b.httpStatus + ', ' + b.host + ')' : (b.httpStatus ? 'HTTP ' + b.httpStatus : 'Unreachable: ' + b.error);
+            })
+            .catch(function () { res.className = 'text-xs text-bad'; res.textContent = 'Check failed'; });
+        });
+        line.appendChild(inp); line.appendChild(test);
+        cell.appendChild(line); cell.appendChild(res);
+        row.appendChild(cell);
+      });
+      t.appendChild(row);
+    });
+  }
+  function loadEnvs() {
+    if (envLoaded) return;
+    envLoaded = true;
+    fetch('/api/environments').then(function (r) { return r.json(); }).then(renderEnvTable)
+      .catch(function () { envLoaded = false; envMessage('Could not load the saved URLs.', false); });
+  }
+  document.getElementById('envSave').addEventListener('click', function () {
+    var body = {};
+    ENV_SITES.forEach(function (s) { body[s[0]] = { onprem: envInput(s[0], 'onprem').value, aws: envInput(s[0], 'aws').value }; });
+    envMessage('Saving…');
+    fetch('/api/environments', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (b) { return { ok: r.ok, body: b }; }); })
+      .then(function (res) {
+        if (!res.ok) { envMessage(res.body.error || 'Save failed.', false); return; }
+        renderEnvTable(res.body);
+        envMessage('Saved. New runs use these URLs.', true);
+      })
+      .catch(function () { envMessage('Save failed.', false); });
+  });
+
+  var SITES = [['', 'Overview'], ['medical', 'Medical'], ['dental', 'Dental'], ['vision', 'Vision'],
+    ['baseline-medical', 'Baseline · Medical'], ['baseline-dental', 'Baseline · Dental'], ['baseline-vision', 'Baseline · Vision']];
+  var isLocal = false; // baseline runs need a local runner (on-prem is not reachable from the hosted dashboard)
+  function isBaseline(p) { return !!p && p.indexOf('baseline-') === 0; }
   var SITE_TAGS = { '@Medical': 1, '@Dental': 1, '@Vision': 1 };
   var GROUP_LABELS = {
     '@Design2027': '2027 design', '@DesignPdf': 'Results PDF vs Figma', '@Regression': 'Defect regression',
@@ -667,6 +799,7 @@ ${siteHistorySections}
     var nav = document.getElementById('sidebar');
     nav.innerHTML = '';
     SITES.forEach(function (s) {
+      if (isBaseline(s[0]) && !isLocal) return;
       var b = el('button', 'tab-btn' + (site === s[0] ? ' active' : ''), s[1]);
       if (s[0] && catalog.length) b.appendChild(el('span', 'tab-count', String(catalog.filter(function (t) { return t.plan === s[0]; }).length)));
       if (site === s[0]) b.setAttribute('aria-current', 'page');
@@ -689,6 +822,8 @@ ${siteHistorySections}
       : 'Latest results, run history and suite-wide runs across Medical, Dental and Vision.';
     document.getElementById('runTestsHeading').textContent = site ? 'Run ' + siteName(site) + ' tests' : 'Run tests';
     Array.prototype.forEach.call(document.querySelectorAll('[data-overview]'), function (e) { e.classList.toggle('hidden', !!site); });
+    document.getElementById('baselineControls').classList.toggle('hidden', !isBaseline(site));
+    if (isBaseline(site)) loadEnvs();
     Array.prototype.forEach.call(document.querySelectorAll('[data-site-only]'), function (e) { e.classList.toggle('hidden', !site); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-site-history]'), function (e) { e.classList.toggle('hidden', e.getAttribute('data-site-history') !== site); });
   }

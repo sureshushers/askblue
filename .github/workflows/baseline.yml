@@ -1,0 +1,128 @@
+name: AskBlue Baseline (AWS migration)
+
+# Captures the On-Prem baseline (screenshots + header/footer/image/link inventories) and compares AWS against it.
+# Separate from playwright.yml on purpose: baseline screenshots of internal environments must not be published to the
+# gh-pages report history or the public dashboard, and the On-Prem run needs a runner that can reach On-Prem.
+#
+# URLs come from repository VARIABLES (Settings > Secrets and variables > Actions > Variables):
+#   BASELINE_<MEDICAL|DENTAL|VISION>_ONPREM_URL   and   BASELINE_<MEDICAL|DENTAL|VISION>_AWS_URL
+# Capture runs upload the new baselines as an artifact; download it and commit it to baselines/ (see RUNNING_TESTS.md).
+# Compare runs read the baselines committed in the repo.
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Environment to run against.'
+        type: choice
+        options: [onprem, aws]
+        default: aws
+      mode:
+        description: 'capture = (re)write the baseline (On-Prem only). compare = check against the committed baseline.'
+        type: choice
+        options: [compare, capture]
+        default: compare
+      site:
+        description: 'Which tool to run.'
+        type: choice
+        options: [all, medical, dental, vision]
+        default: all
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.set.outputs.matrix }}
+    steps:
+      - id: set
+        env:
+          SITE: ${{ inputs.site }}
+          ENVIRONMENT: ${{ inputs.environment }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          if [ "$MODE" = "capture" ] && [ "$ENVIRONMENT" != "onprem" ]; then
+            echo "::error::The baseline is captured from On-Prem only. Choose environment=onprem, or mode=compare."; exit 1
+          fi
+          case "$SITE" in
+            all) echo 'matrix={"site":["medical","dental","vision"]}' >> "$GITHUB_OUTPUT" ;;
+            medical|dental|vision) echo "matrix={\"site\":[\"$SITE\"]}" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::Invalid site: $SITE"; exit 1 ;;
+          esac
+
+  baseline:
+    needs: [setup]
+    timeout-minutes: 45
+    # On-Prem is only reachable from the self-hosted runner (runner/); AWS runs on GitHub's runners unless AWS is private too -
+    # in that case change the AWS branch below to the self-hosted label.
+    runs-on: ${{ inputs.environment == 'onprem' && fromJSON('["self-hosted","askblue-local"]') || 'ubuntu-latest' }}
+    # Same image for capture and compare: screenshots only match when fonts and browser build are identical.
+    container:
+      image: ghcr.io/sureshushers/askblue-playwright:v1.62.1
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+      options: --user 1001 --ipc=host
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.setup.outputs.matrix) }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Write baseline/environments.json from repository variables
+        env:
+          M_ON: ${{ vars.BASELINE_MEDICAL_ONPREM_URL }}
+          M_AWS: ${{ vars.BASELINE_MEDICAL_AWS_URL }}
+          D_ON: ${{ vars.BASELINE_DENTAL_ONPREM_URL }}
+          D_AWS: ${{ vars.BASELINE_DENTAL_AWS_URL }}
+          V_ON: ${{ vars.BASELINE_VISION_ONPREM_URL }}
+          V_AWS: ${{ vars.BASELINE_VISION_AWS_URL }}
+          ENVIRONMENT: ${{ inputs.environment }}
+        run: |
+          # On-Prem URLs are always needed (cross-link normalisation); AWS URLs are needed for AWS runs, for every tool,
+          # because the cross-app links are checked against the other tools' AWS URLs.
+          need=(M_ON D_ON V_ON); [ "$ENVIRONMENT" = "aws" ] && need+=(M_AWS D_AWS V_AWS)
+          for v in "${need[@]}"; do
+            if [ -z "${!v}" ]; then echo "::error::Repository variable for $v is not set (see the header of baseline.yml)."; exit 1; fi
+          done
+          mkdir -p baseline
+          jq -n --arg mo "$M_ON" --arg ma "$M_AWS" --arg do "$D_ON" --arg da "$D_AWS" --arg vo "$V_ON" --arg va "$V_AWS" '
+            def pair($on; $aws): {onprem: $on} + (if $aws == "" then {} else {aws: $aws} end);
+            {medical: pair($mo; $ma), dental: pair($do; $da), vision: pair($vo; $va)}' > baseline/environments.json
+
+      - name: Run baseline (${{ matrix.site }}, ${{ inputs.environment }}, ${{ inputs.mode }})
+        env:
+          BASELINE_ENV: ${{ inputs.environment }}
+        run: |
+          args=(--project="baseline-${{ matrix.site }}" --reporter=html)
+          if [ "${{ inputs.mode }}" = "capture" ]; then args+=(--update-snapshots); fi
+          echo "BASELINE_ENV=$BASELINE_ENV npx playwright test ${args[*]}"
+          npx playwright test "${args[@]}"
+
+      # Capture: the new baselines (PNG + inventory JSON). Download and commit them to baselines/.
+      - name: Upload captured baselines
+        if: ${{ !cancelled() && inputs.mode == 'capture' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: baselines-${{ matrix.site }}
+          path: baselines/baseline-${{ matrix.site }}
+          retention-days: 30
+
+      # Compare: the report holds expected / actual / diff images for any mismatch.
+      - name: Upload report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: baseline-report-${{ matrix.site }}-${{ inputs.environment }}-${{ inputs.mode }}
+          path: playwright-report
+          retention-days: 7

@@ -1,0 +1,4 @@
+{
+  "_comment": "Hosts that reject automated requests (observed: facebook.com 400, x.com 403). Their links are still inventoried and must exist, but their HTTP status is not asserted.",
+  "statusIgnoredHosts": ["facebook.com", "x.com"]
+}

@@ -1,4 +1,13 @@
 import { defineConfig, devices } from '@playwright/test';
+import { resolveBaseUrl } from './utils/environments';
+
+/*
+ * The baseline projects are opt-in so a plain `npx playwright test` (and CI's per-site matrix) stays the regression suite:
+ * they load when --project names one, or when PW_BASELINE_PROJECTS=1 (the dashboard sets it to list/run them).
+ * Set once here so worker processes, which don't see the CLI args, inherit it.
+ */
+if (process.argv.some(a => /baseline/.test(a))) process.env.PW_BASELINE_PROJECTS = '1';
+const includeBaseline = !!process.env.PW_BASELINE_PROJECTS;
 
 /**
  * Read environment variables from file.
@@ -26,6 +35,9 @@ const sharedProjectSettings = {
 };
 
 export default defineConfig({
+  /* Never write snapshots as a side effect of a normal run: a compare run (e.g. AWS) with no baseline must FAIL, not save its own
+     screenshots as the baseline. Capture explicitly with --update-snapshots. (Only tests/baseline uses screenshots.) */
+  updateSnapshots: 'none',
   /* Run tests in files in parallel */
   fullyParallel: true,
   /* Fail the build on CI if you accidentally left test.only in the source code. */
@@ -81,6 +93,15 @@ export default defineConfig({
         baseURL: process.env.PLAYWRIGHT_VISION_BASE_URL ?? 'https://askblue.bcbsfepvision.com/',
       },
     },
+
+    // Baseline / AWS-migration projects. BASELINE_ENV=onprem|aws picks the URL from baseline/environments.json.
+    // Snapshots are shared across environments: capture on-prem with --update-snapshots, then run against aws to compare.
+    ...(includeBaseline ? (['medical', 'dental', 'vision'] as const) : []).map(site => ({
+      name: `baseline-${site}`,
+      testDir: `./tests/baseline/${site}`,
+      snapshotPathTemplate: 'baselines/{projectName}/{arg}{ext}',
+      use: { ...sharedProjectSettings, baseURL: resolveBaseUrl(site) },
+    })),
 
     // {
     //   name: 'chromium',
