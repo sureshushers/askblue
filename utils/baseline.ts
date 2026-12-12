@@ -2,6 +2,7 @@ import { test as base, expect, request, type APIRequestContext, type Page } from
 import fs from "fs";
 import path from "path";
 import { highlightMismatch } from "./highlight";
+import { ProgressBarSection } from "../pageobjects/shared/progressbar.section";
 import { currentEnv, resolveBaseUrl } from "./environments";
 import { SITES, collectInventory, settle, diffInventory, inventoryFile, knownFailuresIn, readInventory, siteHosts, siteOfUrl, writeInventory, type Inventory } from "./inventory";
 
@@ -78,6 +79,7 @@ export { expect };
 
 // ---- link status checks (cached per worker so repeated pages don't re-request the same URL) ----
 const allowlist: { statusIgnoredHosts: string[] } = JSON.parse(fs.readFileSync(path.resolve(__dirname, '..', 'baseline', 'link-allowlist.json'), 'utf8'));
+const socialLinks: Record<string, Record<string, string>> = JSON.parse(fs.readFileSync(path.resolve(__dirname, '..', 'baseline', 'social-links.json'), 'utf8'));
 const statusCache = new Map<string, Promise<string | undefined>>();
 const ignoredHost = (h: string) => allowlist.statusIgnoredHosts.some(x => h === x || h.endsWith('.' + x));
 
@@ -91,6 +93,46 @@ function checkStatus(url: string): Promise<string | undefined> {
         catch (e) { return `unreachable (${String(e).split('\n')[0].slice(0, 60)})`; }
     })());
     return statusCache.get(url)!;
+}
+
+/**
+ * 403 passes as "blocked": a corporate firewall (or the site's bot protection) answered, so the link can't be confirmed from
+ * here. Its address is still checked. Hosts in link-allowlist.json also answer 400 to automated requests. 429/999 = rate limited.
+ */
+function judge(url: string, problem: string | undefined) {
+    const refusesBots = ignoredHost(new URL(url).host.replace(/^www\./, ''));
+    const verdict = !problem ? 'OK'
+        : /^HTTP 403\b/.test(problem) || (refusesBots && /^HTTP 400\b/.test(problem)) ? 'blocked'
+        : /^HTTP (429|999)\b/.test(problem) ? 'rate limited'
+        : 'FAILED';
+    return { verdict, problem };
+}
+
+/**
+ * The Summary's in-page links: each "Edit" link must open its own step, and "View or Edit Your Responses" must bring the
+ * responses into view. Leaves the page on the Summary.
+ */
+async function checkSummaryActions(page: Page, name: string) {
+    test.info().setTimeout(test.info().timeout + 30000); // one round trip per Edit link
+    const steps = new ProgressBarSection(page);
+    const edits = page.getByRole('link', { name: /^Edit\b/ });
+    const count = await edits.count();
+    expect.soft(count, `${name}: Summary should have Edit links`).toBeGreaterThan(0);
+    for (let i = 0; i < count; i++) {
+        const section = (await edits.nth(i).locator('xpath=ancestor::*[.//h3][1]//h3').first().innerText()).trim();
+        await test.step(`Edit link for "${section}" opens that step`, async () => {
+            await edits.nth(i).click();
+            await expect.soft(steps.step(section), `${name}: "Edit" under ${section} should open the ${section} step`).toHaveClass(/active-step/);
+            await steps.goTo('Recommendation');
+            await expect(edits, `${name}: back on the Summary`).toHaveCount(count);
+            await waitForRates(page);
+        });
+    }
+    const viewResponses = page.getByRole('link', { name: 'View or Edit Your Responses' });
+    if (await viewResponses.count()) {
+        await viewResponses.first().click();
+        await expect.soft(page.getByRole('heading', { name: 'Your Responses' }), `${name}: "View or Edit Your Responses" should show the responses`).toBeInViewport();
+    }
 }
 
 /**
@@ -118,6 +160,10 @@ export async function checkPage(page: Page, name: string, opts: { links?: boolea
         expect.soft(inv.images.some(i => i.where === 'body' && i.loaded), `${name}: hero image should be present and loaded`).toBe(true);
     }
 
+    // Social icons: exactly the expected ones, each pointing at the expected address.
+    const social = Object.fromEntries(inv.links.filter(l => l.where === 'footer' && / icon$/.test(l.name)).map(l => [l.name, l.href]));
+    expect.soft(social, `${name}: footer social links should match baseline/social-links.json`).toEqual(socialLinks[info.project.name.replace('baseline-', '')]);
+
     // Images: all loaded; every <img> has an alt attribute (empty alt is allowed for decorative images).
     expect.soft(inv.images.filter(i => !i.loaded).map(i => `${i.where}:${i.src}`), `${name}: images that failed to load`).toEqual([]);
     expect.soft(inv.images.filter(i => !i.hasAlt).map(i => `${i.where}:${i.src}`), `${name}: images without an alt attribute`).toEqual([]);
@@ -140,12 +186,13 @@ export async function checkPage(page: Page, name: string, opts: { links?: boolea
 
     if (opts.links) {
         const hrefs = await page.evaluate(() => [...document.querySelectorAll('a[href]')].map(a => (a as HTMLAnchorElement).href));
-        const toCheck = [...new Set(hrefs.filter(h => /^https?:/.test(h)).map(h => h.split('#')[0]))].filter(h => { try { return !ignoredHost(new URL(h).host.replace(/^www\./, '')); } catch { return false; } });
-        const results = (await Promise.all(toCheck.map(async u => { const p = await checkStatus(u); return p ? `${p}  ${u.split('?')[0]}` : ''; }))).filter(Boolean);
-        // 429 / 999 mean the host is rate-limiting or refusing automated checks: the link can't be verified right now, which is not the same as broken.
-        const unverifiable = results.filter(r => /^HTTP (429|999)\b/.test(r));
-        unverifiable.forEach(r => info.annotations.push({ type: 'warning', description: `${name}: could not verify (rate limited): ${r}` }));
-        expect.soft(results.filter(r => !unverifiable.includes(r)), `${name}: links that failed (${toCheck.length} checked)`).toEqual([]);
+        const toCheck = [...new Set(hrefs.filter(h => /^https?:/.test(h)).map(h => h.split('#')[0]))];
+        const results = await Promise.all(toCheck.map(async url => ({ url, ...judge(url, await checkStatus(url)) })));
+        for (const r of results.filter(r => r.verdict === 'blocked' || r.verdict === 'rate limited'))
+            info.annotations.push({ type: 'warning', description: `${name}: link ${r.verdict} (${r.problem}), passed without confirming it opens: ${r.url.split('?')[0]}` });
+        expect.soft(results.filter(r => r.verdict === 'FAILED').map(r => `${r.problem}  ${r.url.split('?')[0]}`), `${name}: links that failed (${toCheck.length} checked)`).toEqual([]);
+        // The full list, readable in the report: every link on the page and what happened when it was requested.
+        await info.attach(`${name}-links.txt`, { contentType: 'text/plain', body: results.map(r => `${r.verdict.padEnd(13)} ${(r.problem ?? '').padEnd(10)} ${r.url.split('?')[0]}`).join('\n') });
         for (const l of inv.links.filter(l => l.kind === 'tel' || l.kind === 'mailto')) expect.soft(l.href.length, `${name}: ${l.kind} link "${l.name}" should have a value`).toBeGreaterThan(5);
     }
 
@@ -166,9 +213,11 @@ export async function checkPage(page: Page, name: string, opts: { links?: boolea
     // Inventory: capture or compare.
     const file = inventoryFile(info.config.rootDir, info.project.name, name);
     // --update-snapshots sets 'changed' (or 'all'); a plain run is 'missing'.
-    if (info.config.updateSnapshots === 'all' || info.config.updateSnapshots === 'changed') { writeInventory(file, inv); return inv; }
+    const summaryActions = async () => { if (opts.links && name.startsWith('summary-')) await checkSummaryActions(page, name); };
+    if (info.config.updateSnapshots === 'all' || info.config.updateSnapshots === 'changed') { writeInventory(file, inv); await summaryActions(); return inv; }
     const base: Inventory | undefined = readInventory(file);
     expect.soft(base, `${name}: baseline inventory missing (${path.relative(info.config.rootDir, file)}); capture it with --update-snapshots`).toBeTruthy();
     if (base) expect.soft(diffInventory(base, inv, knownFailuresIn(path.dirname(file))), `${name}: differences from the baseline inventory`).toEqual([]);
+    await summaryActions(); // last: it navigates away from the Summary and back
     return inv;
 }

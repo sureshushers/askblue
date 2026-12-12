@@ -276,8 +276,9 @@ CI variables (repo Settings > Secrets and variables > Actions > Variables):
 - **Known issues are baselined, new ones fail.** Own-site request failures (e.g. the `/fonts/slick.woff` 404 seen on the
   Summary pages) are stored in the inventory and shown as `defect-candidate` annotations; only failures that are not in the
   baseline fail a compare run. The "Skip to Main Content" link with a malformed `href` is reported the same way.
-- **External links:** `facebook.com` and `x.com` reject automated requests, so they are listed in
-  `baseline/link-allowlist.json` (still inventoried, status not asserted). HTTP 429/999 is a warning, not a failure.
-  Add a host to the allowlist if another one starts blocking.
-- **Not covered yet:** click-through tests for the Results "Edit" links (`href="#"`), new-tab behaviour of external links,
-  and retired PSHB.
+- **Links:** every link on the welcome and Summary pages is requested, and listed with its result in the report
+  (`<page>-links.txt`). **403 passes** as "blocked" (corporate firewall or bot protection), with a warning; 400 also passes for
+  hosts in `baseline/link-allowlist.json`, and 429/999 is a warning. The footer social links must match
+  `baseline/social-links.json` whether or not they can be reached.
+- **Summary actions:** each "Edit" link must open its step, and "View or Edit Your Responses" must show the responses.
+- **Not covered yet:** new-tab behaviour of external links, and retired PSHB.

@@ -1,0 +1,24 @@
+{
+  "_comment": "The footer social icons each tool must have, and where each must point. Checked on every baseline page, on On-Prem and AWS.",
+  "medical": {
+    "Facebook icon": "https://www.facebook.com/fepblue",
+    "Instagram icon": "https://www.instagram.com/fepblue",
+    "X icon": "https://x.com/fepblue",
+    "Linkedin icon": "https://www.linkedin.com/company/fepblue",
+    "YouTube icon": "https://www.youtube.com/user/fepblue"
+  },
+  "dental": {
+    "Facebook icon": "https://www.facebook.com/fepblue",
+    "Instagram icon": "https://www.instagram.com/fepblue",
+    "X icon": "https://x.com/fepblue",
+    "Linkedin icon": "https://www.linkedin.com/company/fepblue",
+    "Vimeo icon": "https://vimeo.com/1167525546"
+  },
+  "vision": {
+    "Facebook icon": "https://www.facebook.com/fepblue",
+    "Instagram icon": "https://www.instagram.com/fepblue",
+    "X icon": "https://x.com/fepblue",
+    "Linkedin icon": "https://www.linkedin.com/company/fepblue",
+    "Vimeo icon": "https://vimeo.com/1167526242"
+  }
+}
