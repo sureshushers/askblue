@@ -1,18 +1,61 @@
 import { test as base, expect, request, type APIRequestContext, type Page } from "@playwright/test";
 import fs from "fs";
 import path from "path";
+import { highlightMismatch } from "./highlight";
 import { currentEnv, resolveBaseUrl } from "./environments";
 import { SITES, collectInventory, settle, diffInventory, inventoryFile, knownFailuresIn, readInventory, siteHosts, siteOfUrl, writeInventory, type Inventory } from "./inventory";
 
 /** Screenshot options shared by every baseline capture/compare. */
 export const SHOT = { fullPage: true, animations: 'disabled', caret: 'hide', maxDiffPixelRatio: 0.01 } as const;
 
+/** The Summary shows its heading before the premium has loaded; wait until the "Getting your rates" spinner is gone. */
+export async function waitForRates(page: Page) {
+    await expect(page.getByText(/getting your rates/i).filter({ visible: true }), 'Rates should finish loading').toHaveCount(0, { timeout: 30000 });
+}
+
 /** Full-page screenshot compared to (or, with --update-snapshots, written as) baselines/<project>/<name>.png. */
 export async function shoot(page: Page, name: string, extra: { mask?: ReturnType<Page['locator']>[] } = {}) {
     await page.evaluate(() => document.fonts.ready);
     await page.waitForLoadState('networkidle').catch(() => {});
     await settle(page); // the SPA re-renders (and retitles) a beat after navigation
-    await expect(page, `Screenshot ${name}.png should match the baseline`).toHaveScreenshot(`${name}.png`, { ...SHOT, ...extra });
+    await waitForRates(page);
+    try {
+        await expect(page, `Screenshot ${name}.png should match the baseline`).toHaveScreenshot(`${name}.png`, { ...SHOT, ...extra });
+    } finally {
+        // A failure to attach must not replace the comparison's own error.
+        await attachSideBySide(page, name, extra).catch(e => test.info().annotations.push({ type: 'warning', description: `${name}: no side-by-side images: ${String(e).split('\n')[0]}` }));
+    }
+}
+
+/**
+ * Compare runs only: puts the saved baseline and the current page in the HTML report, for passing pages too. The report
+ * pairs attachments named *-expected / *-actual into one viewer with a "Side by side" tab. The "-side-by-side" part keeps
+ * them apart from the images Playwright attaches itself when a screenshot fails.
+ */
+async function attachSideBySide(page: Page, name: string, extra: { mask?: ReturnType<Page['locator']>[] }) {
+    const info = test.info();
+    if (info.config.updateSnapshots === 'all' || info.config.updateSnapshots === 'changed') return; // capture: nothing to compare yet
+    const expected = info.snapshotPath(`${name}.png`, { kind: 'screenshot' });
+    if (!fs.existsSync(expected)) return; // the screenshot assertion already reports a missing baseline
+    const actual = info.outputPath(`${name}-current.png`);
+    await page.screenshot({ path: actual, fullPage: SHOT.fullPage, animations: SHOT.animations, caret: SHOT.caret, ...extra });
+    // Where they differ, attach copies with the areas boxed in red. The saved baseline file itself is never changed.
+    const images = { expected, actual };
+    const blank = await page.context().newPage();
+    try {
+        const marked = await highlightMismatch(blank, fs.readFileSync(expected), fs.readFileSync(actual));
+        if (marked.boxes.length) {
+            images.expected = info.outputPath(`${name}-marked-expected.png`);
+            images.actual = info.outputPath(`${name}-marked-actual.png`);
+            fs.writeFileSync(images.expected, marked.expected);
+            fs.writeFileSync(images.actual, marked.actual);
+            info.annotations.push({ type: 'mismatch', description: `${name}: ${marked.boxes.length} area(s) differ, boxed in red` });
+        }
+    } finally {
+        await blank.close();
+    }
+    await info.attach(`${name}-side-by-side-expected.png`, { path: images.expected, contentType: 'image/png' });
+    await info.attach(`${name}-side-by-side-actual.png`, { path: images.actual, contentType: 'image/png' });
 }
 
 // ---- request watcher: every host the page talks to, own-origin failures, uncaught exceptions ----

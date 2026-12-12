@@ -1,4 +1,4 @@
-import { test, shoot, checkPage } from "../../../utils/baseline";
+import { test, shoot, checkPage, waitForRates } from "../../../utils/baseline";
 import { toSummary, setSeason, type Member, type Plan, type Season } from "../../../utils/flow";
 
 /*
@@ -21,6 +21,7 @@ test('Baseline - wizard pages', { tag: ['@Baseline', '@HeaderFooter', '@Images']
     await shoot(page, `wizard-${name}`);
     await checkPage(page, `wizard-${name}`, { header: name === 'welcome' ? 'hero' : name === 'intro' ? undefined : 'nav', links: name === 'welcome' });
   });
+  await waitForRates(page); // the flow ends on the Summary; keeps the end-of-test screenshot from showing it mid-load
 });
 
 // Employed member: the three plans (Focus = "FBF" is only reachable without Medicare).

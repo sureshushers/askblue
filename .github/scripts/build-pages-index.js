@@ -2,12 +2,19 @@
 // Rebuilds gh-pages/index.html: a dashboard summarizing every published run
 // (status, duration, pass rate) plus a token-gated panel to trigger new runs.
 //
-// Usage: node build-pages-index.js <pagesDir> <newRunDir> <sha> <ref> <runId> <statsFile>
+// Usage: node build-pages-index.js <pagesDir> <newRunDir> <sha> <ref> <runId> <statsFile> [runType]
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 
-const [, , pagesDir, newRunDir, sha, ref, runId, statsFile] = process.argv;
+const [, , pagesDir, newRunDir, sha, ref, runId, statsFile, runType] = process.argv;
+
+// What a baseline run did. Runs recorded before this was saved have no type.
+const RUN_TYPES = {
+    capture: { label: 'Baseline capture', pill: 'bg-accent-lt text-navy ring-accent/40' },
+    'post-validation': { label: 'Post validation', pill: 'bg-brand-pale text-navy ring-brand/40' },
+    'onprem-check': { label: 'On-Prem check', pill: 'bg-canvas text-muted ring-muted/30' },
+};
 
 const runsRoot = path.join(pagesDir, 'runs');
 fs.mkdirSync(runsRoot, { recursive: true });
@@ -106,6 +113,7 @@ if (newRunDir) {
         sha: (sha || '').slice(0, 7),
         ref: ref || '',
         runId: runId || '',
+        runType: runType || '',
         timestamp: new Date().toISOString(),
         status: statusFromStats(stats),
         stats: stats
@@ -198,6 +206,11 @@ function countsHtml(stats) {
     return `<span class="text-ok">${stats.passed}✓</span>${stats.failed ? ` <span class="text-bad">${stats.failed}✗</span>` : ''}${stats.flaky ? ` <span class="text-warn">${stats.flaky}⚠</span>` : ''}`;
 }
 
+function runTypeHtml(r) {
+    const t = RUN_TYPES[r.runType];
+    return t ? `<span class="inline-block rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset ${t.pill}">${t.label}</span>` : '<span class="text-muted" title="Recorded before run types were saved">—</span>';
+}
+
 function sitesHtml(r) {
     const sites = PROJECTS.filter(([p]) => r.projects && r.projects[p]);
     if (!sites.length) return '<span class="text-muted">—</span>';
@@ -206,6 +219,7 @@ function sitesHtml(r) {
 
 /** A run-history table. With a project, each run shows that project's results and its report opens filtered to it. */
 function historyTable(project) {
+    const typed = !!project && project.startsWith('baseline-');
     const rows = project ? runs.filter((r) => r.projects && r.projects[project]) : runs;
     const body = rows
         .map((r) => {
@@ -215,9 +229,9 @@ function historyTable(project) {
             return `
         <tr class="border-b border-rule last:border-0 hover:bg-canvas">
           <td class="py-3 pl-4 pr-2">${statusPill(status)}</td>
-          <td class="py-3 px-2 font-mono text-xs text-muted">#${escapeHtml(r.dir.split('-')[0])}</td>
-          <td class="py-3 px-2 text-ink">${escapeHtml(r.ref) || '—'}</td>
-          <td class="py-3 px-2 font-mono text-xs text-muted">${escapeHtml(r.sha) || '—'}</td>${project ? '' : `
+          <td class="py-3 px-2 font-mono text-xs text-muted">#${escapeHtml(r.dir.split('-')[0])}</td>${typed ? `
+          <td class="py-3 px-2 whitespace-nowrap">${runTypeHtml(r)}</td>` : ''}
+${project ? '' : `
           <td class="py-3 px-2 whitespace-nowrap">${sitesHtml(r)}</td>`}
           <td class="py-3 px-2 text-muted whitespace-nowrap">${countsHtml(s)}</td>
           <td class="py-3 px-2 text-muted">${formatDuration(s && s.durationMs)}</td>
@@ -228,7 +242,7 @@ function historyTable(project) {
         </tr>`;
         })
         .join('\n');
-    const cols = project ? 8 : 9;
+    const cols = typed ? 7 : project ? 6 : 7;
     const name = project && PROJECTS.find(([p]) => p === project)[1];
     return `
       <div class="overflow-x-auto">
@@ -236,9 +250,9 @@ function historyTable(project) {
           <thead>
             <tr class="table-head text-left text-xs font-bold uppercase tracking-wider text-white">
               <th class="py-2.5 pl-4 pr-2">Status</th>
-              <th class="py-2.5 px-2">Run</th>
-              <th class="py-2.5 px-2">Branch</th>
-              <th class="py-2.5 px-2">Commit</th>${project ? '' : `
+              <th class="py-2.5 px-2">Run</th>${typed ? `
+              <th class="py-2.5 px-2">Type</th>` : ''}
+              ${project ? '' : `
               <th class="py-2.5 px-2">Sites</th>`}
               <th class="py-2.5 px-2">Tests</th>
               <th class="py-2.5 px-2">Duration</th>
@@ -256,7 +270,7 @@ ${body || `<tr><td colspan="${cols}" class="py-8 text-center text-muted">${proje
 const siteHistorySections = PROJECTS.map(([p, name]) => `
     <section data-site-history="${p}" class="hidden rounded-lg bg-white shadow-sm overflow-hidden">
       <div class="px-5 py-4 border-b border-rule">
-        <h2 class="font-display text-lg text-navy">${name} run history</h2>
+        <h2 class="font-display text-lg text-navy">${p.startsWith('baseline-') ? `${name.replace('Baseline · ', '')} Run History` : `${name} run history`}</h2>
         <p class="mt-1 text-xs text-muted">Every run that included ${name} tests, with the ${name} results only. View report opens it filtered to ${name}.</p>
       </div>${historyTable(p)}
     </section>`).join('\n');
@@ -424,6 +438,10 @@ const html = `<!doctype html>
               <input id="baselineCapture" type="checkbox" class="rounded border-rule" />
               Capture baseline (overwrite saved screenshots)
             </label>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <button id="postValidateBtn" type="button" class="inline-flex items-center justify-center gap-2 rounded-lg bg-navy px-4 py-2 text-sm font-semibold text-white hover:bg-brand disabled:opacity-50 disabled:cursor-not-allowed">&#9654; Run post validation</button>
+            <span class="text-xs text-muted">Compares AWS against the saved baseline for this tool. Never overwrites it.</span>
           </div>
           <p class="text-xs text-muted">Unchecked = compare this environment against the saved baseline. Capture is On-Prem only.
             <a href="/baselines/" target="_blank" rel="noopener" class="ml-2 font-semibold text-brand underline">View baseline screenshots &#8599;</a></p>
@@ -638,7 +656,8 @@ ${siteHistorySections}
       showLogin('Please sign in again.');
       return;
     }
-    if (isBaseline(params && params.project) && document.getElementById('baselineCapture').checked
+    var postValidation = !!(params && params.postValidation);
+    if (!postValidation && isBaseline(params && params.project) && document.getElementById('baselineCapture').checked
         && !confirm('Capture will OVERWRITE the saved baseline screenshots with what the On-Prem site shows now. Continue?')) return;
     var original = btn.innerHTML;
     btn.disabled = true;
@@ -646,8 +665,8 @@ ${siteHistorySections}
     var body = { username: creds.username, password: creds.password };
     Object.keys(params || {}).forEach(function (k) { if (params[k]) body[k] = params[k]; });
     if (isBaseline(params && params.project)) {
-      body.env = document.getElementById('baselineEnv').value;
-      if (document.getElementById('baselineCapture').checked) body.updateSnapshots = true;
+      body.env = postValidation ? 'aws' : document.getElementById('baselineEnv').value;
+      if (!postValidation && document.getElementById('baselineCapture').checked) body.updateSnapshots = true;
       if (document.getElementById('baselineHeaded').checked) body.headed = true;
     }
     fetch('/api/trigger', {
@@ -982,7 +1001,7 @@ ${siteHistorySections}
       group.querySelector('.file-icon').innerHTML = running ? '<span class="text-brand" title="Running">' + SPINNER_SVG + '</span>' : worst ? RUN_ICONS[worst] : '';
     });
     // Only one local run at a time: every other Run button waits until it finishes.
-    Array.prototype.forEach.call(document.querySelectorAll('#runAllBtn, #groupChips button, #testMenu .file-run'), function (b) {
+    Array.prototype.forEach.call(document.querySelectorAll('#runAllBtn, #postValidateBtn, #groupChips button, #testMenu .file-run'), function (b) {
       if (b.dataset.idleTitle == null) b.dataset.idleTitle = b.title || '';
       b.disabled = !!runState;
       b.title = runState ? 'A run is already in progress' : b.dataset.idleTitle;
@@ -998,6 +1017,9 @@ ${siteHistorySections}
 
   function render() { renderNav(); renderPage(); renderGroups(); renderList(); }
 
+  document.getElementById('postValidateBtn').addEventListener('click', function () {
+    triggerRun({ project: site, postValidation: true }, this, 'post validation (AWS compare) on ' + siteName(site));
+  });
   document.getElementById('runAllBtn').addEventListener('click', function () {
     triggerRun({ project: site }, this, site ? 'all ' + siteName(site) + ' tests' : 'full regression suite');
   });

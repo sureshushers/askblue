@@ -49,9 +49,9 @@ function recordResult(line) {
     current.results[`${plan}|${file}:${lineNo}|${title}`] = RESULT_STATUS[mark];
 }
 
-function buildIndex(runDir = '', statsFile = '') {
+function buildIndex(runDir = '', statsFile = '', runType = '') {
     const sha = (() => { try { return execSync('git rev-parse HEAD', { cwd: ROOT }).toString().trim(); } catch { return ''; } })();
-    spawnSync(process.execPath, [path.join(SCRIPTS, 'build-pages-index.js'), SITE, runDir, sha, 'local', '', statsFile], { stdio: 'inherit' });
+    spawnSync(process.execPath, [path.join(SCRIPTS, 'build-pages-index.js'), SITE, runDir, sha, 'local', '', statsFile, runType], { stdio: 'inherit' });
 }
 
 function buildCatalog() {
@@ -69,7 +69,7 @@ function buildCatalog() {
 
 /** Turns a dashboard request into Playwright arguments, or returns an error message. */
 function playwrightArgs({ project, testFilter, location, title, env, updateSnapshots, headed }) {
-    const args = [PLAYWRIGHT_CLI, 'test', '--reporter=list,html,json'];
+    const args = [PLAYWRIGHT_CLI, 'test', '--reporter=list,html,json,./utils/collapse-steps-reporter.js'];
     if (project) {
         if (!PROJECTS.includes(project)) return { error: `project must be one of ${PROJECTS.join(', ')}.` };
         args.push(`--project=${project}`);
@@ -206,7 +206,8 @@ function startRun(body) {
         const runDir = `runs/${next}-${stamp}`;
         if (fs.existsSync(report)) fs.cpSync(report, path.join(SITE, runDir), { recursive: true });
         else fs.mkdirSync(path.join(SITE, runDir), { recursive: true });
-        buildIndex(runDir, fs.existsSync(stats) ? stats : '');
+        const runType = !baselineEnv ? '' : updateSnapshots ? 'capture' : baselineEnv === 'aws' ? 'post-validation' : 'onprem-check';
+        buildIndex(runDir, fs.existsSync(stats) ? stats : '', runType);
         console.log(`■ Finished (exit ${code}): ${current.label} -> ${runDir}/index.html`);
         lastRun = { label: current.label, params: current.params, results: current.results, runDir };
         current = null;

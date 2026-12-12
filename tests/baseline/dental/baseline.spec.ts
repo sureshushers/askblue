@@ -1,4 +1,4 @@
-import { test, shoot, checkPage } from "../../../utils/baseline";
+import { test, shoot, checkPage, waitForRates } from "../../../utils/baseline";
 import { setSeason, type Season } from "../../../utils/flow";
 import { toDentalSummary, type DentalPlan } from "../../../utils/flow.dental";
 
@@ -20,6 +20,7 @@ test('Baseline - wizard pages', { tag: ['@Baseline', '@HeaderFooter', '@Images']
     await shoot(page, `wizard-${name}`);
     await checkPage(page, `wizard-${name}`, { header: name === 'welcome' ? 'hero' : 'nav', links: name === 'welcome' });
   });
+  await waitForRates(page); // the flow ends on the Summary; keeps the end-of-test screenshot from showing it mid-load
 });
 
 for (const season of seasons) {
