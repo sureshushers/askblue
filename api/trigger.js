@@ -54,7 +54,7 @@ module.exports = async (req, res) => {
 
     const ghToken = process.env.GITHUB_DISPATCH_TOKEN;
     const repo = process.env.GITHUB_REPO || 'sureshushers/askblue';
-    const ref = process.env.GITHUB_DISPATCH_REF || 'master';
+    const ref = process.env.GITHUB_DISPATCH_REF || 'main';
 
     if (!ghToken) {
         res.status(500).json({ error: 'Server is not configured (missing GITHUB_DISPATCH_TOKEN).' });

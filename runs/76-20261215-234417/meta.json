@@ -1,0 +1,41 @@
+{
+  "dir": "76-20261215-234417",
+  "sha": "044a32a",
+  "ref": "main",
+  "runId": "49676118328",
+  "timestamp": "2026-12-15T23:44:18.030Z",
+  "status": "failed",
+  "stats": {
+    "durationMs": 123026,
+    "passed": 69,
+    "failed": 8,
+    "flaky": 0,
+    "skipped": 94
+  },
+  "projects": {
+    "dental": {
+      "passed": 16,
+      "failed": 6,
+      "flaky": 0,
+      "skipped": 20,
+      "durationMs": 64660,
+      "status": "failed"
+    },
+    "medical": {
+      "passed": 32,
+      "failed": 1,
+      "flaky": 0,
+      "skipped": 50,
+      "durationMs": 121605,
+      "status": "failed"
+    },
+    "vision": {
+      "passed": 21,
+      "failed": 1,
+      "flaky": 0,
+      "skipped": 24,
+      "durationMs": 40050,
+      "status": "failed"
+    }
+  }
+}

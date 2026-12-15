@@ -3,102 +3,207 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AskBlue Test Reports</title>
+<title>DXUAT-Automation</title>
+<link rel="icon" type="image/png" href="data:image/png;base64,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">
 <script src="https://cdn.tailwindcss.com"></script>
+<script>
+  // Colours from the FEP DX-UAT QA Dashboard (Dashy).
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          topbar: '#002743', navy: '#005876', 'navy-dark': '#003A52',
+          brand: '#008CC6', 'brand-light': '#92CDEA', 'brand-pale': '#D6E4F0',
+          accent: '#E78D1F', 'accent-lt': '#FDF0DC', teal: '#00797C',
+          ink: '#404040', muted: '#767B7A', canvas: '#F2F6F9', rule: '#E0E6EA',
+          ok: '#1B7A3E', 'ok-lt': '#E3F2E9', bad: '#B71C1C', 'bad-lt': '#FCE4E4', warn: '#C98A02', 'warn-lt': '#FFF6E0',
+        },
+        fontFamily: { display: ['Georgia', '"Times New Roman"', 'serif'] },
+      },
+    },
+  };
+</script>
 <style>
-  body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  .topbar-stripe { height: 3px; background: linear-gradient(90deg, #008CC6 0%, #00797C 34%, #E78D1F 67%, #B71C1C 100%); }
+  .table-head th { background: linear-gradient(180deg, #005876 0%, #003A52 100%); }
+  .card-accent { position: relative; overflow: hidden; }
+  .card-accent::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, #008CC6, #92CDEA); }
+  .card-accent.accent-teal::before { background: linear-gradient(90deg, #00797C, #5FC9CB); }
+  .card-accent.accent-orange::before { background: linear-gradient(90deg, #E78D1F, #F7C877); }
   .toast { transition: opacity .2s ease, transform .2s ease; }
+
+  /* Sidebar, as on the FEP DX-UAT QA Dashboard (Dashy). The header is 52px plus its 3px stripe. */
+  .app-shell { display: flex; align-items: flex-start; }
+  .sidebar {
+    width: 220px; flex-shrink: 0; display: flex; flex-direction: column; padding: 14px 0;
+    background: linear-gradient(180deg, #005876 0%, #003A52 100%); border-right: 2px solid #003A52;
+    min-height: calc(100vh - 55px); position: sticky; top: 55px;
+  }
+  .tab-btn {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 13px 24px; font-size: 12.5px; font-weight: 600; color: #92CDEA; text-align: left;
+    letter-spacing: .04em; text-transform: uppercase; border-left: 3px solid transparent;
+    transition: color .15s, border-color .15s, background .15s;
+  }
+  .tab-btn:hover { color: #fff; background: rgba(255,255,255,.06); }
+  .tab-btn.active { color: #fff; border-left-color: #E78D1F; background: rgba(255,255,255,.1); }
+  .tab-count { font-size: 11px; font-weight: 500; letter-spacing: 0; opacity: .75; }
+  .section-heading { font-family: Georgia, "Times New Roman", serif; font-size: 22px; color: #005876; padding-bottom: 11px; position: relative; }
+  .section-heading::after {
+    content: ""; position: absolute; left: 0; bottom: 0; width: 44px; height: 3px; border-radius: 2px;
+    background: linear-gradient(90deg, #008CC6, #00797C);
+  }
+  @media (max-width: 900px) {
+    .app-shell { flex-direction: column; align-items: stretch; }
+    .sidebar {
+      width: 100%; flex-direction: row; min-height: auto; position: static; padding: 0;
+      border-right: none; border-bottom: 2px solid #003A52; overflow-x: auto; -webkit-overflow-scrolling: touch;
+    }
+    .tab-btn { border-left: none; border-bottom: 3px solid transparent; flex-shrink: 0; white-space: nowrap; padding: 12px 18px; }
+    .tab-btn.active { border-bottom-color: #E78D1F; }
+  }
 </style>
 </head>
-<body class="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+<body class="min-h-screen bg-canvas text-ink">
 
-  <header class="border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur sticky top-0 z-10">
-    <div class="mx-auto max-w-6xl px-4 sm:px-6 py-4 flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <span class="text-xl">🩺</span>
-        <span class="font-semibold tracking-tight">AskBlue Test Reports</span>
+  <header class="bg-topbar sticky top-0 z-10 shadow-md">
+    <div class="px-4 sm:px-8 h-[52px] flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3.5 min-w-0">
+        <img src="data:image/png;base64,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" alt="BlueCross BlueShield Federal Employee Program" class="h-9 w-auto shrink-0">
+        <span class="font-display text-base text-white truncate">DXUAT-Automation</span>
       </div>
-      <div class="flex items-center gap-4">
-        <span id="localBadge" class="hidden rounded-full bg-emerald-50 dark:bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-400 ring-1 ring-inset ring-emerald-600/20">Local - runs on this computer</span>
-        <a href="https://github.com/sureshushers/askblue/actions" target="_blank" rel="noopener" class="text-sm text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">GitHub Actions ↗</a>
-        <button id="signOutBtn" class="hidden text-sm text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">Sign out</button>
+      <div class="flex items-center gap-4 shrink-0">
+        <span id="localBadge" class="hidden rounded-full bg-white/10 px-2.5 py-1 text-xs font-medium text-brand-light ring-1 ring-inset ring-brand-light/30">Local<span class="hidden sm:inline"> - runs on this computer</span></span>
+        <a href="https://github.com/sureshushers/askblue/actions" target="_blank" rel="noopener" class="hidden sm:inline text-sm text-brand-light hover:text-white">GitHub Actions ↗</a>
+        <button id="signOutBtn" class="hidden text-sm text-brand-light hover:text-white">Sign out</button>
       </div>
     </div>
+    <div class="topbar-stripe"></div>
   </header>
 
   <div id="loginGate" class="mx-auto max-w-sm px-4 py-16 sm:py-24">
-    <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm p-6">
-      <h1 class="font-semibold text-lg">Sign in</h1>
-      <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Sign in to view test reports and trigger runs.</p>
+    <div class="rounded-lg bg-white shadow-sm p-6">
+      <h1 class="font-display text-xl text-navy">Sign in</h1>
+      <p class="mt-1 text-sm text-muted">Sign in to view test reports and trigger runs.</p>
       <form id="loginForm" class="mt-4 space-y-3">
         <div>
-          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1" for="loginUsername">Username</label>
-          <input id="loginUsername" type="text" autocomplete="username" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <label class="block text-xs font-medium text-muted mb-1" for="loginUsername">Username</label>
+          <input id="loginUsername" type="text" autocomplete="username" class="w-full rounded-lg border border-rule bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:border-brand focus:ring-brand/20" />
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1" for="loginPassword">Password</label>
-          <input id="loginPassword" type="password" autocomplete="current-password" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <label class="block text-xs font-medium text-muted mb-1" for="loginPassword">Password</label>
+          <input id="loginPassword" type="password" autocomplete="current-password" class="w-full rounded-lg border border-rule bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:border-brand focus:ring-brand/20" />
         </div>
-        <p id="loginError" class="hidden text-sm text-rose-600 dark:text-rose-400"></p>
-        <button type="submit" id="loginSubmit" class="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50">Sign in</button>
+        <p id="loginError" class="hidden text-sm text-bad"></p>
+        <button type="submit" id="loginSubmit" class="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-navy disabled:opacity-50">Sign in</button>
       </form>
     </div>
   </div>
 
-  <main id="dashboardApp" class="hidden mx-auto max-w-6xl px-4 sm:px-6 py-8 space-y-8">
+  <div id="dashboardApp" class="hidden">
+  <div class="app-shell">
+  <nav id="sidebar" class="sidebar" aria-label="Pages"></nav>
+  <main class="flex-1 min-w-0">
+  <div class="mx-auto max-w-6xl px-4 sm:px-8 pt-7 pb-12 space-y-7">
 
-    <section class="grid grid-cols-1 sm:grid-cols-4 gap-4">
-      <div class="sm:col-span-2 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm">
-        <div class="text-xs font-medium uppercase tracking-wide text-slate-400">Latest run</div>
+    <div>
+      <h1 id="pageHeading" class="section-heading">Overview</h1>
+      <p id="pageSub" class="mt-2 text-xs text-muted"></p>
+    </div>
+
+    <p id="statusMsg" class="hidden rounded-lg bg-brand-pale/60 ring-1 ring-inset ring-brand/20 px-4 py-2.5 text-sm text-navy"></p>
+
+    <section data-overview class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+      <div class="card-accent sm:col-span-2 rounded-lg bg-white p-5 shadow-sm">
+        <div class="text-xs font-semibold uppercase tracking-wide text-muted">Latest run</div>
         <div class="mt-2 flex items-center gap-3">
-          <span class="h-3 w-3 rounded-full bg-slate-400"></span>
-          <span class="text-2xl font-semibold">Unknown</span>
+          <span class="h-3 w-3 rounded-full bg-bad"></span>
+          <span class="font-display text-3xl text-navy">Failed</span>
         </div>
-        <div class="mt-2 text-sm text-slate-500 dark:text-slate-400">No runs yet</div>
-        
+        <div class="mt-2 text-sm text-muted">Run #76 on main · 2026-12-15 23:44:18 UTC</div>
+        <a href="runs/76-20261215-234417/index.html" target="_blank" rel="noopener" class="mt-4 inline-flex items-center gap-1 rounded-md bg-navy px-3 py-1.5 text-sm font-medium text-white hover:bg-brand">View latest report</a>
       </div>
-      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm">
-        <div class="text-xs font-medium uppercase tracking-wide text-slate-400">Pass rate</div>
-        <div class="mt-2 text-2xl font-semibold">—</div>
-        <div class="mt-1 text-sm text-slate-500 dark:text-slate-400">across 0 run(s)</div>
+      <div class="card-accent accent-teal rounded-lg bg-white p-5 shadow-sm">
+        <div class="text-xs font-semibold uppercase tracking-wide text-muted">Pass rate</div>
+        <div class="mt-2 font-display text-3xl text-navy">0%</div>
+        <div class="mt-1 text-sm text-muted">across 1 run(s)</div>
       </div>
-      <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm">
-        <div class="text-xs font-medium uppercase tracking-wide text-slate-400">Total runs</div>
-        <div class="mt-2 text-2xl font-semibold">0</div>
-        <div class="mt-1 text-sm text-slate-500 dark:text-slate-400">last —</div>
+      <div class="card-accent accent-orange rounded-lg bg-white p-5 shadow-sm">
+        <div class="text-xs font-semibold uppercase tracking-wide text-muted">Total runs</div>
+        <div class="mt-2 font-display text-3xl text-navy">1</div>
+        <div class="mt-1 text-sm text-muted">last 2m 3s</div>
       </div>
     </section>
 
-    <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
-      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800">
-        <h2 class="font-semibold">Run tests</h2>
+    <section class="rounded-lg bg-white shadow-sm">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-rule">
+        <h2 id="runTestsHeading" class="font-display text-lg text-navy">Run tests</h2>
       </div>
       <div class="p-5 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center gap-3">
-          <div id="siteTabs" class="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-1 text-sm" role="tablist" aria-label="Site"></div>
-          <input id="testSearch" type="search" placeholder="Search tests or tags, e.g. DSN-42, @Rates" aria-label="Search tests"
-            class="flex-1 min-w-0 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-        </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button id="runAllBtn" class="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed">
+          <button id="runAllBtn" class="inline-flex items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-navy disabled:opacity-50 disabled:cursor-not-allowed">
             ▶ Run full regression suite
           </button>
           <div id="groupChips" class="flex flex-wrap gap-2"></div>
         </div>
-        <div id="testCount" class="text-xs text-slate-500 dark:text-slate-400"></div>
-        <div id="testMenu" class="max-h-[32rem] overflow-y-auto space-y-4 pr-1"></div>
-        <p id="statusMsg" class="text-sm text-slate-500 dark:text-slate-400 min-h-[1.25rem]"></p>
+        <div data-site-only class="hidden space-y-4">
+          <input id="testSearch" type="search" placeholder="Search tests or tags, e.g. DSN-42, @Rates" aria-label="Search tests"
+            class="w-full rounded-lg border border-rule bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:border-brand focus:ring-brand/20" />
+          <div id="testCount" class="text-xs text-muted"></div>
+          <div id="testMenu" class="space-y-2"></div>
+        </div>
       </div>
     </section>
 
-    <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800">
-        <h2 class="font-semibold">Run history</h2>
+    <section data-overview class="rounded-lg bg-white shadow-sm overflow-hidden">
+      <div class="px-5 py-4 border-b border-rule">
+        <h2 class="font-display text-lg text-navy">Run history</h2>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-sm">
           <thead>
-            <tr class="text-left text-xs font-medium uppercase tracking-wide text-slate-400 border-b border-slate-100 dark:border-slate-800">
+            <tr class="table-head text-left text-xs font-bold uppercase tracking-wider text-white">
+              <th class="py-2.5 pl-4 pr-2">Status</th>
+              <th class="py-2.5 px-2">Run</th>
+              <th class="py-2.5 px-2">Branch</th>
+              <th class="py-2.5 px-2">Commit</th>
+              <th class="py-2.5 px-2">Sites</th>
+              <th class="py-2.5 px-2">Tests</th>
+              <th class="py-2.5 px-2">Duration</th>
+              <th class="py-2.5 px-2">Date</th>
+              <th class="py-2.5 pl-2 pr-4"></th>
+            </tr>
+          </thead>
+          <tbody>
+
+        <tr class="border-b border-rule last:border-0 hover:bg-canvas">
+          <td class="py-3 pl-4 pr-2"><span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset bg-bad-lt text-bad ring-bad/20"><span class="h-1.5 w-1.5 rounded-full bg-bad"></span>Failed</span></td>
+          <td class="py-3 px-2 font-mono text-xs text-muted">#76</td>
+          <td class="py-3 px-2 text-ink">main</td>
+          <td class="py-3 px-2 font-mono text-xs text-muted">044a32a</td>
+          <td class="py-3 px-2 whitespace-nowrap"><span class="inline-block rounded bg-brand-pale/70 px-1.5 py-0.5 text-[11px] font-medium text-navy">Medical</span> <span class="inline-block rounded bg-brand-pale/70 px-1.5 py-0.5 text-[11px] font-medium text-navy">Dental</span> <span class="inline-block rounded bg-brand-pale/70 px-1.5 py-0.5 text-[11px] font-medium text-navy">Vision</span></td>
+          <td class="py-3 px-2 text-muted whitespace-nowrap"><span class="text-ok">69✓</span> <span class="text-bad">8✗</span></td>
+          <td class="py-3 px-2 text-muted">2m 3s</td>
+          <td class="py-3 px-2 text-muted whitespace-nowrap">2026-12-15 23:44:18 UTC</td>
+          <td class="py-3 pl-2 pr-4 text-right">
+            <a href="runs/76-20261215-234417/index.html" target="_blank" rel="noopener" class="inline-flex items-center gap-1 rounded-md bg-navy px-2.5 py-1.5 text-xs font-medium text-white hover:bg-brand whitespace-nowrap">View report</a>
+          </td>
+        </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section data-site-history="medical" class="hidden rounded-lg bg-white shadow-sm overflow-hidden">
+      <div class="px-5 py-4 border-b border-rule">
+        <h2 class="font-display text-lg text-navy">Medical run history</h2>
+        <p class="mt-1 text-xs text-muted">Every run that included Medical tests, with the Medical results only. View report opens it filtered to Medical.</p>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="table-head text-left text-xs font-bold uppercase tracking-wider text-white">
               <th class="py-2.5 pl-4 pr-2">Status</th>
               <th class="py-2.5 px-2">Run</th>
               <th class="py-2.5 px-2">Branch</th>
@@ -110,15 +215,106 @@
             </tr>
           </thead>
           <tbody>
-<tr><td colspan="8" class="py-8 text-center text-slate-400">No runs yet.</td></tr>
+
+        <tr class="border-b border-rule last:border-0 hover:bg-canvas">
+          <td class="py-3 pl-4 pr-2"><span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset bg-bad-lt text-bad ring-bad/20"><span class="h-1.5 w-1.5 rounded-full bg-bad"></span>Failed</span></td>
+          <td class="py-3 px-2 font-mono text-xs text-muted">#76</td>
+          <td class="py-3 px-2 text-ink">main</td>
+          <td class="py-3 px-2 font-mono text-xs text-muted">044a32a</td>
+          <td class="py-3 px-2 text-muted whitespace-nowrap"><span class="text-ok">32✓</span> <span class="text-bad">1✗</span></td>
+          <td class="py-3 px-2 text-muted">2m 2s</td>
+          <td class="py-3 px-2 text-muted whitespace-nowrap">2026-12-15 23:44:18 UTC</td>
+          <td class="py-3 pl-2 pr-4 text-right">
+            <a href="runs/76-20261215-234417/index.html#?q=p%3Amedical" target="_blank" rel="noopener" class="inline-flex items-center gap-1 rounded-md bg-navy px-2.5 py-1.5 text-xs font-medium text-white hover:bg-brand whitespace-nowrap">View report</a>
+          </td>
+        </tr>
           </tbody>
         </table>
       </div>
     </section>
 
-  </main>
+    <section data-site-history="dental" class="hidden rounded-lg bg-white shadow-sm overflow-hidden">
+      <div class="px-5 py-4 border-b border-rule">
+        <h2 class="font-display text-lg text-navy">Dental run history</h2>
+        <p class="mt-1 text-xs text-muted">Every run that included Dental tests, with the Dental results only. View report opens it filtered to Dental.</p>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="table-head text-left text-xs font-bold uppercase tracking-wider text-white">
+              <th class="py-2.5 pl-4 pr-2">Status</th>
+              <th class="py-2.5 px-2">Run</th>
+              <th class="py-2.5 px-2">Branch</th>
+              <th class="py-2.5 px-2">Commit</th>
+              <th class="py-2.5 px-2">Tests</th>
+              <th class="py-2.5 px-2">Duration</th>
+              <th class="py-2.5 px-2">Date</th>
+              <th class="py-2.5 pl-2 pr-4"></th>
+            </tr>
+          </thead>
+          <tbody>
 
-  <div id="toast" class="toast fixed bottom-6 right-6 max-w-sm rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 px-4 py-3 text-sm shadow-lg opacity-0 translate-y-2 pointer-events-none"></div>
+        <tr class="border-b border-rule last:border-0 hover:bg-canvas">
+          <td class="py-3 pl-4 pr-2"><span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset bg-bad-lt text-bad ring-bad/20"><span class="h-1.5 w-1.5 rounded-full bg-bad"></span>Failed</span></td>
+          <td class="py-3 px-2 font-mono text-xs text-muted">#76</td>
+          <td class="py-3 px-2 text-ink">main</td>
+          <td class="py-3 px-2 font-mono text-xs text-muted">044a32a</td>
+          <td class="py-3 px-2 text-muted whitespace-nowrap"><span class="text-ok">16✓</span> <span class="text-bad">6✗</span></td>
+          <td class="py-3 px-2 text-muted">1m 5s</td>
+          <td class="py-3 px-2 text-muted whitespace-nowrap">2026-12-15 23:44:18 UTC</td>
+          <td class="py-3 pl-2 pr-4 text-right">
+            <a href="runs/76-20261215-234417/index.html#?q=p%3Adental" target="_blank" rel="noopener" class="inline-flex items-center gap-1 rounded-md bg-navy px-2.5 py-1.5 text-xs font-medium text-white hover:bg-brand whitespace-nowrap">View report</a>
+          </td>
+        </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section data-site-history="vision" class="hidden rounded-lg bg-white shadow-sm overflow-hidden">
+      <div class="px-5 py-4 border-b border-rule">
+        <h2 class="font-display text-lg text-navy">Vision run history</h2>
+        <p class="mt-1 text-xs text-muted">Every run that included Vision tests, with the Vision results only. View report opens it filtered to Vision.</p>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="table-head text-left text-xs font-bold uppercase tracking-wider text-white">
+              <th class="py-2.5 pl-4 pr-2">Status</th>
+              <th class="py-2.5 px-2">Run</th>
+              <th class="py-2.5 px-2">Branch</th>
+              <th class="py-2.5 px-2">Commit</th>
+              <th class="py-2.5 px-2">Tests</th>
+              <th class="py-2.5 px-2">Duration</th>
+              <th class="py-2.5 px-2">Date</th>
+              <th class="py-2.5 pl-2 pr-4"></th>
+            </tr>
+          </thead>
+          <tbody>
+
+        <tr class="border-b border-rule last:border-0 hover:bg-canvas">
+          <td class="py-3 pl-4 pr-2"><span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset bg-bad-lt text-bad ring-bad/20"><span class="h-1.5 w-1.5 rounded-full bg-bad"></span>Failed</span></td>
+          <td class="py-3 px-2 font-mono text-xs text-muted">#76</td>
+          <td class="py-3 px-2 text-ink">main</td>
+          <td class="py-3 px-2 font-mono text-xs text-muted">044a32a</td>
+          <td class="py-3 px-2 text-muted whitespace-nowrap"><span class="text-ok">21✓</span> <span class="text-bad">1✗</span></td>
+          <td class="py-3 px-2 text-muted">40.0s</td>
+          <td class="py-3 px-2 text-muted whitespace-nowrap">2026-12-15 23:44:18 UTC</td>
+          <td class="py-3 pl-2 pr-4 text-right">
+            <a href="runs/76-20261215-234417/index.html#?q=p%3Avision" target="_blank" rel="noopener" class="inline-flex items-center gap-1 rounded-md bg-navy px-2.5 py-1.5 text-xs font-medium text-white hover:bg-brand whitespace-nowrap">View report</a>
+          </td>
+        </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+  </main>
+  </div>
+  </div>
+
+  <div id="toast" class="toast fixed bottom-6 right-6 max-w-sm rounded-lg bg-navy text-white px-4 py-3 text-sm shadow-lg opacity-0 translate-y-2 pointer-events-none"></div>
 
 <script>
 (function () {
@@ -142,10 +338,8 @@
   function toast(message, ok) {
     var el = document.getElementById('toast');
     el.textContent = message;
-    el.classList.toggle('bg-rose-600', !ok);
-    el.classList.toggle('dark:bg-rose-600', !ok);
-    el.classList.toggle('bg-slate-900', ok);
-    el.classList.toggle('dark:bg-slate-100', ok);
+    el.classList.toggle('bg-bad', !ok);
+    el.classList.toggle('bg-navy', ok);
     el.classList.remove('opacity-0', 'translate-y-2');
     clearTimeout(toast._t);
     toast._t = setTimeout(function () {
@@ -176,6 +370,8 @@
     signOutBtn.classList.remove('hidden');
     if (!testMenuLoaded) {
       testMenuLoaded = true;
+      renderNav();
+      renderPage();
       loadTestMenu();
     }
   }
@@ -323,14 +519,15 @@
       });
   }
 
-  var SITES = [['', 'All sites'], ['medical', 'Medical'], ['dental', 'Dental'], ['vision', 'Vision']];
+  var SITES = [['', 'Overview'], ['medical', 'Medical'], ['dental', 'Dental'], ['vision', 'Vision']];
   var SITE_TAGS = { '@Medical': 1, '@Dental': 1, '@Vision': 1 };
   var GROUP_LABELS = {
     '@Design2027': '2027 design', '@DesignPdf': 'Results PDF vs Figma', '@Regression': 'Defect regression',
     '@RecommendationFlow': 'Recommendation logic', '@Rates': 'Premium rates',
   };
   var catalog = [];
-  var site = '';
+  // The open page: '' is the Overview, otherwise a site. Kept in the URL hash so a reload stays on it.
+  var site = SITES.some(function (s) { return s[0] && s[0] === location.hash.slice(1); }) ? location.hash.slice(1) : '';
 
   function el(tag, cls, text) {
     var e = document.createElement(tag);
@@ -340,25 +537,40 @@
   }
   function runButton(text, primary) {
     return el('button', primary
-      ? 'shrink-0 inline-flex items-center gap-1 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 px-3 py-1.5 text-xs font-medium text-indigo-700 dark:text-indigo-300 ring-1 ring-inset ring-indigo-600/20 hover:bg-indigo-100 dark:hover:bg-indigo-500/20 disabled:opacity-50 disabled:cursor-not-allowed'
-      : 'shrink-0 inline-flex items-center gap-1 rounded-md bg-slate-100 dark:bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-60 disabled:cursor-not-allowed', text);
+      ? 'shrink-0 inline-flex items-center gap-1 rounded-lg bg-brand-pale/60 px-3 py-1.5 text-xs font-medium text-navy ring-1 ring-inset ring-brand/25 hover:bg-brand-pale disabled:opacity-50 disabled:cursor-not-allowed'
+      : 'shrink-0 inline-flex items-center gap-1 rounded-md bg-canvas px-2.5 py-1 text-xs font-medium text-navy ring-1 ring-inset ring-rule hover:bg-brand-pale disabled:opacity-60 disabled:cursor-not-allowed', text);
   }
   function siteName(p) { return (SITES.filter(function (s) { return s[0] === p; })[0] || [p, p])[1]; }
   function inSite(t) { return !site || t.plan === site; }
 
-  function renderTabs() {
-    var tabs = document.getElementById('siteTabs');
-    tabs.innerHTML = '';
+  function renderNav() {
+    var nav = document.getElementById('sidebar');
+    nav.innerHTML = '';
     SITES.forEach(function (s) {
-      var count = catalog.filter(function (t) { return !s[0] || t.plan === s[0]; }).length;
-      var b = el('button', 'rounded-md px-3 py-1.5 font-medium ' + (site === s[0]
-        ? 'bg-white dark:bg-slate-900 shadow-sm text-slate-900 dark:text-white'
-        : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'), s[1] + ' (' + count + ')');
-      b.setAttribute('role', 'tab');
-      b.setAttribute('aria-selected', site === s[0] ? 'true' : 'false');
-      b.addEventListener('click', function () { site = s[0]; render(); });
-      tabs.appendChild(b);
+      var b = el('button', 'tab-btn' + (site === s[0] ? ' active' : ''), s[1]);
+      if (s[0] && catalog.length) b.appendChild(el('span', 'tab-count', String(catalog.filter(function (t) { return t.plan === s[0]; }).length)));
+      if (site === s[0]) b.setAttribute('aria-current', 'page');
+      b.addEventListener('click', function () {
+        site = s[0];
+        history.replaceState(null, '', site ? '#' + site : location.pathname + location.search);
+        document.getElementById('testSearch').value = '';
+        render();
+        window.scrollTo(0, 0);
+      });
+      nav.appendChild(b);
     });
+  }
+
+  function renderPage() {
+    var count = catalog.filter(inSite).length;
+    document.getElementById('pageHeading').textContent = site ? siteName(site) : 'Overview';
+    document.getElementById('pageSub').textContent = site
+      ? (catalog.length ? count + ' test' + (count === 1 ? '' : 's') + ' on the ' + siteName(site) + ' site.' : '')
+      : 'Latest results, run history and suite-wide runs across Medical, Dental and Vision.';
+    document.getElementById('runTestsHeading').textContent = site ? 'Run ' + siteName(site) + ' tests' : 'Run tests';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-overview]'), function (e) { e.classList.toggle('hidden', !!site); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-site-only]'), function (e) { e.classList.toggle('hidden', !site); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-site-history]'), function (e) { e.classList.toggle('hidden', e.getAttribute('data-site-history') !== site); });
   }
 
   function renderGroups() {
@@ -381,10 +593,17 @@
       });
   }
 
+  // Spec files the user has opened, by "plan|file"; files start collapsed. Kept for the session so the
+  // reload after a local run finishes doesn't close them.
+  var EXPANDED_KEY = 'askblue-dashboard-expanded';
+  var expanded = {};
+  try { expanded = JSON.parse(sessionStorage.getItem(EXPANDED_KEY) || '{}') || {}; } catch (e) { expanded = {}; }
+
   function renderList() {
     var q = document.getElementById('testSearch').value.trim().toLowerCase();
     var menu = document.getElementById('testMenu');
     menu.innerHTML = '';
+    if (!site) { updateRunIcons(); return; } // the Overview has no test list
     var shown = catalog.filter(function (t) {
       return inSite(t) && (!q || (t.title + ' ' + t.describe + ' ' + t.tags.join(' ') + ' ' + t.file).toLowerCase().indexOf(q) >= 0);
     });
@@ -393,24 +612,49 @@
     catalog.forEach(function (t) { var k = t.plan + '|' + t.location; sharedLocation[k] = (sharedLocation[k] || 0) + 1; });
 
     var byFile = {};
-    shown.forEach(function (t) { (byFile[t.plan + ' · ' + t.file] = byFile[t.plan + ' · ' + t.file] || []).push(t); });
-    Object.keys(byFile).forEach(function (key) {
+    // One site per page, so group by file alone.
+    shown.forEach(function (t) { (byFile[t.file] = byFile[t.file] || []).push(t); });
+    Object.keys(byFile).forEach(function (key, i) {
       var tests = byFile[key];
-      var group = el('div', 'space-y-1.5');
-      var head = el('div', 'flex items-center justify-between gap-2');
-      head.appendChild(el('h3', 'text-xs font-semibold uppercase tracking-wide text-slate-400', key));
+      var fileKey = tests[0].plan + '|' + key;
+      var open = !!(q || expanded[fileKey]); // a search opens every file with a match
+      var group = el('div', 'rounded-lg border border-rule overflow-hidden');
+      group.setAttribute('data-file-key', fileKey);
+      group._tests = tests;
+      var head = el('div', 'flex items-center justify-between gap-2 pr-3' + (open ? ' bg-canvas' : ''));
+      var toggle = el('button', 'flex-1 min-w-0 flex items-center gap-2 px-3 py-2.5 text-left hover:text-brand');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      toggle.setAttribute('aria-controls', 'file-tests-' + i);
+      var chevron = el('span', 'shrink-0 inline-flex text-brand transition-transform' + (open ? ' rotate-90' : ''));
+      chevron.innerHTML = '<svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.17 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" clip-rule="evenodd"/></svg>';
+      toggle.appendChild(chevron);
+      toggle.appendChild(el('h3', 'text-sm font-semibold text-navy truncate', key));
+      toggle.appendChild(el('span', 'shrink-0 text-xs text-muted', tests.length + ' test' + (tests.length === 1 ? '' : 's') + (q ? ' match' + (tests.length === 1 ? 'es' : '') : '')));
+      toggle.addEventListener('click', function () {
+        if (open) delete expanded[fileKey]; else expanded[fileKey] = true;
+        try { sessionStorage.setItem(EXPANDED_KEY, JSON.stringify(expanded)); } catch (e) { /* not kept; fine */ }
+        renderList();
+      });
+      head.appendChild(toggle);
+      var headActions = el('div', 'shrink-0 flex items-center gap-2');
+      headActions.appendChild(el('span', 'file-icon inline-flex items-center text-sm'));
       var fileBtn = runButton('▶ Run file (' + tests.length + ')');
+      fileBtn.classList.add('file-run');
       fileBtn.addEventListener('click', function () { triggerRun({ project: tests[0].plan, location: tests[0].file }, fileBtn, tests[0].file + ' on ' + siteName(tests[0].plan)); });
-      if (!q) head.appendChild(fileBtn);
+      if (!q) headActions.appendChild(fileBtn);
+      head.appendChild(headActions);
       group.appendChild(head);
+      var body = el('div', 'border-t border-rule divide-y divide-rule' + (open ? '' : ' hidden'));
+      body.id = 'file-tests-' + i;
+      group.appendChild(body);
       tests.forEach(function (t) {
-        var row = el('div', 'flex items-center justify-between gap-3 rounded-lg border border-slate-200 dark:border-slate-800 px-3 py-2');
+        var row = el('div', 'flex items-center justify-between gap-3 pl-8 pr-3 py-2 hover:bg-canvas');
         row.setAttribute('data-test-key', testKey(t));
         row._test = t;
         var text = el('div', 'min-w-0');
-        text.appendChild(el('div', 'text-sm text-slate-700 dark:text-slate-300 truncate', (t.describe ? t.describe + ' › ' : '') + t.title));
+        text.appendChild(el('div', 'text-sm text-ink truncate', (t.describe ? t.describe + ' › ' : '') + t.title));
         text.lastChild.title = t.title;
-        text.appendChild(el('div', 'text-xs text-slate-400 truncate', t.tags.filter(function (g) { return !SITE_TAGS[g]; }).join(' ') + '  ·  ' + t.location));
+        text.appendChild(el('div', 'text-xs text-muted truncate', t.tags.filter(function (g) { return !SITE_TAGS[g]; }).join(' ') + '  ·  ' + t.location));
         var btn = runButton('▶ Run');
         btn.addEventListener('click', function () {
           var params = { project: t.plan, location: t.location };
@@ -422,11 +666,11 @@
         actions.appendChild(btn);
         row.appendChild(text);
         row.appendChild(actions);
-        group.appendChild(row);
+        body.appendChild(row);
       });
       menu.appendChild(group);
     });
-    if (!shown.length) menu.appendChild(el('p', 'text-sm text-slate-400', 'No tests match.'));
+    if (!shown.length) menu.appendChild(el('p', 'text-sm text-muted', 'No tests match.'));
     updateRunIcons();
   }
 
@@ -441,10 +685,10 @@
   function testKey(t) { return t.plan + '|' + t.location + '|' + t.title; }
 
   var RUN_ICONS = {
-    passed: '<span class="text-emerald-600 dark:text-emerald-400" title="Passed">✓</span>',
-    failed: '<span class="text-rose-600 dark:text-rose-400" title="Failed">✗</span>',
-    flaky: '<span class="text-amber-600 dark:text-amber-400" title="Flaky">⚠</span>',
-    skipped: '<span class="text-slate-400" title="Skipped">–</span>',
+    passed: '<span class="text-ok" title="Passed">✓</span>',
+    failed: '<span class="text-bad" title="Failed">✗</span>',
+    flaky: '<span class="text-warn" title="Flaky">⚠</span>',
+    skipped: '<span class="text-muted" title="Skipped">–</span>',
   };
 
   // Spinner on every test in the running local run, then its result as it finishes.
@@ -470,8 +714,20 @@
       btn.title = running ? 'This test is running' : runState ? 'A run is already in progress' : '';
       icon.innerHTML = status ? RUN_ICONS[status] : '';
     });
+    // Collapsed files still show how their tests are doing: a spinner while any is running, then the worst result.
+    Array.prototype.forEach.call(document.querySelectorAll('[data-file-key]'), function (group) {
+      var statuses = [], running = false;
+      group._tests.forEach(function (t) {
+        if (!state || !inRun(t, state.params || {})) return;
+        var status = (state.results || {})[testKey(t)];
+        if (status) statuses.push(status);
+        else if (runState) running = true;
+      });
+      var worst = ['failed', 'flaky', 'passed', 'skipped'].filter(function (st) { return statuses.indexOf(st) >= 0; })[0];
+      group.querySelector('.file-icon').innerHTML = running ? '<span class="text-brand" title="Running">' + SPINNER_SVG + '</span>' : worst ? RUN_ICONS[worst] : '';
+    });
     // Only one local run at a time: every other Run button waits until it finishes.
-    Array.prototype.forEach.call(document.querySelectorAll('#runAllBtn, #groupChips button, #testMenu h3 + button'), function (b) {
+    Array.prototype.forEach.call(document.querySelectorAll('#runAllBtn, #groupChips button, #testMenu .file-run'), function (b) {
       if (b.dataset.idleTitle == null) b.dataset.idleTitle = b.title || '';
       b.disabled = !!runState;
       b.title = runState ? 'A run is already in progress' : b.dataset.idleTitle;
@@ -482,9 +738,10 @@
     var msg = document.getElementById('statusMsg');
     if (runState) msg.textContent = '⏳ Running on this computer: ' + runState.label + tally;
     else if (lastRunState) msg.textContent = 'Last run: ' + lastRunState.label + tally;
+    msg.classList.toggle('hidden', !msg.textContent);
   }
 
-  function render() { renderTabs(); renderGroups(); renderList(); }
+  function render() { renderNav(); renderPage(); renderGroups(); renderList(); }
 
   document.getElementById('runAllBtn').addEventListener('click', function () {
     triggerRun({ project: site }, this, site ? 'all ' + siteName(site) + ' tests' : 'full regression suite');
@@ -505,7 +762,7 @@
         render();
       })
       .catch(function () {
-        document.getElementById('testMenu').innerHTML = '<p class="text-sm text-slate-400">Test catalog unavailable.</p>';
+        document.getElementById('testMenu').innerHTML = '<p class="text-sm text-muted">Test catalog unavailable.</p>';
       });
   }
 })();

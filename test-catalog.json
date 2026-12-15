@@ -123,8 +123,8 @@
     ],
     "plan": "dental",
     "file": "dental/design2027.spec.ts",
-    "line": 67,
-    "location": "dental/design2027.spec.ts:67"
+    "line": 70,
+    "location": "dental/design2027.spec.ts:70"
   },
   {
     "title": "DSN-06 Dental member page matches the design",
@@ -136,8 +136,8 @@
     ],
     "plan": "dental",
     "file": "dental/design2027.spec.ts",
-    "line": 71,
-    "location": "dental/design2027.spec.ts:71"
+    "line": 74,
+    "location": "dental/design2027.spec.ts:74"
   },
   {
     "title": "DSN-07 Dental non-member page matches the design, including the video link",
@@ -149,8 +149,8 @@
     ],
     "plan": "dental",
     "file": "dental/design2027.spec.ts",
-    "line": 76,
-    "location": "dental/design2027.spec.ts:76"
+    "line": 79,
+    "location": "dental/design2027.spec.ts:79"
   },
   {
     "title": "DSN-11 Dental footer links, FEDVIP logo and social icons match the design",
@@ -162,8 +162,8 @@
     ],
     "plan": "dental",
     "file": "dental/design2027.spec.ts",
-    "line": 82,
-    "location": "dental/design2027.spec.ts:82"
+    "line": 85,
+    "location": "dental/design2027.spec.ts:85"
   },
   {
     "title": "DSN-15 Summary header has Start Over and \"Save your results: Download / Print\"",
@@ -175,8 +175,8 @@
     ],
     "plan": "dental",
     "file": "dental/design2027.spec.ts",
-    "line": 95,
-    "location": "dental/design2027.spec.ts:95"
+    "line": 98,
+    "location": "dental/design2027.spec.ts:98"
   },
   {
     "title": "DSN-16 Overview card shows 2027 premium, coverage sentence and the Blue365 card",
@@ -188,8 +188,8 @@
     ],
     "plan": "dental",
     "file": "dental/design2027.spec.ts",
-    "line": 102,
-    "location": "dental/design2027.spec.ts:102"
+    "line": 105,
+    "location": "dental/design2027.spec.ts:105"
   },
   {
     "title": "DSN-17 Closed Season enrollment block matches the design",
@@ -201,8 +201,8 @@
     ],
     "plan": "dental",
     "file": "dental/design2027.spec.ts",
-    "line": 113,
-    "location": "dental/design2027.spec.ts:113"
+    "line": 116,
+    "location": "dental/design2027.spec.ts:116"
   },
   {
     "title": "DSN-18 Open Season enrollment block matches the design",
@@ -214,8 +214,8 @@
     ],
     "plan": "dental",
     "file": "dental/design2027.spec.ts",
-    "line": 119,
-    "location": "dental/design2027.spec.ts:119"
+    "line": 122,
+    "location": "dental/design2027.spec.ts:122"
   },
   {
     "title": "DSN-19 Good News boxes describe Vision and Medical with the right buttons",
@@ -227,8 +227,8 @@
     ],
     "plan": "dental",
     "file": "dental/design2027.spec.ts",
-    "line": 125,
-    "location": "dental/design2027.spec.ts:125"
+    "line": 128,
+    "location": "dental/design2027.spec.ts:128"
   },
   {
     "title": "DSN-20 Your Responses has a tile with an Edit control for every step",
@@ -240,8 +240,8 @@
     ],
     "plan": "dental",
     "file": "dental/design2027.spec.ts",
-    "line": 133,
-    "location": "dental/design2027.spec.ts:133"
+    "line": 136,
+    "location": "dental/design2027.spec.ts:136"
   },
   {
     "title": "DSN-33 \"About\" text and bullets match the design for Standard and High Option",
@@ -253,8 +253,8 @@
     ],
     "plan": "dental",
     "file": "dental/design2027.spec.ts",
-    "line": 145,
-    "location": "dental/design2027.spec.ts:145"
+    "line": 148,
+    "location": "dental/design2027.spec.ts:148"
   },
   {
     "title": "DSN-34 BENEFEDS enrollment details and FAQs match the design",
@@ -266,8 +266,8 @@
     ],
     "plan": "dental",
     "file": "dental/design2027.spec.ts",
-    "line": 154,
-    "location": "dental/design2027.spec.ts:154"
+    "line": 157,
+    "location": "dental/design2027.spec.ts:157"
   },
   {
     "title": "DSN-35 \"Explore Your Plan Options\" table matches the design",
@@ -279,8 +279,8 @@
     ],
     "plan": "dental",
     "file": "dental/design2027.spec.ts",
-    "line": 161,
-    "location": "dental/design2027.spec.ts:161"
+    "line": 164,
+    "location": "dental/design2027.spec.ts:164"
   },
   {
     "title": "DSN-36 Find a Dentist and the help block match the design",
@@ -292,8 +292,8 @@
     ],
     "plan": "dental",
     "file": "dental/design2027.spec.ts",
-    "line": 168,
-    "location": "dental/design2027.spec.ts:168"
+    "line": 171,
+    "location": "dental/design2027.spec.ts:171"
   },
   {
     "title": "DSN-41 Download saves the results as a PDF",
@@ -305,8 +305,8 @@
     ],
     "plan": "dental",
     "file": "dental/design2027.spec.ts",
-    "line": 176,
-    "location": "dental/design2027.spec.ts:176"
+    "line": 179,
+    "location": "dental/design2027.spec.ts:179"
   },
   {
     "title": "DSN-42 Results PDF matches Figma \"Print PDF_High Option_CLOSED\"",
@@ -319,8 +319,8 @@
     ],
     "plan": "dental",
     "file": "dental/design2027.spec.ts",
-    "line": 186,
-    "location": "dental/design2027.spec.ts:186"
+    "line": 189,
+    "location": "dental/design2027.spec.ts:189"
   },
   {
     "title": "DSN-42 Results PDF matches Figma \"Print PDF_High Option_OPEN\"",
@@ -333,8 +333,8 @@
     ],
     "plan": "dental",
     "file": "dental/design2027.spec.ts",
-    "line": 186,
-    "location": "dental/design2027.spec.ts:186"
+    "line": 189,
+    "location": "dental/design2027.spec.ts:189"
   },
   {
     "title": "DSN-42 Results PDF matches Figma \"Print PDF_Standard Option_CLOSED\"",
@@ -347,8 +347,8 @@
     ],
     "plan": "dental",
     "file": "dental/design2027.spec.ts",
-    "line": 186,
-    "location": "dental/design2027.spec.ts:186"
+    "line": 189,
+    "location": "dental/design2027.spec.ts:189"
   },
   {
     "title": "DSN-42 Results PDF matches Figma \"Print PDF_Standard Option_OPEN\"",
@@ -361,8 +361,8 @@
     ],
     "plan": "dental",
     "file": "dental/design2027.spec.ts",
-    "line": 186,
-    "location": "dental/design2027.spec.ts:186"
+    "line": 189,
+    "location": "dental/design2027.spec.ts:189"
   },
   {
     "title": "DSN-43 Print opens the browser print dialog",
@@ -374,8 +374,8 @@
     ],
     "plan": "dental",
     "file": "dental/design2027.spec.ts",
-    "line": 205,
-    "location": "dental/design2027.spec.ts:205"
+    "line": 208,
+    "location": "dental/design2027.spec.ts:208"
   },
   {
     "title": "Recommendation Flow - Standard Option, no High Option triggers met",
@@ -750,8 +750,8 @@
     ],
     "plan": "medical",
     "file": "medical/design2027.spec.ts",
-    "line": 31,
-    "location": "medical/design2027.spec.ts:31"
+    "line": 34,
+    "location": "medical/design2027.spec.ts:34"
   },
   {
     "title": "DSN-02 Plan finder cards list who each finder is available to and link to the right site",
@@ -763,8 +763,8 @@
     ],
     "plan": "medical",
     "file": "medical/design2027.spec.ts",
-    "line": 35,
-    "location": "medical/design2027.spec.ts:35"
+    "line": 38,
+    "location": "medical/design2027.spec.ts:38"
   },
   {
     "title": "DSN-03 Eligibility help links to OPM.gov and BENEFEDS.gov and the footer disclaimer is shown",
@@ -776,8 +776,8 @@
     ],
     "plan": "medical",
     "file": "medical/design2027.spec.ts",
-    "line": 43,
-    "location": "medical/design2027.spec.ts:43"
+    "line": 46,
+    "location": "medical/design2027.spec.ts:46"
   },
   {
     "title": "DSN-04 Medical start page matches the design",
@@ -789,8 +789,8 @@
     ],
     "plan": "medical",
     "file": "medical/design2027.spec.ts",
-    "line": 53,
-    "location": "medical/design2027.spec.ts:53"
+    "line": 56,
+    "location": "medical/design2027.spec.ts:56"
   },
   {
     "title": "DSN-11 Medical footer links and social icons match the design",
@@ -802,8 +802,8 @@
     ],
     "plan": "medical",
     "file": "medical/design2027.spec.ts",
-    "line": 57,
-    "location": "medical/design2027.spec.ts:57"
+    "line": 60,
+    "location": "medical/design2027.spec.ts:60"
   },
   {
     "title": "DSN-12 Download opens the \"Email your results\" modal with the design fields",
@@ -815,8 +815,8 @@
     ],
     "plan": "medical",
     "file": "medical/design2027.spec.ts",
-    "line": 69,
-    "location": "medical/design2027.spec.ts:69"
+    "line": 72,
+    "location": "medical/design2027.spec.ts:72"
   },
   {
     "title": "DSN-13 Email modal will not submit with missing or invalid details",
@@ -828,8 +828,8 @@
     ],
     "plan": "medical",
     "file": "medical/design2027.spec.ts",
-    "line": 78,
-    "location": "medical/design2027.spec.ts:78"
+    "line": 81,
+    "location": "medical/design2027.spec.ts:81"
   },
   {
     "title": "DSN-14 Closing the email modal returns to the Summary page",
@@ -841,8 +841,8 @@
     ],
     "plan": "medical",
     "file": "medical/design2027.spec.ts",
-    "line": 95,
-    "location": "medical/design2027.spec.ts:95"
+    "line": 98,
+    "location": "medical/design2027.spec.ts:98"
   },
   {
     "title": "DSN-15 Summary header has Start Over and \"Save your results: Download / Print\"",
@@ -854,8 +854,8 @@
     ],
     "plan": "medical",
     "file": "medical/design2027.spec.ts",
-    "line": 108,
-    "location": "medical/design2027.spec.ts:108"
+    "line": 111,
+    "location": "medical/design2027.spec.ts:111"
   },
   {
     "title": "DSN-16 Overview card shows 2027 premium, coverage sentence, enrollment code and 2027 brochure",
@@ -867,8 +867,8 @@
     ],
     "plan": "medical",
     "file": "medical/design2027.spec.ts",
-    "line": 115,
-    "location": "medical/design2027.spec.ts:115"
+    "line": 118,
+    "location": "medical/design2027.spec.ts:118"
   },
   {
     "title": "DSN-17 Closed Season enrollment block matches the design",
@@ -880,8 +880,8 @@
     ],
     "plan": "medical",
     "file": "medical/design2027.spec.ts",
-    "line": 128,
-    "location": "medical/design2027.spec.ts:128"
+    "line": 131,
+    "location": "medical/design2027.spec.ts:131"
   },
   {
     "title": "DSN-18 Open Season enrollment block matches the design",
@@ -893,8 +893,8 @@
     ],
     "plan": "medical",
     "file": "medical/design2027.spec.ts",
-    "line": 134,
-    "location": "medical/design2027.spec.ts:134"
+    "line": 137,
+    "location": "medical/design2027.spec.ts:137"
   },
   {
     "title": "DSN-19 Good News boxes describe Dental and Vision with the right buttons",
@@ -906,8 +906,8 @@
     ],
     "plan": "medical",
     "file": "medical/design2027.spec.ts",
-    "line": 140,
-    "location": "medical/design2027.spec.ts:140"
+    "line": 143,
+    "location": "medical/design2027.spec.ts:143"
   },
   {
     "title": "DSN-20 Your Responses has a tile with an Edit control for every step",
@@ -919,8 +919,8 @@
     ],
     "plan": "medical",
     "file": "medical/design2027.spec.ts",
-    "line": 148,
-    "location": "medical/design2027.spec.ts:148"
+    "line": 151,
+    "location": "medical/design2027.spec.ts:151"
   },
   {
     "title": "DSN-21 \"About <plan>\" text and bullets match the design for each plan",
@@ -932,8 +932,8 @@
     ],
     "plan": "medical",
     "file": "medical/design2027.spec.ts",
-    "line": 160,
-    "location": "medical/design2027.spec.ts:160"
+    "line": 163,
+    "location": "medical/design2027.spec.ts:163"
   },
   {
     "title": "DSN-22 Plan comparison cards show the design bullets and Best Match on the recommended plan only",
@@ -945,8 +945,8 @@
     ],
     "plan": "medical",
     "file": "medical/design2027.spec.ts",
-    "line": 169,
-    "location": "medical/design2027.spec.ts:169"
+    "line": 172,
+    "location": "medical/design2027.spec.ts:172"
   },
   {
     "title": "DSN-23 \"All of Our Plans Include\" lists the four design items",
@@ -958,8 +958,8 @@
     ],
     "plan": "medical",
     "file": "medical/design2027.spec.ts",
-    "line": 183,
-    "location": "medical/design2027.spec.ts:183"
+    "line": 186,
+    "location": "medical/design2027.spec.ts:186"
   },
   {
     "title": "DSN-24 Out-of-Pocket Cost Options table matches the design",
@@ -971,8 +971,8 @@
     ],
     "plan": "medical",
     "file": "medical/design2027.spec.ts",
-    "line": 188,
-    "location": "medical/design2027.spec.ts:188"
+    "line": 191,
+    "location": "medical/design2027.spec.ts:191"
   },
   {
     "title": "DSN-25 Retired PSHB Basic shows the Medicare-specific \"About\" text",
@@ -984,8 +984,8 @@
     ],
     "plan": "medical",
     "file": "medical/design2027.spec.ts",
-    "line": 195,
-    "location": "medical/design2027.spec.ts:195"
+    "line": 198,
+    "location": "medical/design2027.spec.ts:198"
   },
   {
     "title": "DSN-26 Retired PSHB shows the MPDP section with Focus, Basic and Standard columns",
@@ -997,8 +997,8 @@
     ],
     "plan": "medical",
     "file": "medical/design2027.spec.ts",
-    "line": 201,
-    "location": "medical/design2027.spec.ts:201"
+    "line": 204,
+    "location": "medical/design2027.spec.ts:204"
   },
   {
     "title": "DSN-27 Retired FEHB shows the MPDP section with Basic and Standard columns only",
@@ -1010,8 +1010,8 @@
     ],
     "plan": "medical",
     "file": "medical/design2027.spec.ts",
-    "line": 209,
-    "location": "medical/design2027.spec.ts:209"
+    "line": 212,
+    "location": "medical/design2027.spec.ts:212"
   },
   {
     "title": "DSN-28 FEHB Blue Focus never shows the MPDP section",
@@ -1023,8 +1023,8 @@
     ],
     "plan": "medical",
     "file": "medical/design2027.spec.ts",
-    "line": 218,
-    "location": "medical/design2027.spec.ts:218"
+    "line": 221,
+    "location": "medical/design2027.spec.ts:221"
   },
   {
     "title": "DSN-29 Employed FEHB has no MPDP section for any plan",
@@ -1036,8 +1036,8 @@
     ],
     "plan": "medical",
     "file": "medical/design2027.spec.ts",
-    "line": 224,
-    "location": "medical/design2027.spec.ts:224"
+    "line": 227,
+    "location": "medical/design2027.spec.ts:227"
   },
   {
     "title": "DSN-30 MPDP accordion collapses and expands",
@@ -1049,8 +1049,8 @@
     ],
     "plan": "medical",
     "file": "medical/design2027.spec.ts",
-    "line": 233,
-    "location": "medical/design2027.spec.ts:233"
+    "line": 236,
+    "location": "medical/design2027.spec.ts:236"
   },
   {
     "title": "DSN-31 Retired FEHB enrollment shows the OPM retirement email link",
@@ -1062,8 +1062,8 @@
     ],
     "plan": "medical",
     "file": "medical/design2027.spec.ts",
-    "line": 246,
-    "location": "medical/design2027.spec.ts:246"
+    "line": 249,
+    "location": "medical/design2027.spec.ts:249"
   },
   {
     "title": "DSN-32 Help block shows Skye, the phone number, live-agent hours and Contact Us",
@@ -1075,8 +1075,8 @@
     ],
     "plan": "medical",
     "file": "medical/design2027.spec.ts",
-    "line": 252,
-    "location": "medical/design2027.spec.ts:252"
+    "line": 255,
+    "location": "medical/design2027.spec.ts:255"
   },
   {
     "title": "DSN-41 Download saves the results as a PDF",
@@ -1088,8 +1088,8 @@
     ],
     "plan": "medical",
     "file": "medical/design2027.spec.ts",
-    "line": 260,
-    "location": "medical/design2027.spec.ts:260"
+    "line": 263,
+    "location": "medical/design2027.spec.ts:263"
   },
   {
     "title": "DSN-43 Print opens the browser print dialog",
@@ -1101,8 +1101,8 @@
     ],
     "plan": "medical",
     "file": "medical/design2027.spec.ts",
-    "line": 267,
-    "location": "medical/design2027.spec.ts:267"
+    "line": 270,
+    "location": "medical/design2027.spec.ts:270"
   },
   {
     "title": "DSN-42 Results PDF matches Figma \"Print PDF_Basic_Employed FEHB_CLOSED\"",
@@ -1115,8 +1115,8 @@
     ],
     "plan": "medical",
     "file": "medical/designPdf2027.spec.ts",
-    "line": 38,
-    "location": "medical/designPdf2027.spec.ts:38"
+    "line": 41,
+    "location": "medical/designPdf2027.spec.ts:41"
   },
   {
     "title": "DSN-42 Results PDF matches Figma \"Print PDF_Basic_Employed FEHB_OPEN\"",
@@ -1129,8 +1129,8 @@
     ],
     "plan": "medical",
     "file": "medical/designPdf2027.spec.ts",
-    "line": 38,
-    "location": "medical/designPdf2027.spec.ts:38"
+    "line": 41,
+    "location": "medical/designPdf2027.spec.ts:41"
   },
   {
     "title": "DSN-42 Results PDF matches Figma \"Print PDF_Basic_Employed PSHB_CLOSED\"",
@@ -1143,8 +1143,8 @@
     ],
     "plan": "medical",
     "file": "medical/designPdf2027.spec.ts",
-    "line": 38,
-    "location": "medical/designPdf2027.spec.ts:38"
+    "line": 41,
+    "location": "medical/designPdf2027.spec.ts:41"
   },
   {
     "title": "DSN-42 Results PDF matches Figma \"Print PDF_Basic_Employed PSHB_OPEN\"",
@@ -1157,8 +1157,8 @@
     ],
     "plan": "medical",
     "file": "medical/designPdf2027.spec.ts",
-    "line": 38,
-    "location": "medical/designPdf2027.spec.ts:38"
+    "line": 41,
+    "location": "medical/designPdf2027.spec.ts:41"
   },
   {
     "title": "DSN-42 Results PDF matches Figma \"Print PDF_Basic_Retired FEHB_CLOSED\"",
@@ -1171,8 +1171,8 @@
     ],
     "plan": "medical",
     "file": "medical/designPdf2027.spec.ts",
-    "line": 38,
-    "location": "medical/designPdf2027.spec.ts:38"
+    "line": 41,
+    "location": "medical/designPdf2027.spec.ts:41"
   },
   {
     "title": "DSN-42 Results PDF matches Figma \"Print PDF_Basic_Retired FEHB_OPEN\"",
@@ -1185,8 +1185,8 @@
     ],
     "plan": "medical",
     "file": "medical/designPdf2027.spec.ts",
-    "line": 38,
-    "location": "medical/designPdf2027.spec.ts:38"
+    "line": 41,
+    "location": "medical/designPdf2027.spec.ts:41"
   },
   {
     "title": "DSN-42 Results PDF matches Figma \"Print PDF_Basic_Retired PSHB_CLOSED\"",
@@ -1199,8 +1199,8 @@
     ],
     "plan": "medical",
     "file": "medical/designPdf2027.spec.ts",
-    "line": 38,
-    "location": "medical/designPdf2027.spec.ts:38"
+    "line": 41,
+    "location": "medical/designPdf2027.spec.ts:41"
   },
   {
     "title": "DSN-42 Results PDF matches Figma \"Print PDF_Basic_Retired PSHB_OPEN\"",
@@ -1213,8 +1213,8 @@
     ],
     "plan": "medical",
     "file": "medical/designPdf2027.spec.ts",
-    "line": 38,
-    "location": "medical/designPdf2027.spec.ts:38"
+    "line": 41,
+    "location": "medical/designPdf2027.spec.ts:41"
   },
   {
     "title": "DSN-42 Results PDF matches Figma \"Print PDF_Focus_Employed FEHB_CLOSED\"",
@@ -1227,8 +1227,8 @@
     ],
     "plan": "medical",
     "file": "medical/designPdf2027.spec.ts",
-    "line": 38,
-    "location": "medical/designPdf2027.spec.ts:38"
+    "line": 41,
+    "location": "medical/designPdf2027.spec.ts:41"
   },
   {
     "title": "DSN-42 Results PDF matches Figma \"Print PDF_Focus_Employed FEHB_OPEN\"",
@@ -1241,8 +1241,8 @@
     ],
     "plan": "medical",
     "file": "medical/designPdf2027.spec.ts",
-    "line": 38,
-    "location": "medical/designPdf2027.spec.ts:38"
+    "line": 41,
+    "location": "medical/designPdf2027.spec.ts:41"
   },
   {
     "title": "DSN-42 Results PDF matches Figma \"Print PDF_Focus_Employed PSHB_CLOSED\"",
@@ -1255,8 +1255,8 @@
     ],
     "plan": "medical",
     "file": "medical/designPdf2027.spec.ts",
-    "line": 38,
-    "location": "medical/designPdf2027.spec.ts:38"
+    "line": 41,
+    "location": "medical/designPdf2027.spec.ts:41"
   },
   {
     "title": "DSN-42 Results PDF matches Figma \"Print PDF_Focus_Employed PSHB_OPEN\"",
@@ -1269,8 +1269,8 @@
     ],
     "plan": "medical",
     "file": "medical/designPdf2027.spec.ts",
-    "line": 38,
-    "location": "medical/designPdf2027.spec.ts:38"
+    "line": 41,
+    "location": "medical/designPdf2027.spec.ts:41"
   },
   {
     "title": "DSN-42 Results PDF matches Figma \"Print PDF_Focus_Retired PSHB_CLOSED\"",
@@ -1283,8 +1283,8 @@
     ],
     "plan": "medical",
     "file": "medical/designPdf2027.spec.ts",
-    "line": 38,
-    "location": "medical/designPdf2027.spec.ts:38"
+    "line": 41,
+    "location": "medical/designPdf2027.spec.ts:41"
   },
   {
     "title": "DSN-42 Results PDF matches Figma \"Print PDF_Focus_Retired PSHB_OPEN\"",
@@ -1297,8 +1297,8 @@
     ],
     "plan": "medical",
     "file": "medical/designPdf2027.spec.ts",
-    "line": 38,
-    "location": "medical/designPdf2027.spec.ts:38"
+    "line": 41,
+    "location": "medical/designPdf2027.spec.ts:41"
   },
   {
     "title": "DSN-42 Results PDF matches Figma \"Print PDF_Standard_Employed FEHB_CLOSED\"",
@@ -1311,8 +1311,8 @@
     ],
     "plan": "medical",
     "file": "medical/designPdf2027.spec.ts",
-    "line": 38,
-    "location": "medical/designPdf2027.spec.ts:38"
+    "line": 41,
+    "location": "medical/designPdf2027.spec.ts:41"
   },
   {
     "title": "DSN-42 Results PDF matches Figma \"Print PDF_Standard_Employed FEHB_OPEN\"",
@@ -1325,8 +1325,8 @@
     ],
     "plan": "medical",
     "file": "medical/designPdf2027.spec.ts",
-    "line": 38,
-    "location": "medical/designPdf2027.spec.ts:38"
+    "line": 41,
+    "location": "medical/designPdf2027.spec.ts:41"
   },
   {
     "title": "DSN-42 Results PDF matches Figma \"Print PDF_Standard_Employed PSHB_CLOSED\"",
@@ -1339,8 +1339,8 @@
     ],
     "plan": "medical",
     "file": "medical/designPdf2027.spec.ts",
-    "line": 38,
-    "location": "medical/designPdf2027.spec.ts:38"
+    "line": 41,
+    "location": "medical/designPdf2027.spec.ts:41"
   },
   {
     "title": "DSN-42 Results PDF matches Figma \"Print PDF_Standard_Employed PSHB_OPEN\"",
@@ -1353,8 +1353,8 @@
     ],
     "plan": "medical",
     "file": "medical/designPdf2027.spec.ts",
-    "line": 38,
-    "location": "medical/designPdf2027.spec.ts:38"
+    "line": 41,
+    "location": "medical/designPdf2027.spec.ts:41"
   },
   {
     "title": "DSN-42 Results PDF matches Figma \"Print PDF_Standard_Retired FEHB_CLOSED\"",
@@ -1367,8 +1367,8 @@
     ],
     "plan": "medical",
     "file": "medical/designPdf2027.spec.ts",
-    "line": 38,
-    "location": "medical/designPdf2027.spec.ts:38"
+    "line": 41,
+    "location": "medical/designPdf2027.spec.ts:41"
   },
   {
     "title": "DSN-42 Results PDF matches Figma \"Print PDF_Standard_Retired FEHB_OPEN\"",
@@ -1381,8 +1381,8 @@
     ],
     "plan": "medical",
     "file": "medical/designPdf2027.spec.ts",
-    "line": 38,
-    "location": "medical/designPdf2027.spec.ts:38"
+    "line": 41,
+    "location": "medical/designPdf2027.spec.ts:41"
   },
   {
     "title": "DSN-42 Results PDF matches Figma \"Print PDF_Standard_Retired PSHB_CLOSED\"",
@@ -1395,8 +1395,8 @@
     ],
     "plan": "medical",
     "file": "medical/designPdf2027.spec.ts",
-    "line": 38,
-    "location": "medical/designPdf2027.spec.ts:38"
+    "line": 41,
+    "location": "medical/designPdf2027.spec.ts:41"
   },
   {
     "title": "DSN-42 Results PDF matches Figma \"Print PDF_Standard_Retired PSHB_OPEN\"",
@@ -1409,8 +1409,8 @@
     ],
     "plan": "medical",
     "file": "medical/designPdf2027.spec.ts",
-    "line": 38,
-    "location": "medical/designPdf2027.spec.ts:38"
+    "line": 41,
+    "location": "medical/designPdf2027.spec.ts:41"
   },
   {
     "title": "Recommendation Flow - Basic, no triggers met",
@@ -1767,8 +1767,8 @@
     ],
     "plan": "vision",
     "file": "vision/design2027.spec.ts",
-    "line": 75,
-    "location": "vision/design2027.spec.ts:75"
+    "line": 78,
+    "location": "vision/design2027.spec.ts:78"
   },
   {
     "title": "DSN-09 Vision member page matches the design",
@@ -1780,8 +1780,8 @@
     ],
     "plan": "vision",
     "file": "vision/design2027.spec.ts",
-    "line": 79,
-    "location": "vision/design2027.spec.ts:79"
+    "line": 82,
+    "location": "vision/design2027.spec.ts:82"
   },
   {
     "title": "DSN-10 Vision non-member page matches the design, including the video link",
@@ -1793,8 +1793,8 @@
     ],
     "plan": "vision",
     "file": "vision/design2027.spec.ts",
-    "line": 84,
-    "location": "vision/design2027.spec.ts:84"
+    "line": 87,
+    "location": "vision/design2027.spec.ts:87"
   },
   {
     "title": "DSN-11 Vision footer links, FEDVIP logo and social icons match the design",
@@ -1806,8 +1806,8 @@
     ],
     "plan": "vision",
     "file": "vision/design2027.spec.ts",
-    "line": 90,
-    "location": "vision/design2027.spec.ts:90"
+    "line": 93,
+    "location": "vision/design2027.spec.ts:93"
   },
   {
     "title": "DSN-15 Summary header has Start Over and \"Save your results: Download / Print\"",
@@ -1819,8 +1819,8 @@
     ],
     "plan": "vision",
     "file": "vision/design2027.spec.ts",
-    "line": 103,
-    "location": "vision/design2027.spec.ts:103"
+    "line": 106,
+    "location": "vision/design2027.spec.ts:106"
   },
   {
     "title": "DSN-16 Overview card shows 2027 premium, coverage sentence and the Blue365 card",
@@ -1832,8 +1832,8 @@
     ],
     "plan": "vision",
     "file": "vision/design2027.spec.ts",
-    "line": 110,
-    "location": "vision/design2027.spec.ts:110"
+    "line": 113,
+    "location": "vision/design2027.spec.ts:113"
   },
   {
     "title": "DSN-17 Closed Season enrollment block matches the design",
@@ -1845,8 +1845,8 @@
     ],
     "plan": "vision",
     "file": "vision/design2027.spec.ts",
-    "line": 121,
-    "location": "vision/design2027.spec.ts:121"
+    "line": 124,
+    "location": "vision/design2027.spec.ts:124"
   },
   {
     "title": "DSN-18 Open Season enrollment block matches the design",
@@ -1858,8 +1858,8 @@
     ],
     "plan": "vision",
     "file": "vision/design2027.spec.ts",
-    "line": 127,
-    "location": "vision/design2027.spec.ts:127"
+    "line": 130,
+    "location": "vision/design2027.spec.ts:130"
   },
   {
     "title": "DSN-19 Good News boxes describe Dental and Medical with the right buttons",
@@ -1871,8 +1871,8 @@
     ],
     "plan": "vision",
     "file": "vision/design2027.spec.ts",
-    "line": 133,
-    "location": "vision/design2027.spec.ts:133"
+    "line": 136,
+    "location": "vision/design2027.spec.ts:136"
   },
   {
     "title": "DSN-20 Your Responses has a tile with an Edit control for every step",
@@ -1884,8 +1884,8 @@
     ],
     "plan": "vision",
     "file": "vision/design2027.spec.ts",
-    "line": 141,
-    "location": "vision/design2027.spec.ts:141"
+    "line": 144,
+    "location": "vision/design2027.spec.ts:144"
   },
   {
     "title": "DSN-37 \"About\" text and bullets match the design for Standard and High Option",
@@ -1897,8 +1897,8 @@
     ],
     "plan": "vision",
     "file": "vision/design2027.spec.ts",
-    "line": 153,
-    "location": "vision/design2027.spec.ts:153"
+    "line": 156,
+    "location": "vision/design2027.spec.ts:156"
   },
   {
     "title": "DSN-38 BENEFEDS enrollment details and FAQs match the design",
@@ -1910,8 +1910,8 @@
     ],
     "plan": "vision",
     "file": "vision/design2027.spec.ts",
-    "line": 162,
-    "location": "vision/design2027.spec.ts:162"
+    "line": 165,
+    "location": "vision/design2027.spec.ts:165"
   },
   {
     "title": "DSN-39 \"Explore Your Plan Options\" table matches the design",
@@ -1923,8 +1923,8 @@
     ],
     "plan": "vision",
     "file": "vision/design2027.spec.ts",
-    "line": 169,
-    "location": "vision/design2027.spec.ts:169"
+    "line": 172,
+    "location": "vision/design2027.spec.ts:172"
   },
   {
     "title": "DSN-40 \"See if Your Provider is in Our Network\" matches the design",
@@ -1936,8 +1936,8 @@
     ],
     "plan": "vision",
     "file": "vision/design2027.spec.ts",
-    "line": 176,
-    "location": "vision/design2027.spec.ts:176"
+    "line": 179,
+    "location": "vision/design2027.spec.ts:179"
   },
   {
     "title": "DSN-44 \"Have a Question?\" block shows the phone, TTY, hours and Contact Us",
@@ -1949,8 +1949,8 @@
     ],
     "plan": "vision",
     "file": "vision/design2027.spec.ts",
-    "line": 181,
-    "location": "vision/design2027.spec.ts:181"
+    "line": 184,
+    "location": "vision/design2027.spec.ts:184"
   },
   {
     "title": "DSN-45 Footer disclaimer matches the design",
@@ -1962,8 +1962,8 @@
     ],
     "plan": "vision",
     "file": "vision/design2027.spec.ts",
-    "line": 187,
-    "location": "vision/design2027.spec.ts:187"
+    "line": 190,
+    "location": "vision/design2027.spec.ts:190"
   },
   {
     "title": "DSN-46 Progress bar lists the six steps",
@@ -1975,8 +1975,8 @@
     ],
     "plan": "vision",
     "file": "vision/design2027.spec.ts",
-    "line": 191,
-    "location": "vision/design2027.spec.ts:191"
+    "line": 194,
+    "location": "vision/design2027.spec.ts:194"
   },
   {
     "title": "DSN-47 On mobile, plan options show as High / Standard tabs with Best Match on the recommended plan",
@@ -1988,8 +1988,8 @@
     ],
     "plan": "vision",
     "file": "vision/design2027.spec.ts",
-    "line": 196,
-    "location": "vision/design2027.spec.ts:196"
+    "line": 199,
+    "location": "vision/design2027.spec.ts:199"
   },
   {
     "title": "DSN-41 Download saves the results as a PDF",
@@ -2001,8 +2001,8 @@
     ],
     "plan": "vision",
     "file": "vision/design2027.spec.ts",
-    "line": 219,
-    "location": "vision/design2027.spec.ts:219"
+    "line": 222,
+    "location": "vision/design2027.spec.ts:222"
   },
   {
     "title": "DSN-42 Results PDF matches Figma \"Print PDF_High Option_CLOSED\"",
@@ -2015,8 +2015,8 @@
     ],
     "plan": "vision",
     "file": "vision/design2027.spec.ts",
-    "line": 229,
-    "location": "vision/design2027.spec.ts:229"
+    "line": 232,
+    "location": "vision/design2027.spec.ts:232"
   },
   {
     "title": "DSN-42 Results PDF matches Figma \"Print PDF_High Option_OPEN\"",
@@ -2029,8 +2029,8 @@
     ],
     "plan": "vision",
     "file": "vision/design2027.spec.ts",
-    "line": 229,
-    "location": "vision/design2027.spec.ts:229"
+    "line": 232,
+    "location": "vision/design2027.spec.ts:232"
   },
   {
     "title": "DSN-42 Results PDF matches Figma \"Print PDF_Standard Option_CLOSED\"",
@@ -2043,8 +2043,8 @@
     ],
     "plan": "vision",
     "file": "vision/design2027.spec.ts",
-    "line": 229,
-    "location": "vision/design2027.spec.ts:229"
+    "line": 232,
+    "location": "vision/design2027.spec.ts:232"
   },
   {
     "title": "DSN-42 Results PDF matches Figma \"Print PDF_Standard Option_OPEN\"",
@@ -2057,8 +2057,8 @@
     ],
     "plan": "vision",
     "file": "vision/design2027.spec.ts",
-    "line": 229,
-    "location": "vision/design2027.spec.ts:229"
+    "line": 232,
+    "location": "vision/design2027.spec.ts:232"
   },
   {
     "title": "DSN-43 Print opens the browser print dialog",
@@ -2070,8 +2070,8 @@
     ],
     "plan": "vision",
     "file": "vision/design2027.spec.ts",
-    "line": 248,
-    "location": "vision/design2027.spec.ts:248"
+    "line": 251,
+    "location": "vision/design2027.spec.ts:251"
   },
   {
     "title": "Recommendation Flow - Standard Option, no High Option triggers met",
