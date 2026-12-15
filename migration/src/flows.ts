@@ -1,12 +1,3 @@
-/**
- * Wizard step flows used by snapshot.ts. The sites are multi-step wizards with no links between
- * steps, so link crawling alone only finds the home page. Each variant starts from the base URL;
- * after every step the runner waits for the page to settle and captures that state.
- *
- * The page objects under pageobjects/ call test.step() and only work inside the Playwright test
- * runner, so these flows use plain locators and read their labels from test-data/<site>.content.json
- * (the same source the specs use), which keeps wording in one place.
- */
 import type { Page } from '@playwright/test';
 import * as fs from 'node:fs';
 import * as path from 'node:path';

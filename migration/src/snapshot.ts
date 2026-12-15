@@ -1,14 +1,3 @@
-/**
- * Migration snapshot: crawls one site, records per-page state, a link inventory and infra facts,
- * and writes them to migration/assets/baseline/<site>/<label>/.
- *
- * Usage (Node 22+, no build step):
- *   node migration/src/snapshot.ts --site dental --label baseline-a
- *   node migration/src/snapshot.ts --site dental --label post --base-url https://aws-host/ --resolve askblue.bcbsfepdental.com=1.2.3.4
- *
- * --resolve pins the browser to an IP (Chromium host-resolver-rules). Link checks and infra HTTP
- * checks use Node/Playwright request clients, which do NOT honour it.
- */
 import { chromium, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { flows, type Variant } from './flows.ts';
 import * as fs from 'node:fs';
