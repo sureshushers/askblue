@@ -1,0 +1,57 @@
+FEP Medical AskBlue Tool:
+Plan Recommendation Logic
+Date August 8, 2023
+Logic Overview
+Assign all respondents initial Basic Option recommendation.
+If any of the following conditions are met, the Standard Option will be recommended:
+● If the respondent Is taking 2 or more prescription drugs for 6 or more months AND Has
+a chronic condition (e.g. diabetes, asthma, or heart disease AND is willing to pay a
+higher premium to have out-of-network coverage
+● If the respondent Is taking 2 or more prescription drugs for 6 or more months AND Has
+a chronic condition (e.g. diabetes, asthma, or heart disease) AND also say it's important
+to get prescriptions delivered by mail
+● If the respondent wants the out-of-network option AND also says it's important to get
+prescriptions delivered by mail
+● If the respondent wants the out-of-network option AND is willing to pay a higher
+premium to have out-of-network coverage
+● If the respondent wants the out-of-network option AND EITHER 1) Is taking 2 or more
+prescription drugs for 6 or more months OR 2) Have a chronic condition (e.g. diabetes,
+asthma, or heart disease
+If any of the following conditions are met, the Blue Focus Option will be recommended:
+● If the respondent is still assigned to Basic Option
+○ AND not currently enrolled or looking to become enrolled in Medicare Part B for
+the next year
+○ AND not taking 2 or more prescription drugs for 6 or more months
+○ AND do not plan on seeing a healthcare provider more than 10 times
+○ AND do not have an upcoming surgery or hospital stay
+○ AND do not plan on giving birth
+○ AND is willing to only use generic drugs when possible
+○ AND do not take any specialty drugs
+FEP Dental AskBlue Tool:
+Plan Recommendation Logic
+Logic Overview
+Assign all respondents initial Standard Option recommendation.
+If any of the following conditions are met, the High Option will be recommended:
+● If "Periodontal…" or "Root canals…" is selected for “What type of dental services do
+you anticipate needing in the next 12 months?”
+● If "A plan with unlimited coverage…" is selected for “Which of these two dental plans
+would you prefer?”
+● If "6" or "7" is selected for “I would rather pay a higher premium to cover any
+unexpected dental needs”
+● If "6" or "7" is selected for “I want the flexibility of seeing an out-of-network dentist…”
+● If "A plan with lifetime maximum of $3,500…" is selected for “Which of these two
+options for orthodontic coverage would you prefer?”
+FEP Vision AskBlue Tool:
+Plan Recommendation Logic
+Logic Overview
+Assign all respondents initial Standard Option recommendation.
+If any of the following conditions are met, the High Option will be recommended:
+● If "Specialty contact lenses" or “Specialty lens treatments and options…” is selected for
+“What type of vision services do you and your family anticipate needing in the next 12
+months in addition to your annual vision care exam?”
+● If "A plan with lower copays…" is selected for “Which of these two plan options for
+specialty lens treatments would you prefer?”
+● If "A plan with an allowance and discounts…" is selected for “Which of these two plan
+options for specialty contact lenses would you prefer?”
+● If "6" or "7" is selected for “I would rather pay a higher premium to cover any
+unexpected vision needs”

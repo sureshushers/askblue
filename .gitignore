@@ -19,3 +19,7 @@ runner/.env
 *.jpeg
 runs/**/data/*.zip
 !.github/scripts/assets/fep-logo.png
+
+# Baseline / AWS migration
+/baseline/environments.json
+/baseline-results/

@@ -12,6 +12,7 @@ export class ResultsPage extends BasePage {
     readonly txtWeRecommend: Locator;
     readonly lnkFindADentalPlan: Locator;
     readonly lnkFindAMedicalPlan: Locator;
+    readonly txtGoodNewsHeading: Locator;
 
     constructor(page: Page) {
         super(page);
@@ -19,6 +20,7 @@ export class ResultsPage extends BasePage {
         this.txtWeRecommend = page.getByText(content.recommendation.weRecommend);
         this.lnkFindADentalPlan = page.getByRole('link', { name: 'Find a Dental Plan' });
         this.lnkFindAMedicalPlan = page.getByRole('link', { name: 'Find a Medical Plan' });
+        this.txtGoodNewsHeading = page.getByRole('heading', { name: /Good News! You.re Eligible for Additional Coverage/ });
     }
 
     editLink(section: string): Locator {
