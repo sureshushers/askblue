@@ -1,0 +1,16 @@
+{
+  "site": "dental",
+  "label": "baseline-b",
+  "baseUrl": "https://askblue.bcbsfepdental.com/",
+  "startedAt": "2026-11-12T20:01:22.782Z",
+  "finishedAt": "2026-11-12T20:01:35.435Z",
+  "pages": 1,
+  "flowStates": 15,
+  "pagesWithErrors": 0,
+  "links": 729,
+  "uniqueCheckedTargets": 48,
+  "brokenTargets": 0,
+  "hardcodedHostLinks": 0,
+  "mixedContentLinks": 0,
+  "bcbsaTargets": 0
+}

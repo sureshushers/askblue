@@ -1,0 +1,167 @@
+{
+  "baseUrl": "https://askblue.bcbsfepvision.com/",
+  "crawledAt": "2026-11-12T20:01:48.687Z",
+  "pages": [
+    {
+      "kind": "page",
+      "url": "https://askblue.bcbsfepvision.com/",
+      "finalUrl": "https://askblue.bcbsfepvision.com/",
+      "depth": 0,
+      "status": 200
+    },
+    {
+      "kind": "flow-state",
+      "variant": "member-self-lower",
+      "step": "intro-member",
+      "url": "https://askblue.bcbsfepvision.com/#flow:member-self-lower:intro-member",
+      "finalUrl": "https://askblue.bcbsfepvision.com/start?type=member",
+      "depth": null,
+      "status": null
+    },
+    {
+      "kind": "flow-state",
+      "variant": "member-self-lower",
+      "step": "about-you",
+      "url": "https://askblue.bcbsfepvision.com/#flow:member-self-lower:about-you",
+      "finalUrl": "https://askblue.bcbsfepvision.com/questions/about-you?type=member",
+      "depth": null,
+      "status": null
+    },
+    {
+      "kind": "flow-state",
+      "variant": "member-self-lower",
+      "step": "about-you-answered",
+      "url": "https://askblue.bcbsfepvision.com/#flow:member-self-lower:about-you-answered",
+      "finalUrl": "https://askblue.bcbsfepvision.com/questions/about-you?type=member",
+      "depth": null,
+      "status": null
+    },
+    {
+      "kind": "flow-state",
+      "variant": "member-self-lower",
+      "step": "future-needs",
+      "url": "https://askblue.bcbsfepvision.com/#flow:member-self-lower:future-needs",
+      "finalUrl": "https://askblue.bcbsfepvision.com/questions/future-needs?type=member",
+      "depth": null,
+      "status": null
+    },
+    {
+      "kind": "flow-state",
+      "variant": "member-self-lower",
+      "step": "frames-and-lenses",
+      "url": "https://askblue.bcbsfepvision.com/#flow:member-self-lower:frames-and-lenses",
+      "finalUrl": "https://askblue.bcbsfepvision.com/questions/frames-and-lenses?type=member",
+      "depth": null,
+      "status": null
+    },
+    {
+      "kind": "flow-state",
+      "variant": "member-self-lower",
+      "step": "contact-lenses",
+      "url": "https://askblue.bcbsfepvision.com/#flow:member-self-lower:contact-lenses",
+      "finalUrl": "https://askblue.bcbsfepvision.com/questions/contact-lenses?type=member",
+      "depth": null,
+      "status": null
+    },
+    {
+      "kind": "flow-state",
+      "variant": "member-self-lower",
+      "step": "vision-costs",
+      "url": "https://askblue.bcbsfepvision.com/#flow:member-self-lower:vision-costs",
+      "finalUrl": "https://askblue.bcbsfepvision.com/questions/vision-costs?type=member",
+      "depth": null,
+      "status": null
+    },
+    {
+      "kind": "flow-state",
+      "variant": "member-self-lower",
+      "step": "results",
+      "url": "https://askblue.bcbsfepvision.com/#flow:member-self-lower:results",
+      "finalUrl": "https://askblue.bcbsfepvision.com/summary?type=member",
+      "depth": null,
+      "status": null
+    },
+    {
+      "kind": "flow-state",
+      "variant": "member-family-higher",
+      "step": "intro-member",
+      "url": "https://askblue.bcbsfepvision.com/#flow:member-family-higher:intro-member",
+      "finalUrl": "https://askblue.bcbsfepvision.com/start?type=member",
+      "depth": null,
+      "status": null
+    },
+    {
+      "kind": "flow-state",
+      "variant": "member-family-higher",
+      "step": "about-you",
+      "url": "https://askblue.bcbsfepvision.com/#flow:member-family-higher:about-you",
+      "finalUrl": "https://askblue.bcbsfepvision.com/questions/about-you?type=member",
+      "depth": null,
+      "status": null
+    },
+    {
+      "kind": "flow-state",
+      "variant": "member-family-higher",
+      "step": "future-needs",
+      "url": "https://askblue.bcbsfepvision.com/#flow:member-family-higher:future-needs",
+      "finalUrl": "https://askblue.bcbsfepvision.com/questions/future-needs?type=member",
+      "depth": null,
+      "status": null
+    },
+    {
+      "kind": "flow-state",
+      "variant": "member-family-higher",
+      "step": "frames-and-lenses",
+      "url": "https://askblue.bcbsfepvision.com/#flow:member-family-higher:frames-and-lenses",
+      "finalUrl": "https://askblue.bcbsfepvision.com/questions/frames-and-lenses?type=member",
+      "depth": null,
+      "status": null
+    },
+    {
+      "kind": "flow-state",
+      "variant": "member-family-higher",
+      "step": "contact-lenses",
+      "url": "https://askblue.bcbsfepvision.com/#flow:member-family-higher:contact-lenses",
+      "finalUrl": "https://askblue.bcbsfepvision.com/questions/contact-lenses?type=member",
+      "depth": null,
+      "status": null
+    },
+    {
+      "kind": "flow-state",
+      "variant": "member-family-higher",
+      "step": "vision-costs",
+      "url": "https://askblue.bcbsfepvision.com/#flow:member-family-higher:vision-costs",
+      "finalUrl": "https://askblue.bcbsfepvision.com/questions/vision-costs?type=member",
+      "depth": null,
+      "status": null
+    },
+    {
+      "kind": "flow-state",
+      "variant": "member-family-higher",
+      "step": "results",
+      "url": "https://askblue.bcbsfepvision.com/#flow:member-family-higher:results",
+      "finalUrl": "https://askblue.bcbsfepvision.com/summary?type=member",
+      "depth": null,
+      "status": null
+    },
+    {
+      "kind": "flow-state",
+      "variant": "non-member",
+      "step": "intro-non-member",
+      "url": "https://askblue.bcbsfepvision.com/#flow:non-member:intro-non-member",
+      "finalUrl": "https://askblue.bcbsfepvision.com/start?type=non-member#notamember",
+      "depth": null,
+      "status": null
+    },
+    {
+      "kind": "flow-state",
+      "variant": "non-member",
+      "step": "about-you",
+      "url": "https://askblue.bcbsfepvision.com/#flow:non-member:about-you",
+      "finalUrl": "https://askblue.bcbsfepvision.com/questions/about-you?type=non-member",
+      "depth": null,
+      "status": null
+    }
+  ],
+  "uncrawled": []
+}

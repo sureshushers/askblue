@@ -1,0 +1,26 @@
+{
+  "dental": {
+    "baseUrl": "https://askblue.bcbsfepdental.com/",
+    "crawlHosts": ["askblue.bcbsfepdental.com"],
+    "ownDomains": ["bcbsfepdental.com", "fepblue.org"],
+    "bcbsaDomains": ["bcbsa.org"],
+    "seeds": ["/"],
+    "maxPages": 60
+  },
+  "medical": {
+    "baseUrl": "https://askblue.fepblue.org/",
+    "crawlHosts": ["askblue.fepblue.org"],
+    "ownDomains": ["fepblue.org"],
+    "bcbsaDomains": ["bcbsa.org"],
+    "seeds": ["/"],
+    "maxPages": 60
+  },
+  "vision": {
+    "baseUrl": "https://askblue.bcbsfepvision.com/",
+    "crawlHosts": ["askblue.bcbsfepvision.com"],
+    "ownDomains": ["bcbsfepvision.com", "fepblue.org"],
+    "bcbsaDomains": ["bcbsa.org"],
+    "seeds": ["/"],
+    "maxPages": 60
+  }
+}

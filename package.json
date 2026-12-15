@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "dashboard": "node .github/scripts/local-dashboard.js"
+    "dashboard": "node .github/scripts/local-dashboard.js",
+    "migration:snapshot": "node --no-warnings migration/src/snapshot.ts"
   },
   "keywords": [],
   "author": "",

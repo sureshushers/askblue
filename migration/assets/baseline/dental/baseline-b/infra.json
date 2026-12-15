@@ -1,0 +1,67 @@
+{
+  "host": "askblue.bcbsfepdental.com",
+  "dns": {
+    "a": [
+      "23.53.35.141",
+      "23.53.35.144"
+    ],
+    "cname": [
+      "sans.fepblue.org.edgekey.net"
+    ]
+  },
+  "tls": {
+    "protocol": "TLSv1.3",
+    "cipher": "TLS_AES_256_GCM_SHA384",
+    "subject": "www.fepblue.org",
+    "issuer": "DigiCert Inc",
+    "validFrom": "Sep  1 00:00:00 2026 GMT",
+    "validTo": "Mar 18 23:59:59 2027 GMT",
+    "san": "DNS:www.fepblue.org, DNS:askblue.bcbsfepdental.com, DNS:askblue.bcbsfepvision.com, DNS:askblue.fepblue.org, DNS:askblue1.fepblue.org, DNS:askblue2.fepblue.org, DNS:askbluepe.fepblue.org, DNS:askbluepe1.fepblue.org, DNS:askbluepe2.fepblue.org, DNS:askbluestg.fepblue.org, DNS:bcbsfeponlinestore.com, DNS:ccta.fepblue.org, DNS:checkdrugcosts.fepblue.org, DNS:developers.fepblue.org, DNS:fepblue.org, DNS:media.fepblue.org, DNS:pe.fepblue.org, DNS:pe1.fepblue.org, DNS:pe2.fepblue.org, DNS:sso.fepblue.org, DNS:sso1.fepblue.org, DNS:sso2.fepblue.org, DNS:ssodev.fepblue.org, DNS:stage.fepblue.org, DNS:stage1.fepblue.org, DNS:stage2.fepblue.org, DNS:static.fepblue.org, DNS:welcome.fepblue.org, DNS:www.bcbsfeponlinestore.com, DNS:www.checkdrugcosts.fepblue.org, DNS:www.welcome.fepblue.org, DNS:www1.fepblue.org, DNS:www2.fepblue.org",
+    "chain": [
+      "www.fepblue.org",
+      "DigiCert Global G3 TLS ECC SHA384 2020 CA1",
+      "DigiCert Global Root G3"
+    ]
+  },
+  "redirects": {
+    "http->https": {
+      "status": 301,
+      "location": "https://askblue.bcbsfepdental.com/"
+    },
+    "trailing-slash-off": {
+      "status": 200,
+      "location": null
+    },
+    "www": {
+      "error": "ENOTFOUND"
+    }
+  },
+  "securityHeaders": {
+    "strict-transport-security": "max-age=31536000",
+    "content-security-policy": null,
+    "x-frame-options": "SAMEORIGIN",
+    "x-content-type-options": null,
+    "referrer-policy": null,
+    "permissions-policy": null,
+    "cache-control": null,
+    "server": "Apache",
+    "via": null
+  },
+  "files": {
+    "/robots.txt": {
+      "status": 200,
+      "bytes": 317,
+      "hash": "9b0511f235319c369f64e149d3e9d51a5b38845a"
+    },
+    "/sitemap.xml": {
+      "status": 200,
+      "bytes": 134,
+      "hash": "d61c6aa1bba37e15fa264dc80f9c623de8498927"
+    },
+    "/favicon.ico": {
+      "status": 404,
+      "bytes": 196,
+      "hash": "d64bae91091eda6a7532ebec06aa70893b79e1f8"
+    }
+  }
+}

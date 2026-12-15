@@ -1,0 +1,149 @@
+{
+  "baseUrl": "https://askblue.bcbsfepdental.com/",
+  "crawledAt": "2026-11-12T20:01:22.782Z",
+  "pages": [
+    {
+      "kind": "page",
+      "url": "https://askblue.bcbsfepdental.com/",
+      "finalUrl": "https://askblue.bcbsfepdental.com/",
+      "depth": 0,
+      "status": 200
+    },
+    {
+      "kind": "flow-state",
+      "variant": "member-self-lower",
+      "step": "intro-member",
+      "url": "https://askblue.bcbsfepdental.com/#flow:member-self-lower:intro-member",
+      "finalUrl": "https://askblue.bcbsfepdental.com/start?type=member",
+      "depth": null,
+      "status": null
+    },
+    {
+      "kind": "flow-state",
+      "variant": "member-self-lower",
+      "step": "about-you",
+      "url": "https://askblue.bcbsfepdental.com/#flow:member-self-lower:about-you",
+      "finalUrl": "https://askblue.bcbsfepdental.com/questions/about-you?type=member",
+      "depth": null,
+      "status": null
+    },
+    {
+      "kind": "flow-state",
+      "variant": "member-self-lower",
+      "step": "about-you-answered",
+      "url": "https://askblue.bcbsfepdental.com/#flow:member-self-lower:about-you-answered",
+      "finalUrl": "https://askblue.bcbsfepdental.com/questions/about-you?type=member",
+      "depth": null,
+      "status": null
+    },
+    {
+      "kind": "flow-state",
+      "variant": "member-self-lower",
+      "step": "future-needs",
+      "url": "https://askblue.bcbsfepdental.com/#flow:member-self-lower:future-needs",
+      "finalUrl": "https://askblue.bcbsfepdental.com/questions/future-needs?type=member",
+      "depth": null,
+      "status": null
+    },
+    {
+      "kind": "flow-state",
+      "variant": "member-self-lower",
+      "step": "dental-costs",
+      "url": "https://askblue.bcbsfepdental.com/#flow:member-self-lower:dental-costs",
+      "finalUrl": "https://askblue.bcbsfepdental.com/questions/dental-costs?type=member",
+      "depth": null,
+      "status": null
+    },
+    {
+      "kind": "flow-state",
+      "variant": "member-self-lower",
+      "step": "orthodontics",
+      "url": "https://askblue.bcbsfepdental.com/#flow:member-self-lower:orthodontics",
+      "finalUrl": "https://askblue.bcbsfepdental.com/questions/ortho?type=member",
+      "depth": null,
+      "status": null
+    },
+    {
+      "kind": "flow-state",
+      "variant": "member-self-lower",
+      "step": "results",
+      "url": "https://askblue.bcbsfepdental.com/#flow:member-self-lower:results",
+      "finalUrl": "https://askblue.bcbsfepdental.com/summary?type=member",
+      "depth": null,
+      "status": null
+    },
+    {
+      "kind": "flow-state",
+      "variant": "member-family-higher",
+      "step": "intro-member",
+      "url": "https://askblue.bcbsfepdental.com/#flow:member-family-higher:intro-member",
+      "finalUrl": "https://askblue.bcbsfepdental.com/start?type=member",
+      "depth": null,
+      "status": null
+    },
+    {
+      "kind": "flow-state",
+      "variant": "member-family-higher",
+      "step": "about-you",
+      "url": "https://askblue.bcbsfepdental.com/#flow:member-family-higher:about-you",
+      "finalUrl": "https://askblue.bcbsfepdental.com/questions/about-you?type=member",
+      "depth": null,
+      "status": null
+    },
+    {
+      "kind": "flow-state",
+      "variant": "member-family-higher",
+      "step": "future-needs",
+      "url": "https://askblue.bcbsfepdental.com/#flow:member-family-higher:future-needs",
+      "finalUrl": "https://askblue.bcbsfepdental.com/questions/future-needs?type=member",
+      "depth": null,
+      "status": null
+    },
+    {
+      "kind": "flow-state",
+      "variant": "member-family-higher",
+      "step": "dental-costs",
+      "url": "https://askblue.bcbsfepdental.com/#flow:member-family-higher:dental-costs",
+      "finalUrl": "https://askblue.bcbsfepdental.com/questions/dental-costs?type=member",
+      "depth": null,
+      "status": null
+    },
+    {
+      "kind": "flow-state",
+      "variant": "member-family-higher",
+      "step": "orthodontics",
+      "url": "https://askblue.bcbsfepdental.com/#flow:member-family-higher:orthodontics",
+      "finalUrl": "https://askblue.bcbsfepdental.com/questions/ortho?type=member",
+      "depth": null,
+      "status": null
+    },
+    {
+      "kind": "flow-state",
+      "variant": "member-family-higher",
+      "step": "results",
+      "url": "https://askblue.bcbsfepdental.com/#flow:member-family-higher:results",
+      "finalUrl": "https://askblue.bcbsfepdental.com/summary?type=member",
+      "depth": null,
+      "status": null
+    },
+    {
+      "kind": "flow-state",
+      "variant": "non-member",
+      "step": "intro-non-member",
+      "url": "https://askblue.bcbsfepdental.com/#flow:non-member:intro-non-member",
+      "finalUrl": "https://askblue.bcbsfepdental.com/start?type=non-member#notamember",
+      "depth": null,
+      "status": null
+    },
+    {
+      "kind": "flow-state",
+      "variant": "non-member",
+      "step": "about-you",
+      "url": "https://askblue.bcbsfepdental.com/#flow:non-member:about-you",
+      "finalUrl": "https://askblue.bcbsfepdental.com/questions/about-you?type=non-member",
+      "depth": null,
+      "status": null
+    }
+  ],
+  "uncrawled": []
+}

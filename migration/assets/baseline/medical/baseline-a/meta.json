@@ -1,0 +1,16 @@
+{
+  "site": "medical",
+  "label": "baseline-a",
+  "baseUrl": "https://askblue.fepblue.org/",
+  "startedAt": "2026-11-12T20:02:01.956Z",
+  "finishedAt": "2026-11-12T20:02:22.504Z",
+  "pages": 1,
+  "flowStates": 30,
+  "pagesWithErrors": 0,
+  "links": 1508,
+  "uniqueCheckedTargets": 65,
+  "brokenTargets": 0,
+  "hardcodedHostLinks": 0,
+  "mixedContentLinks": 0,
+  "bcbsaTargets": 0
+}

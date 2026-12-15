@@ -13,7 +13,7 @@ import { defineConfig, devices } from '@playwright/test';
  */
 /* Shared browser/runtime settings applied to every plan-finder project below. */
 const sharedProjectSettings = {
-  headless: true,
+  headless: false,
   viewport: { width: 1500, height: 1200 },
   ignoreHTTPSErrors: true,
   // On CI, traces and screenshots only for failing tests - recording them for every test made

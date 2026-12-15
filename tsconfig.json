@@ -6,6 +6,8 @@
     "resolveJsonModule": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
     "strict": false
   },
   "include": ["**/*.ts"],
