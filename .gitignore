@@ -13,3 +13,10 @@ runner/.env
 
 # Local test dashboard (npm run dashboard)
 /.dashboard/
+
+# Screenshots / traces are kept out of git to keep the repo small
+*.png
+*.jpg
+*.jpeg
+runs/**/data/*.zip
+!.github/scripts/assets/fep-logo.png
