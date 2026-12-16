@@ -105,7 +105,11 @@ export default defineConfig({
     // against any earlier capture. Captures and comparisons are indexed in baselines/baselines.db.
     ...(includeBaseline ? (['medical', 'dental', 'vision'] as const) : []).map(site => ({
       name: `baseline-${site}`,
-      testDir: `./tests/baseline/${site}`,
+      // The screenshot/inventory baseline specs, plus this tool's recommendation-logic spec: post validation then also proves the
+      // AWS site recommends the same plans. (Logic tests take no screenshots, so a capture run skips them.)
+      testDir: './tests',
+      testMatch: [`baseline/${site}/**/*.spec.ts`, `${site}/logic.spec.ts`],
+      grepInvert: capturing ? /@RecommendationFlow/ : undefined,
       snapshotPathTemplate: `baselines/{projectName}/${resolveCaptureFolder(__dirname, site, { capture: capturing })}/{arg}{ext}`,
       use: { ...sharedProjectSettings, baseURL: resolveBaseUrl(site) },
     })),

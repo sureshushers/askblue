@@ -258,6 +258,13 @@ at a time, which is what the dashboard does). Headless is the default, and CI is
 **See the saved screenshots:** *View baseline screenshots* on the Baseline tabs, or `node .github/scripts/build-baseline-gallery.js`
 and open `baselines/index.html`.
 
+### Recommendation-logic tests in the baseline projects
+
+Each `baseline-<site>` project also runs that tool's `tests/<site>/logic.spec.ts` (`@RecommendationFlow`), against the
+environment you choose, so post validation checks that AWS recommends the same plans as On-Prem. They take no screenshots,
+so **capture runs skip them**; compare / post-validation runs include them. The regular `medical` / `dental` / `vision`
+projects still run them too.
+
 ### Captures and comparisons (SQLite index)
 
 Baselines live only on this computer, in `baselines/` (git-ignored), indexed by `baselines/baselines.db` (Node's built-in
