@@ -468,9 +468,6 @@ const html = `<!doctype html>
                 <option value="">Latest On-Prem capture</option>
               </select>
             </label>
-            <label id="baselineLabelWrap" class="hidden flex items-center gap-2">Label for the new capture
-              <input id="baselineLabel" type="text" maxlength="80" placeholder="e.g. before cutover" class="rounded-md border border-rule bg-white px-2 py-1 text-sm" />
-            </label>
           </div>
           <div class="flex flex-wrap items-center gap-3">
             <button id="postValidateBtn" type="button" class="inline-flex items-center justify-center gap-2 rounded-lg bg-navy px-4 py-2 text-sm font-semibold text-white hover:bg-brand disabled:opacity-50 disabled:cursor-not-allowed">&#9654; Run post validation</button>
@@ -681,8 +678,16 @@ ${siteHistorySections}
       return;
     }
     var postValidation = !!(params && params.postValidation);
-    if (!postValidation && isBaseline(params && params.project) && document.getElementById('baselineCapture').checked
-        && !confirm('This takes a NEW baseline capture of what the On-Prem site shows now. Earlier captures are kept. Continue?')) return;
+    // A new baseline capture is named, so it can be found later when AWS is compared against it.
+    var runName = '';
+    if (!postValidation && isBaseline(params && params.project) && document.getElementById('baselineCapture').checked) {
+      var suggestion = siteName(params.project).replace('Baseline · ', '') + ' baseline ' + new Date().toISOString().slice(0, 10);
+      var answer = window.prompt('Name this baseline run, e.g. "before cutover".\nA NEW capture of what the On-Prem site shows now is saved under this name; earlier captures are kept.', suggestion);
+      if (answer === null) return; // cancelled
+      runName = answer.trim();
+      if (!runName) { toast('Give the baseline run a name to start it.', false); return; }
+      if (runName.length > 80) { toast('The name can be at most 80 characters.', false); return; }
+    }
     var original = btn.innerHTML;
     btn.disabled = true;
     btn.innerHTML = SPINNER_SVG + '<span>Starting…</span>';
@@ -693,8 +698,7 @@ ${siteHistorySections}
       var capturing = !postValidation && document.getElementById('baselineCapture').checked;
       if (capturing) {
         body.updateSnapshots = true;
-        var lbl = document.getElementById('baselineLabel').value.trim();
-        if (lbl) body.label = lbl;
+        body.label = runName;
       } else if (document.getElementById('baselineCapturePick').value) {
         body.capture = document.getElementById('baselineCapturePick').value;
       }
@@ -734,7 +738,6 @@ ${siteHistorySections}
     var cap = document.getElementById('baselineCapture');
     cap.disabled = document.getElementById('baselineEnv').value !== 'onprem';
     if (cap.disabled) cap.checked = false;
-    document.getElementById('baselineLabelWrap').classList.toggle('hidden', !cap.checked);
     document.getElementById('baselineCapturePick').disabled = cap.checked;
   }
   document.getElementById('baselineCapture').addEventListener('change', syncCapture);

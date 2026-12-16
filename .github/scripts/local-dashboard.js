@@ -91,6 +91,7 @@ function playwrightArgs({ project, testFilter, location, title, env, updateSnaps
         if (capture && !bdb.FOLDER_PATTERN.test(capture)) return { error: 'capture must look like 20261215-103000.' };
         if (!found) return { error: capture ? `There is no ${site} capture "${capture}".` : `No baseline has been captured for ${site} yet. Run it once on the On-Prem environment with "Capture new baseline" ticked first.` };
     }
+    if (baseline && updateSnapshots && !(typeof label === 'string' && label.trim())) return { error: 'Give the baseline run a name.' };
     if (label !== undefined && (typeof label !== 'string' || label.length > bdb.MAX_LABEL || /[\r\n]/.test(label))) return { error: `label must be a single line of at most ${bdb.MAX_LABEL} characters.` };
     if (updateSnapshots) {
         if (!baseline) return { error: 'Capturing a baseline needs a baseline project.' };
@@ -198,10 +199,10 @@ async function checkUrl(value) {
 // Mutating routes only accept same-machine, same-page requests: a Host check (blocks DNS rebinding) and a JSON content type (blocks cross-site form posts).
 const sameMachine = (req) => /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(req.headers.host || '') && /^application\/json/.test(req.headers['content-type'] || '');
 
-function describeRun({ project, testFilter, location, title, env, updateSnapshots, headed, capture }) {
+function describeRun({ project, testFilter, location, title, env, updateSnapshots, headed, capture, label }) {
     const what = title ? `"${title}"` : location || testFilter || (project ? `all ${project} tests` : 'full regression suite');
     const base = project && (title || location || testFilter) ? `${what} on ${project}` : what;
-    return project && project.startsWith('baseline-') ? `${base} [${updateSnapshots ? 'capture new baseline' : `compare to ${capture ? `capture ${capture}` : 'latest capture'}`}, ${env === 'aws' ? 'AWS' : 'On-Prem'}${headed ? ', browser visible' : ''}]` : base;
+    return project && project.startsWith('baseline-') ? `${base} [${updateSnapshots ? `capture new baseline${label ? ` "${String(label).trim()}"` : ''}` : `compare to ${capture ? `capture ${capture}` : 'latest capture'}`}, ${env === 'aws' ? 'AWS' : 'On-Prem'}${headed ? ', browser visible' : ''}]` : base;
 }
 
 function startRun(body) {
@@ -222,7 +223,7 @@ function startRun(body) {
     const log = fs.createWriteStream(path.join(WORK, 'last-run.log'));
     const child = spawn(process.execPath, args, {
         cwd: ROOT,
-        env: { ...process.env, ...(baselineEnv ? { BASELINE_ENV: baselineEnv, PW_BASELINE_PROJECTS: '1', BASELINE_MODE: updateSnapshots ? 'capture' : 'compare', BASELINE_CAPTURE: !updateSnapshots && capture ? capture : '', BASELINE_LABEL: updateSnapshots && label ? label : '' } : {}), PLAYWRIGHT_HTML_OUTPUT_DIR: report, PLAYWRIGHT_HTML_OPEN: 'never', PLAYWRIGHT_JSON_OUTPUT_NAME: stats, FORCE_COLOR: '0' },
+        env: { ...process.env, ...(baselineEnv ? { BASELINE_ENV: baselineEnv, PW_BASELINE_PROJECTS: '1', BASELINE_MODE: updateSnapshots ? 'capture' : 'compare', BASELINE_CAPTURE: !updateSnapshots && capture ? capture : '', BASELINE_LABEL: updateSnapshots && label ? label.trim() : '' } : {}), PLAYWRIGHT_HTML_OUTPUT_DIR: report, PLAYWRIGHT_HTML_OPEN: 'never', PLAYWRIGHT_JSON_OUTPUT_NAME: stats, FORCE_COLOR: '0' },
     });
     const onData = (chunk) => {
         log.write(chunk);
