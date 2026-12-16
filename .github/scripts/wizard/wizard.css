@@ -51,6 +51,8 @@
 .wz .btn.ghost{border-color:var(--blue);color:var(--blue)}
 .wz .btn.go{background:var(--green);border-color:var(--green);color:#fff}
 .wz .btn.sm{height:40px;padding:0 16px;font-size:14px}
+.wz .cap-list{max-height:420px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding-right:6px}
+.wz .cap-list .cap{flex-shrink:0}
 .wz .cap{border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:4px}
 .wz .cap.latest{background:var(--blue-tint);border-color:var(--blue-line)}
 .wz .cap .top{display:flex;justify-content:space-between;gap:8px;align-items:center}

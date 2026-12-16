@@ -72,7 +72,7 @@ function playwrightArgs({ project, testFilter, location, title, env, updateSnaps
         if (!process.env[`PLAYWRIGHT_${site.toUpperCase()}_BASE_URL`] && !readEnvs()[site].aws) return { error: `No AWS URL is configured for ${site}. Add it under Environment URLs first.` };
     }
     if (env !== undefined && !BASELINE_ENVS.includes(env)) return { error: `env must be one of ${BASELINE_ENVS.join(', ')}.` };
-    if (wizard === true && baseline && !updateSnapshots && env === 'aws' && !wizardGateOpen(project.slice('baseline-'.length))) return { error: `Mark the ${project.slice('baseline-'.length)} migration complete in the Migration wizard before running post validation.` };
+    if (wizard === true && baseline && !updateSnapshots && env === 'aws' && !wizardGateOpen(project.slice('baseline-'.length))) return { error: `Mark the ${project.slice('baseline-'.length)} migration complete under AWS Migration Tests before running post validation.` };
     if (baseline && !updateSnapshots) {
         const site = project.slice('baseline-'.length);
         const found = bdb.withDb(ROOT, (d) => (capture ? bdb.getCapture(d, site, capture) : bdb.latestCapture(d, site)));

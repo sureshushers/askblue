@@ -12,6 +12,7 @@
   var STEP_KEY = 'askblue-wizard-step';
   var NAME_KEY = 'askblue-wizard-name';
   var PENDING_KEY = 'askblue-wizard-after-run';
+  var PLAN_KEY = 'askblue-wizard-plan';
 
   var root = null, onRunStarted = null, onPlanShown = null;
   var S = { plan: 'medical', step: {}, signOpen: false, W: null, caps: {}, results: {}, catalog: [], running: false, check: {}, screen: {}, diff: false, error: '', busy: false };
@@ -111,10 +112,11 @@
         '<p class="muted" style="font-size:13px">The capture is named and dated automatically. You can rename it later from the run history.</p></section>' +
         '<aside class="card aside side" style="gap:16px"><h3>Saved ' + name + ' captures</h3>' +
         (has ? '' : '<div class="empty">No capture yet. Capture the ' + name + ' baseline while the site is still On-Prem.</div>') +
+        (has ? '<div class="cap-list" tabindex="0" role="region" aria-label="Saved ' + name + ' captures">' : '') +
         caps.map(function (c, i) {
           return '<div class="cap ' + (i === 0 ? 'latest' : '') + '"><div class="top"><span style="font-size:14px;font-weight:600">' + esc(capName(c, plan)) + '</span>' + (i === 0 ? '<span class="badge">Latest</span>' : '') + '</div>' +
             '<div class="muted" style="font-size:13px">' + esc(when(c.captured_at)) + ' · On-Prem · ' + c.shot_count + ' pages</div></div>';
-        }).join('') +
+        }).join('') + (has ? '</div>' : '') +
         '<p class="muted" style="font-size:13px;line-height:1.5">Capture as often as you like. You choose which one to compare against in step 3. <a href="/baselines/history" target="_blank" rel="noopener">Captures &amp; comparisons</a></p></aside></div>';
     } else if (cur === 2) {
       var mc = w.migrationConfirmed, chk = S.check[plan];
@@ -183,6 +185,7 @@
     root.innerHTML = html();
     var n = root.querySelector('#wzName');
     if (n && keep.name != null) n.value = keep.name;
+    try { sessionStorage.setItem(PLAN_KEY, S.plan); } catch (e) { }
     if (onPlanShown) onPlanShown(S.plan);
   }
 
@@ -204,7 +207,7 @@
       } catch (e) { }
       draw();
     }).catch(function (e) {
-      root.innerHTML = '<div class="wz"><div class="err" role="alert">The migration wizard needs the local dashboard server (npm run dashboard). ' + esc(e.message) + '</div></div>';
+      root.innerHTML = '<div class="wz"><div class="err" role="alert">AWS Migration Tests needs the local dashboard server (npm run dashboard). ' + esc(e.message) + '</div></div>';
     });
   }
 
@@ -283,6 +286,7 @@
       root = opts.root; onRunStarted = opts.onRunStarted; onPlanShown = opts.onPlanShown;
       root.addEventListener('click', onClick);
       root.addEventListener('change', onChange);
+      try { var kept = sessionStorage.getItem(PLAN_KEY); if (SITES.indexOf(kept) >= 0) S.plan = kept; } catch (e) { }
     },
     show: load,
   };

@@ -447,7 +447,7 @@ const html = `<!doctype html>
       </div>
     </section>
 
-    <section id="wizardPanel" class="hidden" aria-label="Migration wizard"></section>
+    <section id="wizardPanel" class="hidden" aria-label="AWS Migration Tests"></section>
 
     <section id="adminPanel" class="hidden rounded-lg bg-white shadow-sm">
       <div class="px-5 py-4 border-b border-rule"><h2 class="font-display text-lg text-navy">Environment URLs</h2></div>
@@ -497,7 +497,7 @@ const html = `<!doctype html>
                 <option value="aws">AWS</option>
               </select>
             </label>
-            <label class="flex items-center gap-2">
+            <label data-not-in-wizard class="flex items-center gap-2">
               <input id="baselineCapture" type="checkbox" class="rounded border-rule" />
               Capture new baseline (earlier captures are kept)
             </label>
@@ -509,11 +509,11 @@ const html = `<!doctype html>
               </select>
             </label>
           </div>
-          <div class="flex flex-wrap items-center gap-3">
+          <div data-not-in-wizard class="flex flex-wrap items-center gap-3">
             <button id="postValidateBtn" type="button" class="inline-flex items-center justify-center gap-2 rounded-lg bg-navy px-4 py-2 text-sm font-semibold text-white hover:bg-brand disabled:opacity-50 disabled:cursor-not-allowed">&#9654; Run post validation</button>
             <span class="text-xs text-muted">Compares AWS against the capture chosen above (default: the latest On-Prem one). Never changes a capture.</span>
           </div>
-          <p class="text-xs text-muted">Unchecked = compare this environment against the capture chosen above. Capture is On-Prem only and saves a new dated capture.
+          <p data-not-in-wizard class="text-xs text-muted">Unchecked = compare this environment against the capture chosen above. Capture is On-Prem only and saves a new dated capture.
             <a href="/baselines/" target="_blank" rel="noopener" class="ml-2 font-semibold text-brand underline">View baseline screenshots &#8599;</a>
             <a href="/baselines/history" target="_blank" rel="noopener" class="ml-2 font-semibold text-brand underline">Captures &amp; comparisons &#8599;</a></p>
           <p class="text-xs text-muted">Environment URLs, the number of workers and Show browser are set under <a href="#admin" id="adminLink" class="font-semibold text-brand underline">Admin</a>.</p>
@@ -737,6 +737,7 @@ ${siteHistorySections}
     Object.keys(params || {}).forEach(function (k) { if (params[k]) body[k] = params[k]; });
     if (isBaseline(params && params.project)) {
       body.env = postValidation ? 'aws' : document.getElementById('baselineEnv').value;
+      if (site === 'wizard') body.wizard = true; // the server then refuses AWS runs until the migration is marked complete
       var capturing = !postValidation && document.getElementById('baselineCapture').checked;
       if (capturing) {
         body.updateSnapshots = true;
@@ -787,7 +788,7 @@ ${siteHistorySections}
   function loadCaptures() {
     var pick = document.getElementById('baselineCapturePick');
     var keep = pick.value;
-    fetch('/api/baseline/captures?site=' + encodeURIComponent(String(site).replace('baseline-', '')))
+    fetch('/api/baseline/captures?site=' + encodeURIComponent(String(viewSite()).replace('baseline-', '')))
       .then(function (r) { return r.ok ? r.json() : []; })
       .then(function (list) {
         pick.innerHTML = '<option value="">Latest On-Prem capture</option>' + list.map(function (c) {
@@ -914,7 +915,7 @@ ${siteHistorySections}
   document.getElementById('workersSave').addEventListener('click', function () { saveRunSettings('workersMsg'); });
   document.getElementById('headlessSave').addEventListener('click', function () { saveRunSettings('headlessMsg'); });
 
-  var SITES = [['', 'Overview'], ['wizard', 'Migration wizard'], ['medical', 'Medical'], ['dental', 'Dental'], ['vision', 'Vision'],
+  var SITES = [['', 'Overview'], ['wizard', 'AWS Migration Tests'], ['medical', 'Medical'], ['dental', 'Dental'], ['vision', 'Vision'],
     ['baseline-medical', 'Baseline · Medical'], ['baseline-dental', 'Baseline · Dental'], ['baseline-vision', 'Baseline · Vision'],
     ['admin', 'Admin']];
   var isLocal = false; // baseline runs need a local runner (on-prem is not reachable from the hosted dashboard)
@@ -940,7 +941,11 @@ ${siteHistorySections}
       : 'shrink-0 inline-flex items-center gap-1 rounded-md bg-canvas px-2.5 py-1 text-xs font-medium text-navy ring-1 ring-inset ring-rule hover:bg-brand-pale disabled:opacity-60 disabled:cursor-not-allowed', text);
   }
   function siteName(p) { return (SITES.filter(function (s) { return s[0] === p; })[0] || [p, p])[1]; }
-  function inSite(t) { return !site || t.plan === site; }
+  var wizardPlan = null; // the tool selected in AWS Migration Tests, once that page has loaded
+  // The site whose tests are listed: the open page, or in AWS Migration Tests the selected tool's baseline tests.
+  function viewSite() { return site !== 'wizard' ? site : wizardPlan ? 'baseline-' + wizardPlan : ''; }
+  function toolName() { return siteName(site === 'wizard' ? wizardPlan : site); }
+  function inSite(t) { return !viewSite() || t.plan === viewSite(); }
 
   var FUNCTIONAL_SITES = ['medical', 'dental', 'vision'];
   var NAV_OPEN_KEY = 'askblue-dashboard-functional-open';
@@ -1009,19 +1014,38 @@ ${siteHistorySections}
     document.getElementById('pageHead').classList.toggle('hidden', wizard);
     document.getElementById('wizardPanel').classList.toggle('hidden', !wizard);
     if (wizard) window.AskBlueWizard.show();
-    document.getElementById('runSection').classList.toggle('hidden', admin || wizard);
-    document.getElementById('runTestsHeading').textContent = site ? 'Run ' + siteName(site) + ' tests' : 'Run tests';
     Array.prototype.forEach.call(document.querySelectorAll('[data-overview]'), function (e) { e.classList.toggle('hidden', !!site); });
-    document.getElementById('baselineControls').classList.toggle('hidden', !isBaseline(site));
-    if (isBaseline(site)) loadCaptures();
     if (admin) { loadEnvs(); loadSettings(); }
-    Array.prototype.forEach.call(document.querySelectorAll('[data-site-only]'), function (e) { e.classList.toggle('hidden', !site); });
-    showHistory(site);
+    renderRunSection();
+  }
+
+  function renderRunSection() {
+    var view = viewSite(), wizard = site === 'wizard';
+    document.getElementById('runSection').classList.toggle('hidden', site === 'admin' || (wizard && !view));
+    document.getElementById('runTestsHeading').textContent = !view ? 'Run tests' : 'Run ' + toolName() + ' tests';
+    document.getElementById('baselineControls').classList.toggle('hidden', !isBaseline(view));
+    Array.prototype.forEach.call(document.querySelectorAll('[data-not-in-wizard]'), function (e) { e.classList.toggle('hidden', wizard); });
+    // A capture ticked on a Baseline page must not carry over to runs started from the wizard, where the box is hidden.
+    if (wizard) { document.getElementById('baselineCapture').checked = false; syncCapture(); }
+    if (isBaseline(view)) loadCaptures();
+    Array.prototype.forEach.call(document.querySelectorAll('[data-site-only]'), function (e) { e.classList.toggle('hidden', !view); });
+    showHistory(view);
+  }
+
+  function showWizardPlan(plan) {
+    if (site !== 'wizard') return; // the wizard finished loading after another page was opened
+    if (plan !== wizardPlan) {
+      wizardPlan = plan;
+      document.getElementById('testSearch').value = '';
+      document.getElementById('baselineCapturePick').value = '';
+    }
+    renderRunSection(); renderGroups(); renderList();
   }
 
   function renderGroups() {
+    var site = viewSite();
     var runAll = document.getElementById('runAllBtn');
-    runAll.innerHTML = site ? '▶ Run all ' + siteName(site) + ' tests' : '▶ Run full regression suite';
+    runAll.innerHTML = site ? '▶ Run all ' + toolName() + ' tests' : '▶ Run full regression suite';
     var chips = document.getElementById('groupChips');
     chips.innerHTML = '';
     var counts = {};
@@ -1049,7 +1073,7 @@ ${siteHistorySections}
     var q = document.getElementById('testSearch').value.trim().toLowerCase();
     var menu = document.getElementById('testMenu');
     menu.innerHTML = '';
-    if (!site) { updateRunIcons(); return; } // the Overview has no test list
+    if (!viewSite()) { updateRunIcons(); return; } // the Overview has no test list
     var shown = catalog.filter(function (t) {
       return inSite(t) && (!q || (t.title + ' ' + t.describe + ' ' + t.tags.join(' ') + ' ' + t.file).toLowerCase().indexOf(q) >= 0);
     });
@@ -1261,7 +1285,7 @@ ${siteHistorySections}
       })
       .catch(function () { toast('Could not rename the run.', false); });
   });
-  window.AskBlueWizard.init({ root: document.getElementById('wizardPanel'), onRunStarted: pollLocalStatus, onPlanShown: function (plan) { if (site === 'wizard') showHistory('baseline-' + plan); } });
+  window.AskBlueWizard.init({ root: document.getElementById('wizardPanel'), onRunStarted: pollLocalStatus, onPlanShown: showWizardPlan });
   document.getElementById('adminLink').addEventListener('click', function (e) {
     e.preventDefault();
     site = 'admin';
@@ -1273,7 +1297,7 @@ ${siteHistorySections}
     triggerRun({ project: site, postValidation: true }, this, 'post validation (AWS compare) on ' + siteName(site));
   });
   document.getElementById('runAllBtn').addEventListener('click', function () {
-    triggerRun({ project: site }, this, site ? 'all ' + siteName(site) + ' tests' : 'full regression suite');
+    triggerRun({ project: viewSite() }, this, viewSite() ? 'all ' + siteName(viewSite()) + ' tests' : 'full regression suite');
   });
   document.getElementById('testSearch').addEventListener('input', renderList);
 
