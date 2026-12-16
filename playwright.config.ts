@@ -53,7 +53,7 @@ export default defineConfig({
   workers: process.env.CI ? 3 : undefined,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
   /* CI runs tests in shards and merges the per-shard "blob" reports into one HTML report afterwards. */
-  reporter: process.env.CI ? 'blob' : [['html'], ['./utils/collapse-steps-reporter.js'], ['./utils/baseline-db-reporter.js']],
+  reporter: process.env.CI ? 'blob' : [['./utils/baseline-db-reporter.js'], ['html'], ['./utils/collapse-steps-reporter.js']],
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Traces: every test locally, failing tests only on CI. See https://playwright.dev/docs/trace-viewer */

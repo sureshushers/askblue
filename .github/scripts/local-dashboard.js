@@ -70,7 +70,7 @@ function buildCatalog() {
 
 /** Turns a dashboard request into Playwright arguments, or returns an error message. */
 function playwrightArgs({ project, testFilter, location, title, env, updateSnapshots, headed, capture, label }) {
-    const args = [PLAYWRIGHT_CLI, 'test', `--reporter=list,html,json,./utils/collapse-steps-reporter.js${project && project.startsWith('baseline-') ? ',./utils/baseline-db-reporter.js' : ''}`];
+    const args = [PLAYWRIGHT_CLI, 'test', `--reporter=${project && project.startsWith('baseline-') ? './utils/baseline-db-reporter.js,' : ''}list,html,json,./utils/collapse-steps-reporter.js`];
     if (project) {
         if (!PROJECTS.includes(project)) return { error: `project must be one of ${PROJECTS.join(', ')}.` };
         args.push(`--project=${project}`);
