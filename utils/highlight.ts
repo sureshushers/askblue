@@ -1,10 +1,5 @@
 import type { Page } from "@playwright/test";
 
-/**
- * Draws a red rectangle around every area where two PNGs differ, on copies of both, so the same spot can be found on each
- * side of a side-by-side view. Returns no boxes (and no marked images) when they match; the diff picture is always returned. The work runs on a canvas in the given
- * blank page, so no image library is needed.
- */
 export async function highlightMismatch(blank: Page, expected: Buffer, actual: Buffer) {
     const out = await blank.evaluate(async ([a, b]) => {
         const load = (data: string) => new Promise<HTMLImageElement>((resolve, reject) => {
@@ -24,7 +19,6 @@ export async function highlightMismatch(blank: Page, expected: Buffer, actual: B
         });
         const [x, y] = canvases.map(c => c.ctx.getImageData(0, 0, width, height).data);
 
-        // Count differing pixels per cell. Faint differences (font smoothing) are ignored; an area only one image has counts.
         const CELL = 16, TOLERANCE = 50, MIN_PIXELS = 8;
         const cols = Math.ceil(width / CELL), rows = Math.ceil(height / CELL);
         const count = new Uint32Array(cols * rows);
@@ -34,7 +28,6 @@ export async function highlightMismatch(blank: Page, expected: Buffer, actual: B
                 count[Math.floor(p / width / CELL) * cols + Math.floor((p % width) / CELL)]++;
         }
 
-        // Join neighbouring cells (bridging one-cell gaps) into one box each.
         const seen = new Uint8Array(cols * rows);
         const boxes: { x: number; y: number; width: number; height: number }[] = [];
         for (let start = 0; start < count.length; start++) {
@@ -52,13 +45,11 @@ export async function highlightMismatch(blank: Page, expected: Buffer, actual: B
                         if (!seen[n] && count[n] >= MIN_PIXELS) { seen[n] = 1; stack.push(n); }
                     }
             }
-            const PAD = 6; // keeps the outline off the content it surrounds
+            const PAD = 6;
             const bx = Math.max(0, left * CELL - PAD), by = Math.max(0, top * CELL - PAD);
             boxes.push({ x: bx, y: by, width: Math.min(width, (right + 1) * CELL + PAD) - bx, height: Math.min(height, (bottom + 1) * CELL + PAD) - by });
         }
 
-        // Diff picture (what Playwright's own report calls "diff"): the current page faded out, differing pixels in red. The report's
-        // Slider tab only renders when a diff image is attached, so this is always produced, whether or not anything differs.
         const diffCanvas = Object.assign(document.createElement('canvas'), { width, height });
         const diffCtx = diffCanvas.getContext('2d')!;
         const diffData = diffCtx.createImageData(width, height);
@@ -77,7 +68,6 @@ export async function highlightMismatch(blank: Page, expected: Buffer, actual: B
         for (const { ctx } of canvases) {
             ctx.strokeStyle = '#ff0000';
             ctx.lineWidth = 4;
-            // Keep the whole outline inside the image, so boxes touching an edge stay visible.
             for (const box of boxes) ctx.strokeRect(box.x + 2, box.y + 2, Math.max(1, box.width - 4), Math.max(1, box.height - 4));
         }
         return { boxes, images: canvases.map(c => c.canvas.toDataURL('image/png').split(',')[1]), diff };

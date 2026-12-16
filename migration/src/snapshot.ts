@@ -55,14 +55,13 @@ function classify(url: string): LinkClass {
   return 'external';
 }
 
-/** Flags worth surfacing for a lift-and-shift: hardcoded IPs / internal hosts, mixed content. */
 function linkFlags(url: string, tag: string, pageUrl: string): string[] {
   const flags: string[] = [];
   try {
     const u = new URL(url);
     if (/^\d{1,3}(\.\d{1,3}){3}$/.test(u.hostname) || /(\.local|\.internal|\.corp|localhost)$/.test(u.hostname)) flags.push('hardcoded-host');
     if (u.protocol === 'http:' && pageUrl.startsWith('https:') && tag !== 'a') flags.push('mixed-content');
-  } catch { /* ignore */ }
+  } catch { }
   return flags;
 }
 
@@ -82,12 +81,11 @@ function attachListeners(page: Page): Listeners {
     if (rt !== 'xhr' && rt !== 'fetch') return;
     pending.push((async () => {
       let shape: any;
-      try { shape = jsonShape(await r.json()); } catch { /* not JSON */ }
+      try { shape = jsonShape(await r.json()); } catch { }
       apiCalls.push({ url: r.url(), method: r.request().method(), status: r.status(), shape });
     })());
   });
   return {
-    // Returns what was seen since the last drain, so each wizard step gets its own console/network record.
     drain: async () => {
       await Promise.allSettled(pending);
       const out = { consoleErrors, failedRequests,
@@ -98,7 +96,6 @@ function attachListeners(page: Page): Listeners {
   };
 }
 
-/** Records the current state of an already-loaded page: text, hashes, links, screenshot, console/network. */
 async function captureState(page: Page, listeners: Listeners, record: any, slugBase: string, withTiming: boolean) {
   let links: RawLink[] = [];
   try {
@@ -110,7 +107,7 @@ async function captureState(page: Page, listeners: Listeners, record: any, slugB
         .filter(t => !['SCRIPT', 'STYLE', 'NOSCRIPT', 'IFRAME', 'LINK'].includes(t)).join('>'));
     record.text = text;
     record.textHash = sha1(text);
-    record.domHash = sha1(tagString); // tag structure only: element ids are generated and change run to run
+    record.domHash = sha1(tagString);
     if (withTiming) {
       record.timing = await page.evaluate(() => {
         const n = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
@@ -165,16 +162,14 @@ async function capturePage(context: BrowserContext, url: string, depth: number) 
   return result;
 }
 
-/** Walks one wizard variant: reset to the base URL, run each step, capture the state it lands on. */
 async function captureFlowVariant(browser: Browser, variant: Variant) {
-  // Fresh context per variant so saved answers/cookies from one path cannot skip steps in the next.
   const ctx = await browser.newContext({ viewport: { width: 1500, height: 1200 }, ignoreHTTPSErrors: true });
   const page = await ctx.newPage();
   page.setDefaultTimeout(15000);
   const listeners = attachListeners(page);
   const states: { record: any; links: RawLink[] }[] = [];
   await page.goto(cfg.baseUrl, { waitUntil: 'networkidle', timeout: 45000 });
-  await listeners.drain(); // the start page itself is captured by the crawl
+  await listeners.drain();
   for (const [i, step] of variant.steps.entries()) {
     const record: any = { kind: 'flow-state', variant: variant.name, step: step.name, order: i + 1,
       url: `${cfg.baseUrl}#flow:${variant.name}:${step.name}`, depth: null, status: null, finalUrl: null, redirectChain: [], headers: {}, title: '', error: null };
@@ -189,17 +184,16 @@ async function captureFlowVariant(browser: Browser, variant: Variant) {
       record.error = `step failed: ${String(e.message ?? e).split('\n')[0]}`;
       Object.assign(record, await listeners.drain());
       try { record.screenshot = `screenshots/flow_${variant.name}_${String(i + 1).padStart(2, '0')}_${step.name}-FAILED.png`;
-        await page.screenshot({ path: path.join(outDir, record.screenshot), fullPage: true }); } catch { /* ignore */ }
+        await page.screenshot({ path: path.join(outDir, record.screenshot), fullPage: true }); } catch { }
       console.log(`ERROR ${record.error}`);
       states.push({ record, links: [] });
-      break; // later steps depend on this one
+      break;
     }
   }
   await ctx.close();
   return states;
 }
 
-/** One request chain with manual redirects; HEAD first, GET fallback (some WAFs 503 on HEAD). */
 async function checkUrl(context: BrowserContext, url: string, deep: boolean) {
   const result: any = { url, finalUrl: url, status: null, redirects: 0, chain: [], ms: 0, contentType: '', result: 'ok', error: '' };
   const t0 = Date.now();
@@ -295,13 +289,11 @@ async function infraChecks(homeHeaders: Record<string, string>) {
   const browser = await chromium.launch({ channel: 'chrome', headless: !args.headed, args: launchArgs });
   const context = await browser.newContext({ viewport: { width: 1500, height: 1200 }, ignoreHTTPSErrors: true });
 
-  // ---- crawl ----
   const norm = (u: string) => { const x = new URL(stripHash(u)); return x.toString(); };
   const queue: { url: string; depth: number }[] = cfg.seeds.map(s => ({ url: norm(new URL(s, cfg.baseUrl).toString()), depth: 0 }));
   const seen = new Set(queue.map(q => q.url));
   const pages: any[] = [];
   const allLinks: any[] = [];
-  /** Adds a state's links to the inventory; crawl pages also queue their own-host links. */
   const ingestLinks = (record: any, links: RawLink[], depth: number, enqueue: boolean) => {
     const source = record.kind === 'flow-state' ? record.url : record.finalUrl ?? record.url;
     for (const l of links) {
@@ -314,7 +306,7 @@ async function infraChecks(homeHeaders: Record<string, string>) {
           if (cfg.crawlHosts.includes(new URL(n).hostname) && !seen.has(n) && !/\.(pdf|docx?|xlsx?|zip|png|jpe?g|gif)$/i.test(new URL(n).pathname)) {
             seen.add(n); queue.push({ url: n, depth: depth + 1 });
           }
-        } catch { /* bad url */ }
+        } catch { }
       }
     }
   };
@@ -328,7 +320,6 @@ async function infraChecks(homeHeaders: Record<string, string>) {
   }
   if (queue.length) console.log(`Page cap (${cfg.maxPages}) reached; ${queue.length} URLs not crawled.`);
 
-  // ---- wizard flows ----
   if (!args['no-flows'] && flows[siteName]) {
     for (const variant of flows[siteName]()) {
       for (const st of await captureFlowVariant(browser, variant)) {
@@ -338,7 +329,6 @@ async function infraChecks(homeHeaders: Record<string, string>) {
     }
   }
 
-  // ---- link validation (own + bcbsa only; other third parties are recorded, not requested) ----
   const targets = new Map<string, { deep: boolean }>();
   for (const l of allLinks) {
     if (l.class === 'own' || l.class === 'bcbsa') {
@@ -369,12 +359,10 @@ async function infraChecks(homeHeaders: Record<string, string>) {
   }
   const brokenRows = [...brokenByTarget.values()].map(e => ({ ...e, sources: [...e.sources].join(' | ') }));
 
-  // ---- infra ----
   const home = pages.find(p => !p.error);
   const infra = await infraChecks(home?.headers ?? {});
   await browser.close();
 
-  // ---- write ----
   writeJson('sitemap.json', { baseUrl: cfg.baseUrl, crawledAt: started.toISOString(), pages: pages.map(p => ({ kind: p.kind, variant: p.variant, step: p.step, url: p.url, finalUrl: p.finalUrl, depth: p.depth, status: p.status })), uncrawled: queue.map(q => q.url) });
   writeJson('pages.json', pages);
   writeJson('bcbsa-handoffs.json', bcbsaLinks);

@@ -1,12 +1,6 @@
 import { type Page, type Locator, expect } from "@playwright/test";
 import { BasePage } from "../base.page"
 
-/**
- * Top progress bar / step navigation, shared by the Medical, Dental and Vision sites.
- * Each step is a plain <li> whose class reflects its state: "active-step",
- * "finished-step" or "disabled-step". A #mobile-nav copy exists in the DOM, and the
- * Vision summary has a plan-comparison <nav>, so scope to the desktop step bar.
- */
 export class ProgressBarSection extends BasePage {
 
     readonly nav: Locator;

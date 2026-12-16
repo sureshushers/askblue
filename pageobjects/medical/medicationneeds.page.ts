@@ -2,10 +2,6 @@ import { type Page, type Locator, expect } from "@playwright/test";
 import { BasePage } from "../base.page"
 import content from "../../test-data/medical.content.json"
 
-/**
- * Medication Needs page (nav tab: "Prescriptions") - follows the Upcoming
- * Care page in the recommendation flow.
- */
 export class MedicationNeedsPage extends BasePage {
 
     readonly txtHeader: Locator;
@@ -28,7 +24,6 @@ export class MedicationNeedsPage extends BasePage {
 
         this.txtDrugPreferenceQuestion = page.getByText(content.medicationNeeds.drugPreferenceQuestion);
         this.rdoBrandNameDrugs = page.getByRole('radio', { name: content.medicationNeeds.brandNameDrugs });
-        // Self+1/Family coverage switches "I prefer" to "We prefer" and rewords the specialty answers.
         this.rdoGenericDrugs = page.getByRole('radio', { name: /prefer to use generic drugs/ });
 
         this.txtSpecialtyDrugsQuestion = page.getByText(content.medicationNeeds.specialtyDrugsQuestion);

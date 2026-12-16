@@ -7,7 +7,6 @@ export class AboutYouPage extends BasePage {
     readonly txtHeader: Locator;
     readonly txtSubHeader: Locator;
 
-    //Employment status
     readonly rdoFederalEmployee: Locator;
     readonly rdoRetiredFederalEmployee: Locator;
     readonly rdoUspsEmployee: Locator;
@@ -15,12 +14,10 @@ export class AboutYouPage extends BasePage {
     readonly rdoRetiredUniformedServiceMember: Locator;
     readonly rdoNoneOfTheAbove: Locator;
 
-    //ZIP Code
     readonly txtZipCodeQuestion: Locator;
     readonly txtZipCode: Locator;
     readonly chkDoNotLiveInUS: Locator;
 
-    //Who needs dental coverage
     readonly txtCoverageQuestion: Locator;
     readonly rdoSelfOnly: Locator;
     readonly rdoSelfAndOne: Locator;
@@ -44,7 +41,6 @@ export class AboutYouPage extends BasePage {
         this.rdoNoneOfTheAbove = page.getByRole('radio', { name: content.aboutYou.employmentStatus.noneOfTheAbove });
 
         this.txtZipCodeQuestion = page.getByText(content.aboutYou.zipCode.question);
-        // Single ZIP text input on this page.
         this.txtZipCode = page.getByRole('textbox').describe('ZIP Code');
         this.chkDoNotLiveInUS = page.getByRole('checkbox', { name: content.aboutYou.zipCode.doNotLiveInUS });
 
@@ -65,7 +61,6 @@ export class AboutYouPage extends BasePage {
         await this.selectRadio(this.rdoSelfOnly);
     }
 
-    /** zipCode null ticks "I do not live in the U.S." instead of entering a ZIP. */
     async answerAsFederalEmployee(zipCode: string | null, coverage: 'selfOnly' | 'selfAndOne' | 'family') {
         await this.selectRadio(this.rdoFederalEmployee);
         if (zipCode === null) await this.click(this.chkDoNotLiveInUS);
@@ -90,8 +85,6 @@ export class AboutYouPage extends BasePage {
         await expect.soft(this.rdoRetiredUniformedServiceMember, 'Retired uniformed service member radio should be visible and enabled.').toBeVisible();
         await expect.soft(this.rdoNoneOfTheAbove, '"None of the above" radio should be visible and enabled.').toBeVisible();
 
-        // The ZIP Code and coverage questions only render once an employment
-        // status is selected (progressive disclosure), so select one first.
         await this.selectRadio(this.rdoFederalEmployee);
 
         await expect.soft(this.txtZipCodeQuestion, 'ZIP Code question text check').toBeVisible();

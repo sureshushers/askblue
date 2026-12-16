@@ -9,24 +9,6 @@ import {
     expectPdfTable, expectPdfOrder, pdfBestMatches,
 } from "../../utils/design"
 
-/**
- * DSN-42: the downloaded results PDF vs the Figma "Print PDF" frames, one test per frame
- * (plan x member type x Open/Closed Season). Expected content: test-data/design2027/pdf/medical.json.
- * Premiums and enrollment codes come from test-data/medical.rates.json (the design shows
- * $XXX.XX and wrong codes - see designDefects in the data file).
- *
- * Live (default): runs the flow for the frame, downloads the PDF and checks it. Only frames
- * for the current season run, since the site shows Open or Closed Season content by date.
- *
- * Files: set PDF_DESIGN_DIR to check PDFs you already have instead, e.g. ones exported from
- * staging. Each frame looks for <PDF_DESIGN_DIR>/medical/<frame>.pdf, e.g.
- * "Basic_Retired PSHB_CLOSED.pdf"; frames without a file are skipped.
- *
- *   npx playwright test --project=medical --grep @DesignPdf
- *   PDF_DESIGN_DIR=./pdfs npx playwright test --project=medical --grep @DesignPdf
- */
-
-// Design tests are paused for now - they all show as skipped. Set RUN_DESIGN_TESTS=1 to run them.
 test.skip(!process.env.RUN_DESIGN_TESTS, 'Design tests are paused (set RUN_DESIGN_TESTS=1 to run them)');
 
 type Rates = Record<string, Record<string, Record<string, { code: string; biweekly: string }>>>;

@@ -15,8 +15,6 @@ export class IntroPage extends BasePage {
     readonly txtConfidentialMessage;
     readonly lnkFEPVideo;
 
-    //Not a member locators.
-
     readonly txtHeroHeader;
 
     readonly txtHeadLineNonMember;
@@ -34,7 +32,6 @@ export class IntroPage extends BasePage {
         this.txtThankYouTextMember = page.getByText(content.intro.member.thankYou);
         this.txtInstructionMember = page.getByText(content.intro.member.instruction);
         this.txtConfidentialMessage = page.getByText(content.intro.confidentialMessage)
-        //Non Member texts
         this.txtHeadLineNonMember = page.getByRole('heading', { name: content.intro.nonMember.heroHeader });
         this.txtThankYouTextNonMember = page.getByText(content.intro.nonMember.thankYou);
         this.txtInstructionNonMember = page.getByText(content.intro.nonMember.instruction);

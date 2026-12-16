@@ -2,7 +2,6 @@ import {test} from "../../fixtures/medical.fixture"
 import { AboutYouSection } from "../../pageobjects/medical/aboutyou.section";
 
 test('Welcome Page Certification',{tag:'@WelcomePage'},async ({welcomePage, footerSection }) => {
-  // await welcomePage.assertHeaderSection();
   await welcomePage.assertHeroHeader();
   await welcomePage.assertAreYouAMemberQuestionVerbiage();
   await welcomePage.assertUserControls();
@@ -35,7 +34,6 @@ test('Intro Page - Non Member Certification',  {tag: '@IntroPage-NonMember'}, as
 
 test('AboutYou Page- Header & Footer Validation for an existing member.', {tag: '@AboutYouPageHeader'}, async({aboutyouPageMember, footerSection})=>{
   
-  // await aboutyouPageMember.getAllPageDetails();
   await aboutyouPageMember;
   await aboutyouPageMember.assertEyeBrow();
   await aboutyouPageMember.assertHeroHeader();

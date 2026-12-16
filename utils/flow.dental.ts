@@ -8,13 +8,8 @@ import { OrthodonticsPage } from "../pageobjects/dental/orthodontics.page";
 import { resetSession } from "./design";
 
 export type DentalPlan = 'standardOption' | 'highOption';
-const ZIP_CODE = '22202'; // the repo's test ZIP (tests/dental/logic.spec.ts)
+const ZIP_CODE = '22202';
 
-/**
- * Walks the Dental flow to the Summary as a federal employee, Self Only.
- * Standard = no triggers; High = "Periodontal / root canal services" on Future Needs (one isolated trigger, as in logic.spec.ts).
- * `onPage` is called on each page before it is answered.
- */
 export async function toDentalSummary(page: Page, plan: DentalPlan, onPage?: (name: string) => Promise<void>) {
     const at = async (name: string) => { await onPage?.(name); };
     const welcome = new WelcomePage(page), aboutYou = new AboutYouPage(page), future = new FutureNeedsPage(page);

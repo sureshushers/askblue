@@ -18,7 +18,6 @@ function dentalVariants(): Variant[] {
     const labels = [c.dentalCosts.scale.stronglyDisagree, c.dentalCosts.scale.disagree, c.dentalCosts.scale.moderatelyDisagree,
       c.dentalCosts.scale.neutral, c.dentalCosts.scale.slightlyAgree, c.dentalCosts.scale.agree, c.dentalCosts.scale.stronglyAgree];
     const group = page.locator('legend', { hasText: legend }).locator('xpath=following-sibling::*[1]');
-    // Self Only words the scale points; Self+1/Family number them 1-7.
     return group.getByRole('radio', { name: labels[score - 1], exact: true }).or(group.getByRole('radio', { name: String(score), exact: true }));
   };
   const higher = /rather pay a higher premium to cover any unexpected dental needs/;
@@ -47,8 +46,6 @@ function dentalVariants(): Variant[] {
     { name: 'results', run: async p => { await radio(p, c.orthodontics.lowerPremium); await next(p); await awaitResults(p); } },
   ];
 
-  // Second path through the wizard so the recommendation/rates states for a different coverage
-  // tier and different answers are in the baseline too.
   const familyHigh: Step[] = [
     { name: 'intro-member', run: p => p.getByRole('button', { name: c.welcome.planButtons.member }).click() },
     { name: 'about-you', run: getStarted },
@@ -88,7 +85,6 @@ function visionVariants(): Variant[] {
   const scale = (page: Page, score: number) => {
     const s = c.visionCosts.scale;
     const labels = [s.stronglyDisagree, s.disagree, s.moderatelyDisagree, s.neutral, s.slightlyAgree, s.agree, s.stronglyAgree];
-    // Self Only words the scale points; Self+1/Family number them 1-7.
     return page.getByRole('radio', { name: labels[score - 1], exact: true }).or(page.getByRole('radio', { name: String(score), exact: true }));
   };
   const awaitResults = (page: Page) => page.getByText('Bi-weekly').first().waitFor({ timeout: 20000 }).catch(() => {});
@@ -116,7 +112,6 @@ function visionVariants(): Variant[] {
     { name: 'results', run: async p => { await scale(p, 1).click(); await next(p); await awaitResults(p); } },
   ];
 
-  // Family coverage with every future need ticked, so the higher-tier questions and results show up.
   const familyHigher: Step[] = [
     intro, aboutYou,
     { name: 'future-needs', run: async p => {
@@ -159,7 +154,6 @@ function medicalVariants(): Variant[] {
   const exact = (t: string) => new RegExp(`^${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`);
   const next = (page: Page) => page.getByRole('button', { name: c.common.nextButton }).click();
   const radio = (page: Page, name: string | RegExp) => page.getByRole('radio', { name }).check();
-  // Welcome options are clickable divs matched by their exact text, then "Continue".
   const welcomeChoice = (text: string) => async (p: Page) => {
     await p.locator('div').filter({ hasText: exact(text) }).click();
     await p.getByRole('button', { name: c.welcome.continueButton }).click();
@@ -174,7 +168,6 @@ function medicalVariants(): Variant[] {
     { name: 'health-needs', run: async p => {
         await radio(p, w.program === 'pshb' ? c.aboutYou.program.pshb : c.aboutYou.program.fehb);
         await radio(p, w.employed ? c.aboutYou.employmentStatus.employed : c.aboutYou.employmentStatus.retired);
-        // Federal employees get an agency question; the design's example is Department of Energy.
         const agency = p.getByRole('radio', { name: c.aboutYou.agency.departmentOfEnergy });
         if (await agency.isVisible()) await agency.check();
         await radio(p, c.aboutYou.coverage.selfAndOne);

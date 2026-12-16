@@ -2,12 +2,6 @@ import { type Page, type Locator, expect } from "@playwright/test";
 import { BasePage } from "../base.page"
 import content from "../../test-data/dental.content.json";
 
-/**
- * Future Needs page - drives the first High Option trigger in the AskBlue Dental
- * logic: selecting "Periodontal..." or "Root canals..." here upgrades the
- * recommendation from Standard Option to High Option (all other trigger
- * conditions live on the Dental Costs and Orthodontics pages).
- */
 export class FutureNeedsPage extends BasePage {
 
     readonly txtHeader: Locator;

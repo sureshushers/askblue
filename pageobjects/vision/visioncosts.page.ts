@@ -2,13 +2,6 @@ import { type Page, type Locator, expect } from "@playwright/test";
 import { BasePage } from "../base.page"
 import content from "../../test-data/vision.content.json";
 
-/**
- * Vision Costs page - a single 1-7 agree/disagree scale question (unlike
- * Dental, which has two on the same page, so no legend-scoping is needed here -
- * just exact:true, since "Agree" is a substring of "Disagree"/"Strongly
- * Disagree"/"Strongly Agree" and would otherwise match multiple score buttons).
- * A score of 6 or 7 is the fourth and final High Option trigger.
- */
 export class VisionCostsPage extends BasePage {
 
     readonly txtHeader: Locator;
@@ -27,7 +20,6 @@ export class VisionCostsPage extends BasePage {
     }
 
     async selectHigherPremiumForUnexpectedNeeds(score: 1 | 2 | 3 | 4 | 5 | 6 | 7) {
-        // Self Only names the scale points ("Strongly Disagree"...); Self+1/Family names them "1"-"7".
         await this.selectRadio(this.page.getByRole('radio', { name: this.scaleLabel(score), exact: true })
             .or(this.page.getByRole('radio', { name: String(score), exact: true })));
     }

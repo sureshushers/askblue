@@ -31,7 +31,6 @@ type AskBlueFixtures = {
 
 export const test = base.extend<AskBlueFixtures>({
     welcomePage: async({page}, use)=>{
-        //Setup the welcome page fixture
         const welcomePage = new WelcomePage(page);
         await welcomePage.__init__();
         use(welcomePage);
@@ -42,10 +41,8 @@ export const test = base.extend<AskBlueFixtures>({
     },
 
     footerSection:async({page}, use)=>{
-        //Setup the footer section
         const footerSection = new FooterSection(page);
         use(footerSection)
-        // page.close();
     },
 
     aboutyouPageMember: async({page}, use)=>{
@@ -56,7 +53,6 @@ export const test = base.extend<AskBlueFixtures>({
         await welcomePage.navigateToNextPage(true)
         await introPage.navigateToNextPage();
         await use(aboutyouPage);
-        // await welcomePage.goto();
     },
 
     aboutyouPageNonMember: async({page}, use)=>{

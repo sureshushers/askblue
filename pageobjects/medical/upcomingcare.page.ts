@@ -2,10 +2,6 @@ import { type Page, type Locator, expect } from "@playwright/test";
 import { BasePage } from "../base.page"
 import content from "../../test-data/medical.content.json"
 
-/**
- * Upcoming Care page (nav tab: "Future Needs") - follows the Health Needs page
- * in the recommendation flow.
- */
 export class UpcomingCarePage extends BasePage {
 
     readonly txtHeader: Locator;
@@ -31,7 +27,6 @@ export class UpcomingCarePage extends BasePage {
 
         this.txtSeeingSpecialistQuestion = page.getByText(content.upcomingCare.seeingSpecialistQuestion);
         this.rdoSeeingSpecialist = page.getByRole('radio', { name: content.upcomingCare.seeingSpecialistYes });
-        // Self+1/Family coverage rewords every answer, but "No" is always the last option in its group.
         this.rdoSeeingSpecialistNo = page.getByRole('radiogroup', { name: /more than 10 times/ }).getByRole('radio').last();
 
         this.txtUpcomingProcedureQuestion = page.getByText(content.upcomingCare.upcomingProcedureQuestion);
@@ -39,8 +34,6 @@ export class UpcomingCarePage extends BasePage {
         this.rdoUpcomingProcedureNo = page.getByRole('radiogroup', { name: /surger/ }).getByRole('radio').last();
 
         this.txtGivingBirthQuestion = page.getByText(content.upcomingCare.givingBirthQuestion);
-        // Two variants exist ("in the next year." vs "...and plan on using Assisted
-        // Reproductive Technology"); the plain substring matches both, so pin the exact text.
         this.rdoGivingBirth = page.getByRole('radio', { name: content.upcomingCare.givingBirth });
         this.rdoGivingBirthART = page.getByRole('radio', { name: content.upcomingCare.givingBirthART });
         this.rdoGivingBirthNo = page.getByRole('radiogroup', { name: /giv(e|ing) birth/ }).getByRole('radio').last();

@@ -2,24 +2,6 @@ import { test, expect } from "../../fixtures/vision.fixture"
 import content from "../../test-data/vision.content.json"
 import { GOOD_NEWS_CASES, expectGoodNews } from "../../utils/goodnews.vision"
 
-/**
- * AskBlue Vision recommendation logic (per the plan-finder logic document):
- *
- *   Everyone starts at Standard Option. It's upgraded to High Option if ANY of:
- *     1. "Specialty contact lenses" or "Specialty lens treatments..." is selected
- *        on Future Needs
- *     2. "A plan with lower copays..." is selected for the specialty-lens-treatment
- *        preference (Frames & Lenses)
- *     3. "A plan with an allowance and discounts..." is selected for the
- *        specialty-contact-lens preference (Contact Lenses)
- *     4. 6 or 7 ("Agree"/"Strongly Agree") on "I would rather pay a higher
- *        premium to cover any unexpected vision needs" (Vision Costs)
- *
- * Each High Option test below isolates exactly ONE trigger and keeps every other
- * answer at its non-triggering baseline, to verify each OR-branch independently
- * rather than only ever exercising them in combination.
- */
-
 test('Recommendation Flow - Standard Option, no High Option triggers met', { tag: '@RecommendationFlow' }, async ({
     aboutYouPageMember,
     futureNeedsPage,
@@ -160,7 +142,6 @@ test('Recommendation Flow - High Option, strongly agrees on paying more for unex
     await resultsPage.assertRecommendedPlan(content.recommendation.highOption);
 });
 
-// "Good News!" eligibility (cases and checks in utils/goodnews.vision.ts, also run by the baseline suite).
 for (const { member, radio, offersDental, title } of GOOD_NEWS_CASES) {
     test(`Good News - ${member} ${title}`, { tag: '@Eligibility' }, async ({
         aboutYouPageMember, futureNeedsPage, framesAndLensesPage, contactLensesPage, visionCostsPage, resultsPage,

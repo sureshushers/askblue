@@ -2,15 +2,6 @@ import { type Page, type Locator, expect } from "@playwright/test";
 import { BasePage } from "../base.page"
 import content from "../../test-data/vision.content.json";
 
-/**
- * Contact Lenses page - the plain contact-lens-preference question is NOT part
- * of the AskBlue Vision recommendation logic (any answer keeps the baseline).
- * Selecting "A plan with an allowance and discounts..." for the specialty
- * contact lens preference is the third High Option trigger.
- *
- * Same "Not applicable" collision as Frames & Lenses - scoped the same way,
- * through getByRole('group', ...) keyed off each fieldset's legend.
- */
 export class ContactLensesPage extends BasePage {
 
     readonly txtHeader: Locator;
@@ -35,7 +26,6 @@ export class ContactLensesPage extends BasePage {
         this.txtSpecialtyContactLensQuestion = page.getByText(content.contactLenses.specialtyContactLensPreference.question);
         this.txtGlossaryHeading = page.getByRole('heading', { name: content.contactLenses.glossary.heading });
 
-        // Self+1/Family coverage asks "would you and your family prefer?", so match the shared start of each question.
         const contactLensGroup = page.getByRole('group', { name: /plan options for contact lenses/ });
         this.rdoLowerAllowanceLowerPremium = contactLensGroup.getByRole('radio', { name: content.contactLenses.contactLensPreference.lowerAllowanceLowerPremium });
         this.rdoHigherAllowanceHigherPremium = contactLensGroup.getByRole('radio', { name: content.contactLenses.contactLensPreference.higherAllowanceHigherPremium });

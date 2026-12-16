@@ -9,12 +9,10 @@ export class AboutYouSection extends BasePage {
     readonly txtHeader2:Locator;
     readonly txtHeader3:Locator;
 
-    //Program question (new as of this refresh - FEHB vs PSHB)
     readonly txtProgram: Locator;
     readonly rdoFederalEmployeesHealth: Locator;
     readonly rdoPostalServiceHealth: Locator;
 
-    //Question 1 - Employment status
     readonly txtEmploymentStatus:Locator;
     readonly txtEmployed: Locator;
     readonly rdoEmployed:Locator
@@ -22,7 +20,6 @@ export class AboutYouSection extends BasePage {
     readonly rdoRetired:Locator
 
 
-    //Question 2 - Agency
     readonly txtAgency:Locator;
     readonly txtDepartmentOfDefense: Locator;
     readonly rdoDepartmentOfDefense:Locator
@@ -42,10 +39,7 @@ export class AboutYouSection extends BasePage {
     readonly rdoOthers:Locator;
     readonly txtNotSure: Locator;
     readonly rdoNotSure:Locator;
-    // Note: "U.S. Postal Service" is no longer an Agency option - USPS employees now
-    // answer "Postal Service Health Benefits (PSHB)" in the Program question above instead.
 
-    //Question 3 - Who needs coverage
     readonly txtWhoNeedsCoverage: Locator;
     readonly txtSelfOnly: Locator;
     readonly rdoSelfOnly: Locator;
@@ -66,19 +60,16 @@ export class AboutYouSection extends BasePage {
         this.txtHeader2 = page.getByText(content.aboutYou.header2)
         this.txtHeader3 = page.getByText(content.aboutYou.header3);
 
-        //Program question
         this.txtProgram = page.getByText(content.aboutYou.program.question);
         this.rdoFederalEmployeesHealth = page.getByRole('radio', { name: content.aboutYou.program.fehb });
         this.rdoPostalServiceHealth = page.getByRole('radio', { name: content.aboutYou.program.pshb });
 
-        //Question 1 - Employment status
         this.txtEmploymentStatus = page.getByText(content.aboutYou.employmentStatus.question);
         this.rdoEmployed = page.getByRole('radio', { name: content.aboutYou.employmentStatus.employed });
         this.txtEmployed = this.rdoEmployed;
         this.rdoRetired = page.getByRole('radio', { name: content.aboutYou.employmentStatus.retired });
         this.txtRetired = this.rdoRetired;
 
-        //Question 2 - Agency
         this.txtAgency = page.getByText(content.aboutYou.agency.question);
         this.rdoDepartmentOfDefense = page.getByRole('radio', { name: content.aboutYou.agency.departmentOfDefense });
         this.txtDepartmentOfDefense = this.rdoDepartmentOfDefense;
@@ -99,7 +90,6 @@ export class AboutYouSection extends BasePage {
         this.rdoNotSure = page.getByRole('radio', { name: content.aboutYou.agency.notSure });
         this.txtNotSure = this.rdoNotSure;
 
-        //Question 3 - Who needs coverage
         this.txtWhoNeedsCoverage = page.getByText(content.aboutYou.coverage.question);
         this.rdoSelfOnly = page.getByRole('radio', { name: content.aboutYou.coverage.selfOnly });
         this.txtSelfOnly = this.rdoSelfOnly;
@@ -108,7 +98,6 @@ export class AboutYouSection extends BasePage {
         this.rdoFamily = page.getByRole('radio', { name: content.aboutYou.coverage.family });
         this.txtFamily = this.rdoFamily;
 
-        //Glossary Section
         this.txtKeepInMind = page.getByRole('heading', { name: content.aboutYou.glossary.heading });
         this.txtMessage = page.getByText(content.aboutYou.glossary.message);
 
@@ -128,10 +117,6 @@ export class AboutYouSection extends BasePage {
     }
 
     async getAllPageDetails(){
-        // Legacy exploratory helper. There are now multiple <fieldset> groups on this
-        // page (Program, Employment, Agency, Coverage), so a bare `fieldset` locator
-        // resolves to more than one element and violates Playwright's strict mode on
-        // `.click()`. Scope to the first group instead of asserting on all of them.
         await this.click(this.page.locator(`fieldset`).first(), 'the first question group')
     }
 
@@ -164,8 +149,6 @@ export class AboutYouSection extends BasePage {
         await expect.soft(this.rdoRetired, 'Retired radio button should be visible and enabled').toBeVisible()
         await expect.soft(this.rdoRetired, 'Retired radio button should be unchecked by default').toBeChecked({checked:false})
 
-        // The Agency question only renders once both the Program and Employment
-        // Status questions are answered (it doesn't apply to PSHB/postal employees).
         await this.selectRadio(this.rdoFederalEmployeesHealth);
         await this.selectRadio(this.rdoEmployed);
 

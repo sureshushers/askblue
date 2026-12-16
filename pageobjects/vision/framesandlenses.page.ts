@@ -2,17 +2,6 @@ import { type Page, type Locator, expect } from "@playwright/test";
 import { BasePage } from "../base.page"
 import content from "../../test-data/vision.content.json";
 
-/**
- * Frames & Lenses page - the frames-preference question is NOT part of the
- * AskBlue Vision recommendation logic (any answer keeps the baseline).
- * Selecting "A plan with lower copays..." for the specialty-lens-treatment
- * preference is the second High Option trigger.
- *
- * Each question here is a native <fieldset>/<legend> pair, and both questions'
- * radio groups include an identical "Not applicable" option - so "Not applicable"
- * alone is ambiguous. Scope through getByRole('group', ...), whose accessible
- * name comes from the fieldset's own legend, to disambiguate.
- */
 export class FramesAndLensesPage extends BasePage {
 
     readonly txtHeader: Locator;
@@ -37,7 +26,6 @@ export class FramesAndLensesPage extends BasePage {
         this.txtSpecialtyLensQuestion = page.getByText(content.framesAndLenses.specialtyLensPreference.question);
         this.txtGlossaryHeading = page.getByRole('heading', { name: content.framesAndLenses.glossary.heading });
 
-        // Self+1/Family coverage asks "would you and your family prefer?", so match the shared start of each question.
         const framesGroup = page.getByRole('group', { name: /plan options for frames/ });
         this.rdoFramesLowerPremiumLowerAllowance = framesGroup.getByRole('radio', { name: content.framesAndLenses.framesPreference.lowerPremiumLowerAllowance });
         this.rdoFramesHigherPremiumHigherAllowance = framesGroup.getByRole('radio', { name: content.framesAndLenses.framesPreference.higherPremiumHigherAllowance });

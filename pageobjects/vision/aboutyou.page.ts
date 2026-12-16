@@ -2,10 +2,6 @@ import { type Page, type Locator, expect } from "@playwright/test";
 import { BasePage } from "../base.page"
 import content from "../../test-data/vision.content.json";
 
-/**
- * About You page - unlike the Dental site's equivalent, Vision has no ZIP Code
- * field, but adds a "spouse of an active duty service member" employment option.
- */
 export class AboutYouPage extends BasePage {
 
     readonly txtHeader: Locator;
@@ -79,8 +75,6 @@ export class AboutYouPage extends BasePage {
         await expect.soft(this.rdoSpouseOfActiveDutyServiceMember, 'Spouse of active duty service member radio should be visible and enabled.').toBeVisible();
         await expect.soft(this.rdoNoneOfTheAbove, '"None of the above" radio should be visible and enabled.').toBeVisible();
 
-        // The coverage question only renders once an employment status is
-        // selected (progressive disclosure), so select one first.
         await this.selectRadio(this.rdoFederalEmployee);
 
         await expect.soft(this.txtCoverageQuestion, 'Vision coverage question text check').toBeVisible();

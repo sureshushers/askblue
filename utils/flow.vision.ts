@@ -10,10 +10,6 @@ import { resetSession } from "./design";
 
 export type VisionPlan = 'standardOption' | 'highOption';
 
-/**
- * Walks the Vision flow to the Summary as a federal employee, Self Only (pass `about` to answer About You differently).
- * Standard = no triggers; High = "Specialty contact lenses" on Future Needs (one isolated trigger, as in logic.spec.ts).
- */
 export async function toVisionSummary(page: Page, plan: VisionPlan, onPage?: (name: string) => Promise<void>, about?: (aboutYou: AboutYouPage) => Promise<void>) {
     const at = async (name: string) => { await onPage?.(name); };
     const welcome = new WelcomePage(page), aboutYou = new AboutYouPage(page), future = new FutureNeedsPage(page);

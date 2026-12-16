@@ -2,13 +2,6 @@ import { type Page, type Locator, expect } from "@playwright/test";
 import { BasePage } from "../base.page"
 import content from "../../test-data/vision.content.json";
 
-/**
- * Future Needs page - drives the first High Option trigger in the AskBlue
- * Vision logic: selecting "Specialty contact lenses" or "Specialty lens
- * treatments..." here upgrades the recommendation from Standard Option to
- * High Option (the remaining trigger conditions live on Frames & Lenses,
- * Contact Lenses, and Vision Costs).
- */
 export class FutureNeedsPage extends BasePage {
 
     readonly txtHeader: Locator;

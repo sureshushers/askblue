@@ -8,7 +8,6 @@ const DEFAULT_HOSTS: Record<Site, string> = { medical: 'askblue.fepblue.org', de
 
 const hostOf = (u?: string) => { try { return new URL(u!).host; } catch { return ''; } };
 
-/** Every host that belongs to a site, in any environment (public default, on-prem, AWS). */
 export function siteHosts(): Record<Site, { all: Set<string>; onprem?: string; aws?: string }> {
   const envs = readEnvironments();
   const out = {} as Record<Site, { all: Set<string>; onprem?: string; aws?: string }>;
@@ -19,13 +18,11 @@ export function siteHosts(): Record<Site, { all: Set<string>; onprem?: string; a
   return out;
 }
 
-/** The AskBlue site a URL belongs to (any environment), if any. */
 export function siteOfUrl(url: string): Site | undefined {
   const h = hostOf(url), hosts = siteHosts();
   return SITES.find(s => hosts[s].all.has(h));
 }
 
-/** Replaces an AskBlue host with {{site}} so on-prem and AWS inventories compare equal. Drops query strings and fragments. */
 export function normalizeUrl(url: string): string {
   if (!/^https?:/i.test(url)) return url.split('?')[0];
   const u = new URL(url), site = siteOfUrl(url);
@@ -34,16 +31,10 @@ export function normalizeUrl(url: string): string {
 }
 
 export type LinkKind = 'anchor' | 'mailto' | 'tel' | 'pdf' | 'crossapp' | 'internal' | 'external';
-/** `host` is the real host of the link (needed to check cross-app links per environment); it is NOT written to inventory files. */
 export interface Link { where: string; name: string; kind: LinkKind; href: string; target: string; hasRel: boolean; host?: string }
 export interface Img { where: string; src: string; alt: string; hasAlt: boolean; loaded: boolean }
-export interface Inventory { page: string; title: string; h1: string; landmarks: string[]; images: Img[]; links: Link[]; /** own-site requests that failed and uncaught exceptions: known issues are baselined, only NEW ones fail */ requestFailures?: string[]; pageErrors?: string[] }
+export interface Inventory { page: string; title: string; h1: string; landmarks: string[]; images: Img[]; links: Link[]; requestFailures?: string[]; pageErrors?: string[] }
 
-/**
- * Waits until the page stops changing: same <title>, headline and image states on consecutive polls (the app is a SPA that
- * re-renders and updates the title a beat after navigation). Images that never load stop blocking after ~1.5s of stability,
- * so a genuinely broken image is still reported rather than hanging the run.
- */
 export async function settle(page: Page, timeoutMs = 8000) {
   const state = () => page.evaluate(() => JSON.stringify([document.title, document.querySelector('h1')?.textContent?.trim(), [...document.images].map(i => [i.currentSrc, i.complete && i.naturalWidth > 0])]));
   const start = Date.now();
@@ -58,7 +49,6 @@ export async function settle(page: Page, timeoutMs = 8000) {
   }
 }
 
-/** Reads the header/nav, footer, image and link inventory of the current page. Query strings are never recorded. */
 export async function collectInventory(page: Page, name: string): Promise<Inventory> {
   await settle(page);
   const raw = await page.evaluate(() => {
@@ -84,7 +74,6 @@ export async function collectInventory(page: Page, name: string): Promise<Invent
 
 const key = (parts: (string | undefined)[]) => parts.join(' | ');
 
-/** Differences between a baseline inventory and the current one, as readable lines ([] = identical). */
 export function diffInventory(base: Inventory, cur: Inventory, knownFailures: Set<string> = new Set()): string[] {
   const out: string[] = [];
   const cmpSet = (what: string, a: string[], b: string[]) => {
@@ -97,19 +86,16 @@ export function diffInventory(base: Inventory, cur: Inventory, knownFailures: Se
   cmpSet('landmark', [...new Set(base.landmarks)].sort(), [...new Set(cur.landmarks)].sort());
   cmpSet('image', base.images.map(i => key([i.where, i.src, `alt=${i.alt}`])), cur.images.map(i => key([i.where, i.src, `alt=${i.alt}`])));
   cmpSet('link', base.links.map(l => key([l.where, l.kind, l.name, l.href, `target=${l.target}`])), cur.links.map(l => key([l.where, l.kind, l.name, l.href, `target=${l.target}`])));
-  // One-way: a known failure that doesn't show up this time is not a regression (e.g. a lazily-requested font), a new one is.
   const known = new Set([...knownFailures, ...(base.requestFailures ?? []), ...(base.pageErrors ?? [])]);
   [...(cur.requestFailures ?? []), ...(cur.pageErrors ?? [])].filter(x => !known.has(x)).forEach(x => out.push(`NEW failure: ${x}`));
   return out;
 }
 
-/** Every failure recorded anywhere in the baseline set: a lazily-requested asset may only 404 on some pages, but it is a known issue. */
 export function knownFailuresIn(dir: string): Set<string> {
   const out = new Set<string>();
-  try { for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.inventory.json'))) { const i = readInventory(path.join(dir, f)); [...(i?.requestFailures ?? []), ...(i?.pageErrors ?? [])].forEach(x => out.add(x)); } } catch { /* no baseline yet */ }
+  try { for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.inventory.json'))) { const i = readInventory(path.join(dir, f)); [...(i?.requestFailures ?? []), ...(i?.pageErrors ?? [])].forEach(x => out.add(x)); } } catch { }
   return out;
 }
-/** The inventory sits next to the screenshots, in the capture folder the run reads from or writes to. */
 export const inventoryFile = (captureDir: string, name: string) => path.join(captureDir, `${name}.inventory.json`);
 export const readInventory = (f: string): Inventory | undefined => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return undefined; } };
 export function writeInventory(f: string, inv: Inventory) { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(inv, (k, v) => (k === 'host' ? undefined : v), 2) + '\n'); }

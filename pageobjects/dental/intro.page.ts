@@ -2,11 +2,6 @@ import { type Page, type Locator, expect } from "@playwright/test";
 import { BasePage } from "../base.page"
 import content from "../../test-data/dental.content.json";
 
-/**
- * Intro page - shown after choosing Yes/No on the Welcome page and before the
- * Get Started button leads into the questions. Member and non-member paths
- * share the same hero header/Get Started button but differ in body copy.
- */
 export class IntroPage extends BasePage {
 
     readonly txtHeroHeader: Locator;

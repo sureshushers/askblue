@@ -3,18 +3,6 @@ import content from "../../test-data/vision.content.json"
 import rates from "../../test-data/vision.rates.json"
 import { WelcomePage } from "../../pageobjects/vision/welcome.page"
 
-/**
- * Premium shown on the Summary page, checked against test-data/vision.rates.json
- * (2027 Vision Member Ed Booklet) for every plan x coverage (6 combos).
- *
- * Only the recommended plan's bi-weekly premium is shown, so each combo runs its
- * own flow, steered to the plan under test:
- *   High Option     - anticipates specialty contact lenses
- *   Standard Option - no High Option triggers
- * Vision shows no enrollment code, and monthly rates are kept in the data file
- * but aren't displayed by the site.
- */
-
 type Plan = 'highOption' | 'standardOption';
 type Coverage = 'selfOnly' | 'selfAndOne' | 'family';
 
@@ -30,8 +18,6 @@ test('Premium rates match the published rates', { tag: ['@Rates', '@Vision'] }, 
         for (const coverage of ['selfOnly', 'selfAndOne', 'family'] as Coverage[]) {
             const expected = rates[plan][coverage];
             await test.step(`${content.recommendation[plan]} ${coverageLabel[coverage]}`, async () => {
-                // aboutYouPageMember already started the first flow; every later combo starts over.
-                // The site saves answers in browser storage and resumes them, so wipe it first.
                 if (!(await aboutYouPageMember.rdoFederalEmployee.isVisible())) {
                     await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
                     await page.context().clearCookies();

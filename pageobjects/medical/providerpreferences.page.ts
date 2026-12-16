@@ -2,10 +2,6 @@ import { type Page, type Locator, expect } from "@playwright/test";
 import { BasePage } from "../base.page"
 import content from "../../test-data/medical.content.json"
 
-/**
- * Provider Preferences page (nav tab: "Budget") - the final question page in
- * the recommendation flow, leading to the Results page.
- */
 export class ProviderPreferencesPage extends BasePage {
 
     readonly txtHeader: Locator;
@@ -22,8 +18,6 @@ export class ProviderPreferencesPage extends BasePage {
         super(page);
         this.txtHeader = page.getByText(content.providerPreferences.header);
         this.txtQuestion = page.getByText(content.providerPreferences.question);
-        // Wording varies by coverage ("I prefer flexible plan with no deductible" vs "We prefer predictable
-        // costs and no deductible"), so match the part every variant shares.
         this.rdoFlexibilityToSeeProviders = page.getByRole('radio', { name: /flexibility to see both in-network and out-of-network providers/ });
         this.rdoNoDeductible = page.getByRole('radio', { name: /no deductible/ });
         this.rdoLowestPremiums = page.getByRole('radio', { name: /the lowest premiums possible/ });

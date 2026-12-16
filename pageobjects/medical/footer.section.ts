@@ -17,7 +17,6 @@ export class FooterSection extends BasePage {
     readonly txtMandarin;
     readonly txtCopyRight;
 
-    //social media links
     readonly lnkFacebook;
     readonly lnkYoutube;
     readonly lnkInstagram;
@@ -38,7 +37,6 @@ export class FooterSection extends BasePage {
         this.txtCopyRight = page.getByText(content.footer.copyright);
         this.imgLogo = page.getByRole('link', { name: 'Blue Cross Blue Shield' })
 
-        //Social Media Links
         this.lnkFacebook = page.getByRole('link', {name: 'Facebook'});
         this.lnkYoutube = page.getByRole('link', {name: 'Youtube'});
         this.lnkInstagram = page.getByRole('link', {name: 'Instagram'});
@@ -83,7 +81,6 @@ export class FooterSection extends BasePage {
         await expect.soft(this.txtCopyRight, `Legal Footer - Copyright text should be displayed.`).toBeVisible();
         await expect.soft(this.txtCopyRight, `Legal Footer - Copyright text should have text '© 2026 Blue Cross Blue Shield Association. All rights reserved.'.`).toHaveText(content.footer.copyright);
 
-        // await this.assertSocialMediaLinks();
     }
 
     async assertSocialMediaLinks(){

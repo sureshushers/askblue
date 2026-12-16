@@ -2,11 +2,6 @@ import { type Page, type Locator, expect } from "@playwright/test";
 import { BasePage } from "../base.page"
 import content from "../../test-data/dental.content.json";
 
-/**
- * Orthodontics page - the final question page in the recommendation flow.
- * Selecting the $3,500 lifetime-maximum option is the fifth and last High
- * Option trigger in the AskBlue Dental logic.
- */
 export class OrthodonticsPage extends BasePage {
 
     readonly txtHeader: Locator;

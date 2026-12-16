@@ -2,22 +2,6 @@ import { type Page, type Locator, expect } from "@playwright/test";
 import { BasePage } from "../base.page"
 import content from "../../test-data/dental.content.json";
 
-/**
- * Dental Costs page - drives three of the five High Option triggers in the
- * AskBlue Dental logic:
- *   - "A plan with unlimited coverage..." for the plan-preference question
- *   - A score of 6 or 7 ("Agree"/"Strongly Agree") on the premium-tolerance question
- *   - A score of 6 or 7 on the out-of-network-flexibility question
- *
- * The two 1-7 "agree/disagree" questions are rendered as custom
- * role="radio" score buttons whose accessible names ("Strongly Disagree" ...
- * "Strongly Agree") are IDENTICAL across both questions - there's no
- * fieldset/aria-labelledby tying a radio to its question, only a <legend>
- * immediately followed by the button group in the DOM. So each scale is
- * scoped to the legend's own immediate sibling rather than by role+name alone
- * (mirrors why healthneeds.page.ts on the Medical side scopes via getByLabel
- * first - same "identical option text repeated per question" problem).
- */
 export class DentalCostsPage extends BasePage {
 
     readonly txtHeader: Locator;
@@ -53,8 +37,6 @@ export class DentalCostsPage extends BasePage {
 
         this.txtGlossaryHeading = page.getByRole('heading', { name: content.dentalCosts.glossary.heading });
 
-        // Self+1/Family coverage words these as "My family would rather..."/"My family wants...",
-        // so match the part of each question both wordings share.
         this.higherPremiumScale = page
             .locator('legend', { hasText: /rather pay a higher premium to cover any unexpected dental needs/ })
             .locator('xpath=following-sibling::*[1]');
@@ -66,9 +48,6 @@ export class DentalCostsPage extends BasePage {
     }
 
     async selectHigherPremiumForUnexpectedNeeds(score: 1 | 2 | 3 | 4 | 5 | 6 | 7) {
-        // exact: true matters here - "Agree" is a substring of "Disagree", "Strongly
-        // Disagree", "Moderately Disagree" AND "Strongly Agree", so a non-exact match
-        // resolves to up to 6 of the 7 score buttons instead of the one intended.
         await this.click(this.scaleButton(this.higherPremiumScale, score));
     }
 
@@ -76,7 +55,6 @@ export class DentalCostsPage extends BasePage {
         await this.click(this.scaleButton(this.flexibilityScale, score));
     }
 
-    /** Self Only names the scale points ("Strongly Disagree"...); Self+1/Family names them "1"-"7". */
     private scaleButton(scale: Locator, score: 1 | 2 | 3 | 4 | 5 | 6 | 7) {
         return scale.getByRole('radio', { name: this.scaleLabel(score), exact: true })
             .or(scale.getByRole('radio', { name: String(score), exact: true }));

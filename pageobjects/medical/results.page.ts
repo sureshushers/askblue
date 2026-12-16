@@ -4,9 +4,6 @@ import content from "../../test-data/medical.content.json"
 
 export type ResponseSection = 'About You' | 'Current Needs' | 'Future Needs' | 'Prescriptions' | 'Budget';
 
-/**
- * Results page - shows the recommended plan at the end of the flow.
- */
 export class ResultsPage extends BasePage {
 
     readonly txtRecommendedPlanHeading: Locator;
@@ -14,7 +11,6 @@ export class ResultsPage extends BasePage {
     readonly lnkFindADentalPlan: Locator;
     readonly lnkFindAVisionPlan: Locator;
 
-    //"Choosing the Right FEP Plan for You" toggle - two plain divs, the selected one has class "active"
     readonly tabPlanOverview: Locator;
     readonly tabCostOptions: Locator;
 
@@ -33,15 +29,10 @@ export class ResultsPage extends BasePage {
         return this.page.getByRole('link', { name: `Edit ${section}` });
     }
 
-    /** The bullet list of answers shown under a "Your Responses" tile. */
     responseTile(section: ResponseSection): Locator {
         return this.page.getByRole('heading', { level: 3, name: section, exact: true }).locator('xpath=following-sibling::ul[1]');
     }
 
-    /**
-     * Premium block of the recommended plan's "<Plan> Overview" card, e.g.
-     * "Your 2026 Premium $66.81 Bi-Weekly (Self Only) Enrollment code 131 ...".
-     */
     async getPremiumOverview() {
         const card = this.page.locator('div')
             .filter({ has: this.page.getByRole('heading', { level: 2, name: / Overview$/ }) })

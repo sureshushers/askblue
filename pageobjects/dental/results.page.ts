@@ -2,10 +2,6 @@ import { type Page, expect, type Locator } from "@playwright/test";
 import { BasePage } from "../base.page"
 import content from "../../test-data/dental.content.json";
 
-/**
- * Recommendation page - shows the recommended plan ("Standard Option" or
- * "High Option") at the end of the flow.
- */
 export class ResultsPage extends BasePage {
 
     readonly txtRecommendedPlanHeading: Locator;
@@ -25,21 +21,14 @@ export class ResultsPage extends BasePage {
         return this.page.getByRole('link', { name: `Edit ${section}` });
     }
 
-    /** The bullet list of answers shown under a "Your Responses" tile. */
     responseTile(section: string): Locator {
         return this.page.getByRole('heading', { level: 3, name: section, exact: true }).locator('xpath=following-sibling::ul[1]');
     }
 
-    /** Description paragraphs of a "Good News!" cross-sell box, found by its plan-finder heading. */
     goodNewsBox(plan: 'Dental' | 'Medical' | 'Vision'): Locator {
         return this.page.getByRole('heading', { level: 2, name: new RegExp(`${plan} Plan Finder`) }).locator('xpath=following-sibling::p[position() <= 2]');
     }
 
-    /**
-     * Premium line of the recommended plan's "<Plan> Overview" card, e.g.
-     * "Your 2026 Premium: $31.49 Bi-weekly (Family)". The card shows "Getting your
-     * rates" until the ZIP's rate loads, so this waits for the bi-weekly line first.
-     */
     async getPremiumOverview() {
         const card = this.page.locator('div')
             .filter({ has: this.page.getByRole('heading', { level: 2, name: / Overview$/ }) })

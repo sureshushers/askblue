@@ -4,18 +4,6 @@ import rates from "../../test-data/medical.rates.json"
 import { WelcomePage } from "../../pageobjects/medical/welcome.page"
 import { IntroPage } from "../../pageobjects/medical/intro.page"
 
-/**
- * Premium + enrollment code shown on the Summary page, checked against
- * test-data/medical.rates.json for every program x plan x coverage (18 combos).
- *
- * Only the recommended plan's bi-weekly premium and code are shown, so each combo
- * runs its own flow, steered to the plan under test:
- *   Standard - takes specialty drugs
- *   Basic    - no needs, prefers predictable costs/no deductible
- *   Focus    - no needs, prefers lowest premiums
- * Monthly rates are kept in the data file but aren't displayed by the site.
- */
-
 type Program = 'fehb' | 'pshb';
 type Plan = 'standardOption' | 'basicOption' | 'focusOption';
 type Coverage = 'selfOnly' | 'selfAndOne' | 'family';
@@ -34,8 +22,6 @@ test('Premium rates and enrollment codes match the published rates', { tag: ['@R
             for (const coverage of ['selfOnly', 'selfAndOne', 'family'] as Coverage[]) {
                 const expected = rates[program][plan][coverage];
                 await test.step(`${program.toUpperCase()} ${content.recommendation[plan]} ${coverageLabel[coverage]}`, async () => {
-                    // aboutyouPageMember already started the first flow; every later combo starts over.
-                    // The site saves answers in browser storage and resumes them, so wipe it first.
                     if (!(await aboutyouPageMember.rdoFederalEmployeesHealth.isVisible())) {
                         await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
                         await page.context().clearCookies();
