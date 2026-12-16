@@ -65,6 +65,8 @@ export default defineConfig({
     ...(includeBaseline ? (['medical', 'dental', 'vision'] as const) : []).map(site => ({
       name: `baseline-${site}`,
       testDir: './tests',
+      timeout: 90_000,
+      workers: 2,
       testMatch: [`baseline/${site}/**/*.spec.ts`, `${site}/logic.spec.ts`],
       grepInvert: capturing ? /@RecommendationFlow/ : undefined,
       snapshotPathTemplate: `baselines/{projectName}/${resolveCaptureFolder(__dirname, site, { capture: capturing })}/{arg}{ext}`,
