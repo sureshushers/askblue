@@ -378,7 +378,7 @@ const html = `<!doctype html>
   <main class="flex-1 min-w-0">
   <div class="mx-auto max-w-6xl px-4 sm:px-8 pt-7 pb-12 space-y-7">
 
-    <div>
+    <div id="pageHead">
       <h1 id="pageHeading" class="section-heading">Overview</h1>
       <p id="pageSub" class="mt-2 text-xs text-muted"></p>
     </div>
@@ -439,6 +439,8 @@ const html = `<!doctype html>
         <div class="mt-1 text-sm text-muted">last ${formatDuration(latest && latest.stats && latest.stats.durationMs)}</div>
       </div>
     </section>
+
+    <section id="wizardPanel" class="hidden" aria-label="Migration wizard"></section>
 
     <section id="adminPanel" class="hidden rounded-lg bg-white shadow-sm">
       <div class="px-5 py-4 border-b border-rule"><h2 class="font-display text-lg text-navy">Environment URLs</h2></div>
@@ -538,6 +540,8 @@ ${siteHistorySections}
 
   <div id="toast" class="toast fixed bottom-6 right-6 max-w-sm rounded-lg bg-navy text-white px-4 py-3 text-sm shadow-lg opacity-0 translate-y-2 pointer-events-none"></div>
 
+<link rel="stylesheet" href="wizard.css">
+<script src="wizard.js"></script>
 <script>
 (function () {
   var USERNAME_KEY = 'askblue-dashboard-username';
@@ -903,7 +907,7 @@ ${siteHistorySections}
   document.getElementById('workersSave').addEventListener('click', function () { saveRunSettings('workersMsg'); });
   document.getElementById('headlessSave').addEventListener('click', function () { saveRunSettings('headlessMsg'); });
 
-  var SITES = [['', 'Overview'], ['medical', 'Medical'], ['dental', 'Dental'], ['vision', 'Vision'],
+  var SITES = [['', 'Overview'], ['wizard', 'Migration wizard'], ['medical', 'Medical'], ['dental', 'Dental'], ['vision', 'Vision'],
     ['baseline-medical', 'Baseline · Medical'], ['baseline-dental', 'Baseline · Dental'], ['baseline-vision', 'Baseline · Vision'],
     ['admin', 'Admin']];
   var isLocal = false; // baseline runs need a local runner (on-prem is not reachable from the hosted dashboard)
@@ -935,9 +939,9 @@ ${siteHistorySections}
     var nav = document.getElementById('sidebar');
     nav.innerHTML = '';
     SITES.forEach(function (s) {
-      if ((isBaseline(s[0]) || s[0] === 'admin') && !isLocal) return; // baseline runs and settings need the local dashboard
+      if ((isBaseline(s[0]) || s[0] === 'admin' || s[0] === 'wizard') && !isLocal) return; // baseline runs and settings need the local dashboard
       var b = el('button', 'tab-btn' + (site === s[0] ? ' active' : ''), s[1]);
-      if (s[0] && catalog.length) b.appendChild(el('span', 'tab-count', String(catalog.filter(function (t) { return t.plan === s[0]; }).length)));
+      if (s[0] && s[0] !== 'wizard' && catalog.length) b.appendChild(el('span', 'tab-count', String(catalog.filter(function (t) { return t.plan === s[0]; }).length)));
       if (site === s[0]) b.setAttribute('aria-current', 'page');
       b.addEventListener('click', function () {
         site = s[0];
@@ -959,7 +963,11 @@ ${siteHistorySections}
     var admin = site === 'admin' && isLocal;
     if (admin) document.getElementById('pageSub').textContent = 'Settings for runs on this computer: environment URLs and the number of workers.';
     document.getElementById('adminPanel').classList.toggle('hidden', !admin);
-    document.getElementById('runSection').classList.toggle('hidden', admin);
+    var wizard = site === 'wizard' && isLocal;
+    document.getElementById('pageHead').classList.toggle('hidden', wizard);
+    document.getElementById('wizardPanel').classList.toggle('hidden', !wizard);
+    if (wizard) window.AskBlueWizard.show();
+    document.getElementById('runSection').classList.toggle('hidden', admin || wizard);
     document.getElementById('runTestsHeading').textContent = site ? 'Run ' + siteName(site) + ' tests' : 'Run tests';
     Array.prototype.forEach.call(document.querySelectorAll('[data-overview]'), function (e) { e.classList.toggle('hidden', !!site); });
     document.getElementById('baselineControls').classList.toggle('hidden', !isBaseline(site));
@@ -1211,6 +1219,7 @@ ${siteHistorySections}
       })
       .catch(function () { toast('Could not rename the run.', false); });
   });
+  window.AskBlueWizard.init({ root: document.getElementById('wizardPanel'), onRunStarted: pollLocalStatus });
   document.getElementById('adminLink').addEventListener('click', function (e) {
     e.preventDefault();
     site = 'admin';
@@ -1250,5 +1259,6 @@ ${siteHistorySections}
 </html>
 `;
 
+for (const f of ['wizard.js', 'wizard.css']) fs.copyFileSync(path.join(__dirname, 'wizard', f), path.join(pagesDir, f));
 fs.writeFileSync(path.join(pagesDir, 'index.html'), html);
 console.log(`Dashboard rebuilt with ${runDirs.length} run(s).`);

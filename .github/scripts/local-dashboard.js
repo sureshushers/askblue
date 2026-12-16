@@ -58,7 +58,7 @@ function buildCatalog() {
     spawnSync(process.execPath, [path.join(SCRIPTS, 'build-test-catalog.js'), listFile, path.join(SITE, 'test-catalog.json')], { stdio: 'inherit' });
 }
 
-function playwrightArgs({ project, testFilter, location, title, env, updateSnapshots, headed, capture, label }) {
+function playwrightArgs({ project, testFilter, location, title, env, updateSnapshots, headed, capture, label, wizard }) {
     const args = [PLAYWRIGHT_CLI, 'test', `--reporter=${project && project.startsWith('baseline-') ? './utils/baseline-db-reporter.js,' : ''}list,html,json,./utils/collapse-steps-reporter.js`];
     if (project) {
         if (!PROJECTS.includes(project)) return { error: `project must be one of ${PROJECTS.join(', ')}.` };
@@ -72,6 +72,7 @@ function playwrightArgs({ project, testFilter, location, title, env, updateSnaps
         if (!process.env[`PLAYWRIGHT_${site.toUpperCase()}_BASE_URL`] && !readEnvs()[site].aws) return { error: `No AWS URL is configured for ${site}. Add it under Environment URLs first.` };
     }
     if (env !== undefined && !BASELINE_ENVS.includes(env)) return { error: `env must be one of ${BASELINE_ENVS.join(', ')}.` };
+    if (wizard === true && baseline && !updateSnapshots && env === 'aws' && !wizardGateOpen(project.slice('baseline-'.length))) return { error: `Mark the ${project.slice('baseline-'.length)} migration complete in the Migration wizard before running post validation.` };
     if (baseline && !updateSnapshots) {
         const site = project.slice('baseline-'.length);
         const found = bdb.withDb(ROOT, (d) => (capture ? bdb.getCapture(d, site, capture) : bdb.latestCapture(d, site)));
@@ -176,6 +177,105 @@ async function checkUrl(value) {
     } catch (err) {
         return { status: 200, body: { ok: false, error: String((err && err.cause && err.cause.code) || (err && err.name) || err).slice(0, 80) } };
     }
+}
+
+const WIZARD_SCHEMA = `
+CREATE TABLE IF NOT EXISTS migrations (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    site           TEXT NOT NULL,
+    confirmed_at   TEXT NOT NULL,
+    confirmed_by   TEXT NOT NULL,
+    signed_off_at  TEXT,
+    signed_off_by  TEXT,
+    notes          TEXT,
+    run_dir        TEXT,
+    capture_folder TEXT
+);
+CREATE INDEX IF NOT EXISTS migrations_site ON migrations (site, id);
+`;
+
+function withWizardDb(fn) {
+    return bdb.withDb(ROOT, (d) => { d.exec(WIZARD_SCHEMA); return fn(d); });
+}
+
+function readWizardState() {
+    const out = {};
+    for (const s of REGRESSION_PROJECTS) out[s] = { migrationConfirmed: null, signOff: null };
+    withWizardDb((d) => {
+        for (const s of REGRESSION_PROJECTS) {
+            const r = d.prepare('SELECT * FROM migrations WHERE site = ? ORDER BY id DESC LIMIT 1').get(s);
+            if (!r) continue;
+            out[s].migrationConfirmed = { at: r.confirmed_at, by: r.confirmed_by };
+            if (r.signed_off_at) out[s].signOff = { at: r.signed_off_at, by: r.signed_off_by, notes: r.notes || '', runId: r.run_dir, captureId: r.capture_folder };
+        }
+    });
+    return out;
+}
+
+function lastValidationRun(site) {
+    const root = path.join(SITE, 'runs');
+    if (!fs.existsSync(root)) return null;
+    const dirs = fs.readdirSync(root).filter((d) => /^\d+-\d{8}-\d{6}$/.test(d)).sort((a, b) => parseInt(b, 10) - parseInt(a, 10));
+    for (const dir of dirs) {
+        try {
+            const meta = JSON.parse(fs.readFileSync(path.join(root, dir, 'meta.json'), 'utf8'));
+            if (meta.runType === 'post-validation' && meta.projects && meta.projects[`baseline-${site}`]) return { dir, timestamp: meta.timestamp, status: meta.status, name: meta.name || '' };
+        } catch { }
+    }
+    return null;
+}
+
+function latestAwsComparison(site) {
+    return bdb.withDb(ROOT, (d) => {
+        const row = bdb.listComparisons(d, site).find((c) => c.environment === 'aws' && c.status !== 'running');
+        if (!row) return null;
+        const cap = row.baseline_capture_id ? d.prepare('SELECT folder, label, captured_at, shot_count FROM captures WHERE id = ?').get(row.baseline_capture_id) : null;
+        const results = bdb.comparisonResults(d, row.id).map((r) => ({ title: r.test_title, status: r.status }));
+        const shots = {};
+        for (const i of d.prepare('SELECT name, rel_path FROM comparison_images WHERE comparison_id = ? ORDER BY rowid').all(row.id)) {
+            const m = /^(summary-.+)-side-by-side-(expected|actual|diff)\.png$/.exec(i.name);
+            if (!m || !/^comparisons\/[A-Za-z0-9_.\/-]+\.png$/.test(i.rel_path) || i.rel_path.includes('..')) continue;
+            (shots[m[1]] = shots[m[1]] || { name: m[1] })[m[2]] = '/baselines/' + i.rel_path;
+        }
+        const screens = Object.values(shots).filter((x) => x.expected && x.actual);
+        return { folder: row.folder, comparedAt: row.compared_at, total: row.total, passed: row.passed, failed: row.failed, skipped: row.skipped, status: row.status, capture: cap ? { ...cap } : null, results, screens };
+    }, null);
+}
+
+function wizardGateOpen(site) {
+    const s = readWizardState()[site];
+    return !!(s && s.migrationConfirmed);
+}
+
+function wizardView() {
+    const state = readWizardState();
+    const out = {};
+    for (const s of REGRESSION_PROJECTS) out[s] = { ...state[s], lastValidationRun: lastValidationRun(s), aws: readEnvs()[s].aws, onprem: readEnvs()[s].onprem };
+    return out;
+}
+
+function wizardAction(kind, body) {
+    const site = body && body.site;
+    if (!REGRESSION_PROJECTS.includes(site)) return { status: 400, body: { error: 'site must be medical, dental or vision.' } };
+    const by = typeof body.by === 'string' ? body.by.trim() : '';
+    if (!by || by.length > 80 || /[\r\n]/.test(by)) return { status: 400, body: { error: 'Enter your name (one line, up to 80 characters).' } };
+    const state = readWizardState();
+    if (kind === 'migration') {
+        if (state[site].signOff) return { status: 409, body: { error: 'This plan finder is already signed off.' } };
+        if (!state[site].migrationConfirmed) withWizardDb((d) => d.prepare('INSERT INTO migrations (site, confirmed_at, confirmed_by) VALUES (?, ?, ?)').run(site, new Date().toISOString(), by));
+        return { status: 200, body: wizardView()[site] };
+    }
+    if (state[site].signOff) return { status: 409, body: { error: 'Already signed off. Sign-offs are read-only.' } };
+    if (!state[site].migrationConfirmed) return { status: 409, body: { error: 'Mark the migration complete first.' } };
+    if (body.reviewed !== true || body.plansMatch !== true) return { status: 400, body: { error: 'Tick both confirmations to sign off.' } };
+    const notes = typeof body.notes === 'string' ? body.notes.trim() : '';
+    if (notes.length > 2000) return { status: 400, body: { error: 'Notes must be at most 2000 characters.' } };
+    const run = lastValidationRun(site);
+    const cmp = latestAwsComparison(site);
+    if (!run || !cmp || !cmp.capture) return { status: 409, body: { error: 'Run post validation for this plan finder before signing off.' } };
+    if (cmp.comparedAt < state[site].migrationConfirmed.at) return { status: 409, body: { error: 'The latest AWS run is from before the migration was marked complete. Run post validation again.' } };
+    withWizardDb((d) => d.prepare('UPDATE migrations SET signed_off_at = ?, signed_off_by = ?, notes = ?, run_dir = ?, capture_folder = ? WHERE id = (SELECT MAX(id) FROM migrations WHERE site = ?)').run(new Date().toISOString(), by, notes, run.dir, cmp.capture.folder, site));
+    return { status: 200, body: wizardView()[site] };
 }
 
 const sameMachine = (req) => /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(req.headers.host || '') && /^application\/json/.test(req.headers['content-type'] || '');
@@ -338,6 +438,24 @@ http.createServer((req, res) => {
     if (req.url === '/api/status') return json(res, 200, { local: true, running: !!current, ...(current || {}), lastRun });
     if (req.url === '/api/environments' && req.method === 'GET') return json(res, 200, readEnvs());
     if (req.url === '/api/settings' && req.method === 'GET') return json(res, 200, settingsView());
+    if (req.url === '/api/wizard' && req.method === 'GET') return json(res, 200, wizardView());
+    if (req.method === 'GET' && req.url.startsWith('/api/wizard/results')) {
+        const site = new URL(req.url, 'http://x').searchParams.get('site');
+        if (!REGRESSION_PROJECTS.includes(site)) return json(res, 400, { error: 'site must be medical, dental or vision.' });
+        try { return json(res, 200, { comparison: latestAwsComparison(site), run: lastValidationRun(site) }); } catch (e) { return json(res, 500, { error: e.message }); }
+    }
+    if (req.method === 'POST' && (req.url === '/api/wizard/migration' || req.url === '/api/wizard/signoff')) {
+        if (!sameMachine(req)) return json(res, 403, { error: 'Forbidden.' });
+        let data = '';
+        req.on('data', (c) => { data += c; if (data.length > 1e5) req.destroy(); });
+        req.on('end', () => {
+            let body;
+            try { body = JSON.parse(data || '{}'); } catch { return json(res, 400, { error: 'Invalid JSON.' }); }
+            const result = wizardAction(req.url.endsWith('/migration') ? 'migration' : 'signoff', body);
+            json(res, result.status, result.body);
+        });
+        return;
+    }
     if (req.url === '/api/settings' && req.method === 'PUT' || req.url === '/api/environments' && req.method === 'PUT' || req.url === '/api/environments/check' && req.method === 'POST') {
         if (!sameMachine(req)) return json(res, 403, { error: 'Forbidden.' });
         let data = '';
