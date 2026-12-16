@@ -33,7 +33,9 @@ if (!fs.existsSync(PLAYWRIGHT_CLI)) {
     process.exit(1);
 }
 
-let current = null; // { label, params, startedAt, lastLine, results }
+let current = null; // { label, params, startedAt, lastLine, results, stopping }
+let activeChild = null; // the Playwright process of the run in progress
+let killTimer = null;
 let lastRun = null; // the finished run's { label, params, results, runDir }, shown until the next run
 
 // A finished test, as Playwright's list reporter prints it (no TTY, no colour):
@@ -225,6 +227,7 @@ function startRun(body) {
         cwd: ROOT,
         env: { ...process.env, ...(baselineEnv ? { BASELINE_ENV: baselineEnv, PW_BASELINE_PROJECTS: '1', BASELINE_MODE: updateSnapshots ? 'capture' : 'compare', BASELINE_CAPTURE: !updateSnapshots && capture ? capture : '', BASELINE_LABEL: updateSnapshots && label ? label.trim() : '' } : {}), PLAYWRIGHT_HTML_OUTPUT_DIR: report, PLAYWRIGHT_HTML_OPEN: 'never', PLAYWRIGHT_JSON_OUTPUT_NAME: stats, FORCE_COLOR: '0' },
     });
+    activeChild = child;
     const onData = (chunk) => {
         log.write(chunk);
         const lines = chunk.toString().split('\n').filter((l) => l.trim());
@@ -234,6 +237,8 @@ function startRun(body) {
     child.stdout.on('data', onData);
     child.stderr.on('data', onData);
     child.on('close', (code) => {
+        activeChild = null;
+        clearTimeout(killTimer);
         log.end();
         const runs = fs.existsSync(path.join(SITE, 'runs')) ? fs.readdirSync(path.join(SITE, 'runs')) : [];
         const next = Math.max(0, ...runs.map((d) => parseInt(d, 10) || 0)) + 1;
@@ -302,6 +307,23 @@ function baselineApi(req, res) {
     return json(res, 404, { error: 'Not found.' });
 }
 
+/**
+ * Stops the run in progress. Ctrl+C-style first (Playwright closes its browsers and still writes the report, marking the
+ * unfinished tests interrupted); if it has not exited after a few seconds, it is killed outright.
+ */
+function stopRun() {
+    if (!current || !activeChild) return { status: 409, body: { error: 'No run is in progress.' } };
+    if (!current.stopping) {
+        current.stopping = true;
+        current.lastLine = 'Stopping…';
+        console.log(`\n■ Stop requested: ${current.label}`);
+        activeChild.kill('SIGINT');
+        const child = activeChild;
+        killTimer = setTimeout(() => { if (activeChild === child) { console.log('■ Did not exit; killing it.'); child.kill('SIGKILL'); } }, 8000);
+    }
+    return { status: 200, body: { ok: true, stopping: true } };
+}
+
 /** Renames a run in the history. If the run made a baseline capture, the capture's label changes with it. */
 function renameRun(body) {
     const { dir } = body;
@@ -363,6 +385,12 @@ http.createServer((req, res) => {
         return;
     }
     if (req.method === 'GET' && req.url.startsWith('/api/baseline/')) return baselineApi(req, res);
+    if (req.method === 'POST' && req.url === '/api/stop') {
+        if (!sameMachine(req)) return json(res, 403, { error: 'Forbidden.' });
+        req.resume();
+        req.on('end', () => { const result = stopRun(); json(res, result.status, result.body); });
+        return;
+    }
     if (req.method === 'POST' && req.url === '/api/runs/rename') {
         if (!sameMachine(req)) return json(res, 403, { error: 'Forbidden.' });
         let data = '';

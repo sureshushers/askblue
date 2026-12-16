@@ -398,6 +398,39 @@ const html = `<!doctype html>
       <p id="pageSub" class="mt-2 text-xs text-muted"></p>
     </div>
 
+    <div id="runModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-navy-dark/80 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="runModalTitle">
+      <div class="w-full max-w-4xl rounded-2xl bg-white p-6 sm:p-10 shadow-2xl space-y-7">
+        <div>
+          <div class="flex items-center gap-3 text-brand">
+            <svg class="animate-spin h-6 w-6 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+            <h2 id="runModalTitle" class="font-display text-3xl text-navy">Tests are running</h2>
+          </div>
+          <p id="runModalLabel" class="mt-2 text-base text-muted break-words"></p>
+        </div>
+        <div>
+          <div class="flex items-end justify-between mb-2">
+            <span id="runModalDone" class="text-lg font-semibold text-navy"></span>
+            <span id="runModalPct" class="font-display text-4xl text-navy"></span>
+          </div>
+          <div class="h-6 w-full rounded-full bg-brand-pale overflow-hidden" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="runModalBar">
+            <div id="runModalFill" class="h-full rounded-full bg-brand transition-all duration-500" style="width:0%"></div>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
+          <div class="rounded-xl bg-ok-lt p-4"><div id="runModalPassed" class="font-display text-4xl text-ok">0</div><div class="text-xs font-semibold uppercase tracking-wide text-ok">Passed</div></div>
+          <div class="rounded-xl bg-bad-lt p-4"><div id="runModalFailed" class="font-display text-4xl text-bad">0</div><div class="text-xs font-semibold uppercase tracking-wide text-bad">Failed</div></div>
+          <div class="rounded-xl bg-warn-lt p-4"><div id="runModalFlaky" class="font-display text-4xl text-warn">0</div><div class="text-xs font-semibold uppercase tracking-wide text-warn">Flaky</div></div>
+          <div class="rounded-xl bg-canvas p-4 ring-1 ring-inset ring-rule"><div id="runModalSkipped" class="font-display text-4xl text-muted">0</div><div class="text-xs font-semibold uppercase tracking-wide text-muted">Skipped</div></div>
+          <div class="rounded-xl bg-brand-pale/60 p-4"><div id="runModalLeft" class="font-display text-4xl text-navy">0</div><div class="text-xs font-semibold uppercase tracking-wide text-navy">Remaining</div></div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
+          <span id="runModalNow" class="min-w-0 truncate"></span>
+          <span>Elapsed <span id="runModalElapsed" class="font-mono text-navy">0:00</span></span>
+        </div>
+        <button id="runModalStop" type="button" class="w-full rounded-2xl bg-bad px-6 py-6 text-3xl font-extrabold uppercase tracking-wide text-white shadow-lg hover:bg-red-800 focus:outline-none focus:ring-4 focus:ring-bad/40 disabled:opacity-60 disabled:cursor-wait">&#9632; Stop tests</button>
+      </div>
+    </div>
+
     <p id="statusMsg" class="hidden rounded-lg bg-brand-pale/60 ring-1 ring-inset ring-brand/20 px-4 py-2.5 text-sm text-navy"></p>
 
     <section data-overview class="grid grid-cols-1 sm:grid-cols-4 gap-4">
@@ -659,7 +692,7 @@ ${siteHistorySections}
         updateRunIcons();
         if (st.running) {
           wasRunning = true;
-          setTimeout(pollLocalStatus, 3000);
+          setTimeout(pollLocalStatus, 1500);
         } else if (wasRunning) {
           location.reload();
         }
@@ -1058,6 +1091,7 @@ ${siteHistorySections}
     if (p.location && (p.location.indexOf(':') >= 0 ? t.location !== p.location : t.file !== p.location)) return false;
     if (p.testFilter && t.tags.indexOf(p.testFilter) < 0) return false;
     if (p.title && t.title !== p.title) return false;
+    if (p.updateSnapshots && t.tags.indexOf('@RecommendationFlow') >= 0) return false; // capture runs take screenshots only
     return true;
   }
   function testKey(t) { return t.plan + '|' + t.location + '|' + t.title; }
@@ -1117,7 +1151,59 @@ ${siteHistorySections}
     if (runState) msg.textContent = '⏳ Running on this computer: ' + runState.label + tally;
     else if (lastRunState) msg.textContent = 'Last run: ' + lastRunState.label + tally;
     msg.classList.toggle('hidden', !msg.textContent);
+    updateRunModal(counts);
   }
+
+  // Full-screen progress while a local run is in progress: counts, a progress bar and a Stop button.
+  var elapsedTimer = null;
+  function formatElapsed(ms) {
+    var s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+    return (h ? h + ':' + String(m).padStart(2, '0') : String(m)) + ':' + String(r).padStart(2, '0');
+  }
+  function tickElapsed() {
+    if (runState && runState.startedAt) document.getElementById('runModalElapsed').textContent = formatElapsed(Date.now() - new Date(runState.startedAt).getTime());
+  }
+  function updateRunModal(counts) {
+    var modal = document.getElementById('runModal');
+    var show = !!runState; // runState is only ever set from the local dashboard's /api/status
+    modal.classList.toggle('hidden', !show);
+    document.body.classList.toggle('overflow-hidden', show);
+    if (!show) { clearInterval(elapsedTimer); elapsedTimer = null; return; }
+    var pct = counts.total ? Math.min(100, Math.round(counts.done / counts.total * 100)) : 0;
+    document.getElementById('runModalLabel').textContent = runState.label;
+    document.getElementById('runModalDone').textContent = counts.total ? counts.done + ' of ' + counts.total + ' tests done' : counts.done + ' tests done';
+    document.getElementById('runModalPct').textContent = counts.total ? pct + '%' : '';
+    document.getElementById('runModalFill').style.width = (counts.total ? pct : 8) + '%';
+    document.getElementById('runModalBar').setAttribute('aria-valuenow', String(pct));
+    document.getElementById('runModalPassed').textContent = counts.passed;
+    document.getElementById('runModalFailed').textContent = counts.failed;
+    document.getElementById('runModalFlaky').textContent = counts.flaky;
+    document.getElementById('runModalSkipped').textContent = counts.skipped;
+    document.getElementById('runModalLeft').textContent = Math.max(0, counts.total - counts.done);
+    document.getElementById('runModalNow').textContent = runState.lastLine || '';
+    var stop = document.getElementById('runModalStop');
+    stop.disabled = !!runState.stopping;
+    stop.textContent = runState.stopping ? 'Stopping…' : '■ Stop tests';
+    document.getElementById('runModalTitle').textContent = runState.stopping ? 'Stopping the run' : 'Tests are running';
+    tickElapsed();
+    if (!elapsedTimer) elapsedTimer = setInterval(tickElapsed, 1000);
+  }
+  document.getElementById('runModalStop').addEventListener('click', function () {
+    var btn = this;
+    btn.disabled = true;
+    btn.textContent = 'Stopping…';
+    fetch('/api/stop', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+      .then(function (r) { return r.json().then(function (b) { return { ok: r.ok, status: r.status, body: b }; }); })
+      .then(function (res) {
+        if (!res.ok) {
+          toast(res.status === 404 ? 'The dashboard server is older than this page: restart npm run dashboard.' : (res.body.error || 'Could not stop the run.'), false);
+          btn.disabled = false; btn.textContent = '■ Stop tests';
+          return;
+        }
+        pollLocalStatus();
+      })
+      .catch(function () { toast('Could not reach the dashboard to stop the run.', false); btn.disabled = false; btn.textContent = '■ Stop tests'; });
+  });
 
   function render() { renderNav(); renderPage(); renderGroups(); renderList(); }
 
