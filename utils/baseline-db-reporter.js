@@ -1,11 +1,3 @@
-// Playwright reporter that records baseline captures and post-migration comparisons in baselines/baselines.db.
-// It does nothing for runs that contain no baseline-* project, so it is safe in the default reporter list.
-//
-//  - capture run (updateSnapshots on): one `captures` row per site, folder seeded from the previous capture, indexed at the end
-//  - compare run: one `comparisons` row per site pointing at the capture it used, a row per test, and copies of the
-//    expected/actual/diff images (Playwright wipes test-results/ on the next run, these stay)
-//
-// Runs in the main Playwright process only, so the workers never write to the database.
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
@@ -18,12 +10,12 @@ class BaselineDbReporter {
         this.root = config.rootDir;
         this.sites = new Map();
         this.errors = [];
-        if (process.argv.includes('--list')) return; // listing tests (the dashboard does this) is not a run
+        if (process.argv.includes('--list')) return;
         this.capture = config.updateSnapshots === 'all' || config.updateSnapshots === 'changed';
         const withTests = new Set(suite.allTests().map((t) => t.parent.project()?.name));
         const env = process.env.BASELINE_ENV === 'aws' ? 'aws' : 'onprem';
         let commit = '';
-        try { commit = execSync('git rev-parse --short HEAD', { cwd: this.root, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { /* not a git checkout */ }
+        try { commit = execSync('git rev-parse --short HEAD', { cwd: this.root, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { }
         for (const project of config.projects) {
             const m = /^baseline-(medical|dental|vision)$/.exec(project.name);
             if (!m || !withTests.has(project.name)) continue;
@@ -54,14 +46,13 @@ class BaselineDbReporter {
             entry.results.set(test.id, { status: result.status });
             return;
         }
-        // A retry replaces the earlier attempt of the same test.
         const images = [];
         const prefix = `${String(entry.results.size + 1).padStart(3, '0')}-`;
         for (const a of result.attachments) {
             if (!a.path || !IMAGE_NAME.test(a.name) || !fs.existsSync(a.path)) continue;
             const file = `${prefix}${a.name.replace(/[^\w.\-]+/g, '_')}`;
             const dest = path.join(db.comparisonDir(this.root, entry.site, entry.compareFolder), file);
-            try { fs.copyFileSync(a.path, dest); images.push({ name: a.name, relPath: path.relative(db.baselinesDir(this.root), dest) }); } catch { /* keep going without this image */ }
+            try { fs.copyFileSync(a.path, dest); images.push({ name: a.name, relPath: path.relative(db.baselinesDir(this.root), dest) }); } catch { }
         }
         const notes = test.annotations.filter((a) => a.type === 'mismatch' || a.type === 'defect-candidate' || a.type === 'warning').map((a) => `${a.type}: ${a.description}`).join('\n');
         const error = (result.errors || []).map((e) => (e.message || '').replace(/\u001b\[[0-9;]*m/g, '').split('\n').slice(0, 6).join('\n')).join('\n---\n');
@@ -80,7 +71,7 @@ class BaselineDbReporter {
                             ? `\nBaseline capture saved: baseline-${entry.site} ${entry.started.row.folder} (${out.count} screenshots, ${out.fresh} newly taken)${failed ? ' - some tests failed' : ''}`
                             : `\nBaseline capture for ${entry.site} took no new screenshots, so nothing was saved.`);
                     } else if (!entry.results.size) {
-                        db.deleteComparison(d, this.root, entry.site, entry.started.folder); // nothing ran (e.g. everything filtered out)
+                        db.deleteComparison(d, this.root, entry.site, entry.started.folder);
                     } else {
                         db.finishComparison(d, this.root, entry.started, [...entry.results.values()]);
                         console.log(`\nComparison recorded: baseline-${entry.site} ${entry.started.folder} against capture ${entry.folder}`);

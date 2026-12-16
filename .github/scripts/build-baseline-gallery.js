@@ -1,11 +1,4 @@
 #!/usr/bin/env node
-// Builds a gallery of every baseline screenshot, grouped by tool, with each page's name, plan/season and inventory counts.
-//
-//   node .github/scripts/build-baseline-gallery.js     -> writes baselines/index.html (open it in a browser; image paths are relative)
-//
-// The local dashboard also serves it live at /baselines/ (the "View baseline screenshots" button on the Baseline tabs).
-// Shows the newest On-Prem capture of each tool; /baselines/?medical=<capture folder> picks an earlier one.
-// Captures are indexed in baselines/baselines.db (utils/baseline-db.js).
 const fs = require('fs');
 const path = require('path');
 const bdb = require('../../utils/baseline-db.js');
@@ -20,7 +13,6 @@ const PLAN_ORDER = ['standard', 'basic', 'focus', 'high'];
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const words = (s) => s.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 
-/** "summary-retired-medicare-standard-open" -> { group, title, key } */
 function describe(site, name) {
     if (name.startsWith('wizard-')) {
         const page = name.slice(7);
@@ -42,11 +34,10 @@ function describe(site, name) {
 
 function cmpKey(a, b) { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] < b[i] ? -1 : 1; return 0; }
 
-/** Reads <root>/baselines and returns the gallery HTML. `base` prefixes the image URLs ('' = relative to the HTML file). */
 function build(root, base = '', query = {}) {
     let total = 0;
     const caps = bdb.withDb(root, (d) => Object.fromEntries(SITES.map(([site]) => [site, bdb.listCaptures(d, site)])));
-    const live = !!base; // the capture picker and history link need the dashboard server
+    const live = !!base;
     const sections = SITES.map(([site, label]) => {
         const all = caps[site];
         const chosen = all.find((c) => c.folder === query[site]) || all.find((c) => c.environment === 'onprem') || all[0];
@@ -54,7 +45,7 @@ function build(root, base = '', query = {}) {
         const pngs = fs.existsSync(sdir) ? fs.readdirSync(sdir).filter((f) => f.endsWith('.png')).map((f) => f.slice(0, -4)) : [];
         const items = pngs.map((name) => {
             let inv = null;
-            try { inv = JSON.parse(fs.readFileSync(path.join(sdir, `${name}.inventory.json`), 'utf8')); } catch { /* png only */ }
+            try { inv = JSON.parse(fs.readFileSync(path.join(sdir, `${name}.inventory.json`), 'utf8')); } catch { }
             return { name, ...describe(site, name), inv, mtime: chosen ? new Date(chosen.captured_at) : fs.statSync(path.join(sdir, `${name}.png`)).mtime };
         }).sort((a, b) => cmpKey(a.key, b.key));
         total += items.length;

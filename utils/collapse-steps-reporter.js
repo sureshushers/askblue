@@ -1,6 +1,3 @@
-// @ts-check
-// Makes the "Test Steps" section of the HTML report start collapsed (it can still be opened). Playwright has no option for
-// this, so a small script is appended to the generated report. List this reporter AFTER 'html', which writes the file first.
 const fs = require('fs');
 const path = require('path');
 
@@ -26,7 +23,6 @@ class CollapseStepsReporter {
     }
 
     onEnd() {
-        // Only the report this run wrote: an older one (e.g. after --list) is left alone.
         if (!fs.existsSync(this.report) || fs.statSync(this.report).mtimeMs < this.startedAt - 1000) return;
         if (!fs.readFileSync(this.report, 'utf8').includes(MARKER)) fs.appendFileSync(this.report, SCRIPT);
     }

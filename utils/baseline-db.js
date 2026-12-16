@@ -1,12 +1,3 @@
-// SQLite index of baseline captures and post-migration comparisons (baselines/baselines.db, built-in node:sqlite).
-//
-// The screenshots stay ordinary PNG files, because Playwright's toHaveScreenshot reads and writes files:
-//   baselines/baseline-<site>/<capture folder>/<name>.png|.inventory.json       one folder per capture run
-//   baselines/comparisons/baseline-<site>/<comparison folder>/<files>.png      expected/actual images kept from a compare run
-// The database records WHEN each capture and comparison happened, against which environment, and which capture a
-// comparison used, so a baseline taken weeks ago can still be compared against whenever AWS is ready.
-//
-// Plain CommonJS so the Playwright config, the reporter, the specs and the dashboard server can all use it.
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -20,12 +11,10 @@ const dbFile = (root) => path.join(baselinesDir(root), 'baselines.db');
 const captureDir = (root, site, folder) => path.join(baselinesDir(root), `baseline-${site}`, folder);
 const comparisonDir = (root, site, folder) => path.join(baselinesDir(root), 'comparisons', `baseline-${site}`, folder);
 
-/** UTC "YYYYMMDD-HHMMSS": sorts in time order, so the newest capture is the last folder name. */
 function stamp(date = new Date()) {
     return date.toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
 }
 
-/** A folder name nobody has used yet for this site under `parent` (two runs in the same second get a -2 suffix). */
 function uniqueFolder(parent, wanted) {
     let name = wanted, n = 1;
     while (fs.existsSync(path.join(parent, name))) name = `${wanted}-${++n}`;
@@ -33,7 +22,6 @@ function uniqueFolder(parent, wanted) {
 }
 
 function openDatabase(file) {
-    // node:sqlite prints an "experimental" warning on first load; it is noise in every test run.
     const emit = process.emitWarning;
     process.emitWarning = (w, ...rest) => { if (!/SQLite/i.test(String(w && w.message || w))) return emit.call(process, w, ...rest); };
     let DatabaseSync;
@@ -105,7 +93,6 @@ CREATE INDEX IF NOT EXISTS captures_site_time ON captures (site, environment, ca
 CREATE INDEX IF NOT EXISTS comparisons_site_time ON comparisons (site, compared_at);
 `;
 
-/** Width and height from a PNG's IHDR chunk, without reading the whole image into a decoder. */
 function pngSize(file) {
     try {
         const fd = fs.openSync(file, 'r');
@@ -119,10 +106,6 @@ function pngSize(file) {
 
 const sha256 = (file) => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 
-/**
- * Records every .png / .inventory.json in a capture folder as a `shots` row. With `since` (ms), files last written before it
- * were copied from the previous capture and not re-taken by this run: they are flagged carried_over.
- */
 function indexCaptureFiles(db, root, row, since) {
     const dir = captureDir(root, row.site, row.folder);
     const files = fs.existsSync(dir) ? fs.readdirSync(dir) : [];
@@ -144,10 +127,6 @@ function indexCaptureFiles(db, root, row, since) {
     return screenshots;
 }
 
-/**
- * baselines/baseline-<site>/<name>.png|.inventory.json (no capture folder) is the layout from before this database.
- * Move such files into a capture folder and register it, so the first capture is not lost.
- */
 function importLegacyBaselines(db, root) {
     for (const site of SITES) {
         const dir = path.join(baselinesDir(root), `baseline-${site}`);
@@ -164,7 +143,6 @@ function importLegacyBaselines(db, root) {
     }
 }
 
-/** Opens (creating if needed) the database for this repo root and imports a pre-database baselines/ layout once. */
 function open(root) {
     fs.mkdirSync(baselinesDir(root), { recursive: true });
     const db = openDatabase(dbFile(root));
@@ -173,7 +151,6 @@ function open(root) {
     return db;
 }
 
-/** Reads without creating anything: undefined when there is no database yet. */
 function openIfExists(root) {
     if (!fs.existsSync(dbFile(root))) return undefined;
     return open(root);
@@ -181,10 +158,8 @@ function openIfExists(root) {
 
 function withDb(root, fn, fallback) {
     let db;
-    try { db = open(root); return fn(db); } catch (e) { if (fallback !== undefined) return fallback; throw e; } finally { try { db && db.close(); } catch { /* already closed */ } }
+    try { db = open(root); return fn(db); } catch (e) { if (fallback !== undefined) return fallback; throw e; } finally { try { db && db.close(); } catch { } }
 }
-
-// ---- captures ----
 
 function latestCapture(db, site, environment = 'onprem') {
     return db.prepare(`SELECT * FROM captures WHERE site = ? AND environment = ? AND status != 'empty' ORDER BY captured_at DESC, id DESC LIMIT 1`).get(site, environment);
@@ -198,10 +173,6 @@ function getCapture(db, site, folder) {
     return db.prepare('SELECT * FROM captures WHERE site = ? AND folder = ?').get(site, folder);
 }
 
-/**
- * Starts a capture: creates the folder and row, and seeds the folder with the previous capture's files. A capture that only
- * re-takes a few pages (one test, a tag) is then still a complete baseline, instead of replacing the set with a handful of files.
- */
 function startCapture(db, root, { site, folder, environment, baseUrl, label, commit }) {
     const dir = captureDir(root, site, folder);
     fs.mkdirSync(dir, { recursive: true });
@@ -211,9 +182,9 @@ function startCapture(db, root, { site, folder, environment, baseUrl, label, com
         const from = captureDir(root, site, previous.folder);
         for (const f of fs.existsSync(from) ? fs.readdirSync(from) : []) {
             if (!f.endsWith('.png') && !f.endsWith('.inventory.json')) continue;
-            fs.copyFileSync(path.join(from, f), path.join(dir, f)); // a copy, not a link: Playwright overwrites files in place
+            fs.copyFileSync(path.join(from, f), path.join(dir, f));
             const t = fs.statSync(path.join(from, f)).mtime;
-            fs.utimesSync(path.join(dir, f), t, t); // keeps "last written" honest, so a file this run re-takes is the only kind newer than startedMs
+            fs.utimesSync(path.join(dir, f), t, t);
         }
     }
     const info = db.prepare('INSERT INTO captures (site, folder, environment, base_url, label, captured_at, commit_sha, platform, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
@@ -224,7 +195,6 @@ function startCapture(db, root, { site, folder, environment, baseUrl, label, com
 function finishCapture(db, root, started, status) {
     const count = indexCaptureFiles(db, root, started.row, started.startedMs);
     const fresh = db.prepare('SELECT COUNT(*) AS n FROM shots WHERE capture_id = ? AND carried_over = 0').get(started.row.id).n;
-    // A run that took nothing new (everything failed before a screenshot) is not worth keeping as a capture.
     if (!fresh) {
         fs.rmSync(captureDir(root, started.row.site, started.row.folder), { recursive: true, force: true });
         db.prepare('DELETE FROM captures WHERE id = ?').run(started.row.id);
@@ -234,7 +204,6 @@ function finishCapture(db, root, started, status) {
     return { kept: true, count, fresh };
 }
 
-/** Deletes a capture's files and rows. Comparisons that used it stay, showing "capture deleted". */
 function deleteCapture(db, root, site, folder) {
     const row = getCapture(db, site, folder);
     if (!row) return false;
@@ -242,8 +211,6 @@ function deleteCapture(db, root, site, folder) {
     db.prepare('DELETE FROM captures WHERE id = ?').run(row.id);
     return true;
 }
-
-// ---- comparisons ----
 
 function startComparison(db, root, { site, folder, environment, baseUrl, baselineCaptureId }) {
     fs.mkdirSync(comparisonDir(root, site, folder), { recursive: true });
@@ -288,21 +255,12 @@ function deleteComparison(db, root, site, folder) {
     return true;
 }
 
-// ---- which capture does this run use? (called from playwright.config.ts) ----
-
-/**
- * Folder under baselines/baseline-<site>/ that this run reads from (compare) or writes to (capture).
- * Decided once in the main Playwright process and handed to the workers through environment variables.
- *  - capture:  a new timestamped folder (BASELINE_NEW_CAPTURE is shared by every project in the run)
- *  - compare:  BASELINE_CAPTURE if given, otherwise the newest On-Prem capture for the site
- */
 function resolveCaptureFolder(root, site, { capture }) {
     const key = `BASELINE_FOLDER_${site.toUpperCase()}`;
     if (process.env[key]) return process.env[key];
     let folder;
     if (capture) {
         folder = process.env.BASELINE_NEW_CAPTURE || (process.env.BASELINE_NEW_CAPTURE = stamp());
-        // Same second, same site: the 2nd run gets a suffix, and its projects share that suffix.
         const parent = path.join(baselinesDir(root), `baseline-${site}`);
         if (fs.existsSync(path.join(parent, folder))) folder = uniqueFolder(parent, folder);
     } else {

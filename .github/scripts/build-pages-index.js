@@ -1,15 +1,10 @@
 #!/usr/bin/env node
-// Rebuilds gh-pages/index.html: a dashboard summarizing every published run
-// (status, duration, pass rate) plus a token-gated panel to trigger new runs.
-//
-// Usage: node build-pages-index.js <pagesDir> <newRunDir> <sha> <ref> <runId> <statsFile> [runType] [runName] [site/capture-folder]
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 
 const [, , pagesDir, newRunDir, sha, ref, runId, statsFile, runType, runName, captureRef] = process.argv;
 
-// What a baseline run did. Runs recorded before this was saved have no type.
 const RUN_TYPES = {
     capture: { label: 'Baseline capture', pill: 'bg-accent-lt text-navy ring-accent/40' },
     'post-validation': { label: 'Post validation', pill: 'bg-brand-pale text-navy ring-brand/40' },
@@ -31,7 +26,6 @@ function readReport() {
     }
 }
 
-/** Every test in a Playwright JSON report, as { project, outcome, results }. */
 function testsFromJsonReport(report) {
     const tests = [];
     const walk = (suite) => {
@@ -42,10 +36,6 @@ function testsFromJsonReport(report) {
     return tests;
 }
 
-/**
- * Every test in a Playwright HTML report, read from the zip it embeds in index.html.
- * Used once for runs recorded before per-project results were kept in meta.json.
- */
 function testsFromHtmlReport(htmlPath) {
     const html = fs.readFileSync(htmlPath, 'utf8');
     const m = /<template id="playwrightReportBase64">data:application\/zip;base64,([^<]+)<\/template>/.exec(html);
@@ -53,7 +43,7 @@ function testsFromHtmlReport(htmlPath) {
     const zip = Buffer.from(m[1], 'base64');
     const eocd = zip.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
     if (eocd < 0) return null;
-    let p = zip.readUInt32LE(eocd + 16); // central directory
+    let p = zip.readUInt32LE(eocd + 16);
     for (let i = zip.readUInt16LE(eocd + 10); i > 0; i--) {
         const method = zip.readUInt16LE(p + 10);
         const size = zip.readUInt32LE(p + 20);
@@ -70,7 +60,6 @@ function testsFromHtmlReport(htmlPath) {
     return null;
 }
 
-/** Per-project counts, wall-clock duration and status: { dental: { passed, failed, flaky, skipped, durationMs, status } }. */
 function summarizeProjects(tests) {
     const out = {};
     const OUTCOME = { expected: 'passed', unexpected: 'failed', flaky: 'flaky', skipped: 'skipped' };
@@ -82,7 +71,6 @@ function summarizeProjects(tests) {
             const start = Date.parse(r.startTime);
             if (!isNaN(start)) {
                 s.start = Math.min(s.start, start);
-                // HTML report summaries leave the duration off each result; the test's own duration covers it then.
                 s.end = Math.max(s.end, start + (r.duration != null ? r.duration : t.duration || 0));
             }
         });
@@ -145,9 +133,7 @@ const runs = runDirs.map((dir) => {
         try {
             m = { ...m, ...JSON.parse(fs.readFileSync(metaPath, 'utf8')) };
         } catch {
-            // ignore unreadable metadata, still list the run by folder name
         }
-        // Runs from before per-project results were recorded: work them out from the HTML report once and save them.
         const reportPath = path.join(runsRoot, dir, 'index.html');
         if (m.projects === undefined && fs.existsSync(reportPath)) {
             try {
@@ -219,7 +205,6 @@ function sitesHtml(r) {
     return sites.map(([, name]) => `<span class="inline-block rounded bg-brand-pale/70 px-1.5 py-0.5 text-[11px] font-medium text-navy">${name}</span>`).join(' ');
 }
 
-/** A run-history table. With a project, each run shows that project's results and its report opens filtered to it. */
 function historyTable(project) {
     const typed = !!project && project.startsWith('baseline-');
     const rows = project ? runs.filter((r) => r.projects && r.projects[project]) : runs;

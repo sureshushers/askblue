@@ -1,7 +1,3 @@
-// Pages for the local dashboard (served by local-dashboard.js, never written to disk):
-//   /baselines/history                          every baseline capture and every post-migration comparison, newest first
-//   /baselines/comparison?site=..&folder=..     one comparison: per page, the saved baseline next to what the new site showed
-// Data comes from baselines/baselines.db (utils/baseline-db.js).
 const fs = require('fs');
 const bdb = require('../../utils/baseline-db.js');
 
@@ -64,7 +60,6 @@ document.addEventListener('click', function (e) {
 </script></body></html>`;
 }
 
-/** Baseline image next to the new image for each page; falls back to listing whatever images the run kept. */
 function comparison(root, site, folder) {
     const out = bdb.withDb(root, (d) => {
         const row = d.prepare('SELECT * FROM comparisons WHERE site = ? AND folder = ?').get(site, folder);

@@ -1,12 +1,4 @@
 #!/usr/bin/env node
-// Runs the test dashboard on this computer: same page as the hosted one, but the Run
-// buttons run Playwright here and each finished run's HTML report is added to the
-// local Run history. No login (it only listens on 127.0.0.1).
-//
-//   npm run dashboard            -> http://localhost:4173
-//   PORT=5000 npm run dashboard
-//
-// Generated files live in .dashboard/ (git-ignored).
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
@@ -17,7 +9,7 @@ const SITE = path.join(ROOT, '.dashboard');
 const WORK = path.join(SITE, '.work');
 const PORT = Number(process.env.PORT) || 4173;
 const SCRIPTS = __dirname;
-const bdb = require(path.join(ROOT, 'utils', 'baseline-db.js')); // baselines/baselines.db: dated captures and comparisons
+const bdb = require(path.join(ROOT, 'utils', 'baseline-db.js'));
 
 const REGRESSION_PROJECTS = ['medical', 'dental', 'vision'];
 const BASELINE_PROJECTS = REGRESSION_PROJECTS.map((p) => `baseline-${p}`);
@@ -26,20 +18,17 @@ const BASELINE_ENVS = ['onprem', 'aws'];
 const TAG_PATTERN = /^@[A-Za-z0-9_-]+$/;
 const LOCATION_PATTERN = /^(?:(?:medical|dental|vision)|baseline\/(?:medical|dental|vision))\/[A-Za-z0-9_.-]+\.spec\.ts(:\d+)?$/;
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-// Run Playwright's CLI with this Node directly: spawning npx.cmd on Windows fails without a shell.
 const PLAYWRIGHT_CLI = path.join(ROOT, 'node_modules', '@playwright', 'test', 'cli.js');
 if (!fs.existsSync(PLAYWRIGHT_CLI)) {
     console.error('Playwright is not installed here. Run "npm install" (and "npx playwright install") first.');
     process.exit(1);
 }
 
-let current = null; // { label, params, startedAt, lastLine, results, stopping }
-let activeChild = null; // the Playwright process of the run in progress
+let current = null;
+let activeChild = null;
 let killTimer = null;
-let lastRun = null; // the finished run's { label, params, results, runDir }, shown until the next run
+let lastRun = null;
 
-// A finished test, as Playwright's list reporter prints it (no TTY, no colour):
-//   "  ✓   3 [dental] › tests/dental/askblue.spec.ts:5:5 › Welcome Page Certification (2.4s)"
 const RESULT_LINE = /^\s*(✓|✘|-|°)\s+\d+\s+\[([\w-]+)\]\s+›\s+tests\/(\S+?):(\d+):\d+\s+›\s+(.*?)(?:\s+\(retry #\d+\))?(?:\s+\([\d.]+(?:ms|s|m|h)\))?$/;
 const RESULT_STATUS = { '✓': 'passed', '✘': 'failed', '-': 'skipped', '°': 'flaky' };
 
@@ -47,7 +36,6 @@ function recordResult(line) {
     const m = RESULT_LINE.exec(line);
     if (!m) return;
     const [, mark, plan, file, lineNo, titlePath] = m;
-    // The list reporter appends the test's tags to its title: "Welcome Page Certification @WelcomePage".
     const title = titlePath.split(' › ').pop().replace(/(\s+@[A-Za-z0-9_-]+)+$/, '');
     current.results[`${plan}|${file}:${lineNo}|${title}`] = RESULT_STATUS[mark];
 }
@@ -70,14 +58,12 @@ function buildCatalog() {
     spawnSync(process.execPath, [path.join(SCRIPTS, 'build-test-catalog.js'), listFile, path.join(SITE, 'test-catalog.json')], { stdio: 'inherit' });
 }
 
-/** Turns a dashboard request into Playwright arguments, or returns an error message. */
 function playwrightArgs({ project, testFilter, location, title, env, updateSnapshots, headed, capture, label }) {
     const args = [PLAYWRIGHT_CLI, 'test', `--reporter=${project && project.startsWith('baseline-') ? './utils/baseline-db-reporter.js,' : ''}list,html,json,./utils/collapse-steps-reporter.js`];
     if (project) {
         if (!PROJECTS.includes(project)) return { error: `project must be one of ${PROJECTS.join(', ')}.` };
         args.push(`--project=${project}`);
     } else {
-        // Suite-wide runs are the regression suite only; baseline runs are started from their own tabs.
         REGRESSION_PROJECTS.forEach((p) => args.push(`--project=${p}`));
     }
     const baseline = !!project && project.startsWith('baseline-');
@@ -87,7 +73,6 @@ function playwrightArgs({ project, testFilter, location, title, env, updateSnaps
     }
     if (env !== undefined && !BASELINE_ENVS.includes(env)) return { error: `env must be one of ${BASELINE_ENVS.join(', ')}.` };
     if (baseline && !updateSnapshots) {
-        // A compare needs something to compare against; say so up front instead of failing every test.
         const site = project.slice('baseline-'.length);
         const found = bdb.withDb(ROOT, (d) => (capture ? bdb.getCapture(d, site, capture) : bdb.latestCapture(d, site)));
         if (capture && !bdb.FOLDER_PATTERN.test(capture)) return { error: 'capture must look like 20261215-103000.' };
@@ -98,7 +83,7 @@ function playwrightArgs({ project, testFilter, location, title, env, updateSnaps
     if (updateSnapshots) {
         if (!baseline) return { error: 'Capturing a baseline needs a baseline project.' };
         if (env !== 'onprem') return { error: 'The baseline is captured from On-Prem only; AWS runs compare against it.' };
-        args.push('--update-snapshots=all'); // every screenshot is re-taken into a NEW dated capture folder (see utils/baseline-db.js)
+        args.push('--update-snapshots=all');
     }
     if (location) {
         if (!LOCATION_PATTERN.test(location)) return { error: 'location must look like medical/some.spec.ts:12.' };
@@ -113,21 +98,18 @@ function playwrightArgs({ project, testFilter, location, title, env, updateSnaps
         args.push('--grep', escapeRegex(title));
     }
     if (headed !== undefined && typeof headed !== 'boolean') return { error: 'headed must be true or false.' };
-    // Headed = watch the browser. One worker, so there is one window to follow instead of four at once.
     if (headed) args.push('--headed', '--workers=1');
-    else if (readSettings().workers) args.push(`--workers=${readSettings().workers}`); // Admin > Workers
+    else if (readSettings().workers) args.push(`--workers=${readSettings().workers}`);
     return { args, baselineEnv: baseline ? (env || 'onprem') : undefined };
 }
 
-// ---- Settings (.dashboard/settings.json), edited on the dashboard's Admin page ----
 const SETTINGS_FILE = path.join(SITE, 'settings.json');
 const MAX_WORKERS = 16;
 const cpuCount = require('os').cpus().length;
 
-/** { workers: number | null, showBrowser: boolean }: workers null = Playwright's default (half the CPU cores). */
 function readSettings() {
     let saved = {};
-    try { saved = JSON.parse(fs.readFileSync(SETTINGS_FILE, 'utf8')); } catch { /* none yet */ }
+    try { saved = JSON.parse(fs.readFileSync(SETTINGS_FILE, 'utf8')); } catch { }
     const w = Number(saved.workers);
     return { workers: Number.isInteger(w) && w >= 1 && w <= MAX_WORKERS ? w : null, showBrowser: saved.showBrowser === true };
 }
@@ -147,19 +129,17 @@ function saveSettings(body) {
     return { status: 200, body: settingsView() };
 }
 
-// ---- Environment URLs (baseline/environments.json), edited from the dashboard ----
 const ENV_FILE = path.join(ROOT, 'baseline', 'environments.json');
 const SITE_DEFAULTS = { medical: 'https://askblue.fepblue.org/', dental: 'https://askblue.bcbsfepdental.com/', vision: 'https://askblue.bcbsfepvision.com/' };
 
 function readEnvs() {
     let saved = {};
-    try { saved = JSON.parse(fs.readFileSync(ENV_FILE, 'utf8')); } catch { /* none yet */ }
+    try { saved = JSON.parse(fs.readFileSync(ENV_FILE, 'utf8')); } catch { }
     const out = {};
     for (const s of REGRESSION_PROJECTS) out[s] = { onprem: (saved[s] && saved[s].onprem) || SITE_DEFAULTS[s], aws: (saved[s] && saved[s].aws) || '' };
     return out;
 }
 
-/** '' stays '' (unset); otherwise an http(s) URL with no credentials/query/fragment, normalised to origin + path + trailing slash. */
 function cleanUrl(value) {
     const v = String(value == null ? '' : value).trim();
     if (!v) return { url: '' };
@@ -198,7 +178,6 @@ async function checkUrl(value) {
     }
 }
 
-// Mutating routes only accept same-machine, same-page requests: a Host check (blocks DNS rebinding) and a JSON content type (blocks cross-site form posts).
 const sameMachine = (req) => /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(req.headers.host || '') && /^application\/json/.test(req.headers['content-type'] || '');
 
 function describeRun({ project, testFilter, location, title, env, updateSnapshots, headed, capture, label }) {
@@ -208,7 +187,6 @@ function describeRun({ project, testFilter, location, title, env, updateSnapshot
 }
 
 function startRun(body) {
-    // Admin > Show browser applies to every run unless the request says otherwise.
     if (body.headed === undefined && readSettings().showBrowser) body = { ...body, headed: true };
     const { args, error, baselineEnv } = playwrightArgs(body);
     if (error) return { status: 400, body: { error } };
@@ -247,14 +225,13 @@ function startRun(body) {
         if (fs.existsSync(report)) fs.cpSync(report, path.join(SITE, runDir), { recursive: true });
         else fs.mkdirSync(path.join(SITE, runDir), { recursive: true });
         const runType = !baselineEnv ? '' : updateSnapshots ? 'capture' : baselineEnv === 'aws' ? 'post-validation' : 'onprem-check';
-        // A capture run is named (the label it was started with) and remembers which capture it created, so renaming the run renames the capture.
         const site = project && project.startsWith('baseline-') ? project.slice('baseline-'.length) : '';
         let captureRef = '';
         if (updateSnapshots && site) {
             try {
                 const made = bdb.withDb(ROOT, (d) => d.prepare('SELECT folder FROM captures WHERE site = ? AND captured_at >= ? ORDER BY captured_at DESC LIMIT 1').get(site, current.startedAt));
                 if (made) captureRef = `${site}/${made.folder}`;
-            } catch { /* the run is still recorded without the link */ }
+            } catch { }
         }
         buildIndex(runDir, fs.existsSync(stats) ? stats : '', runType, updateSnapshots && label ? String(label).trim() : '', captureRef);
         console.log(`■ Finished (exit ${code}): ${current.label} -> ${runDir}/index.html`);
@@ -269,11 +246,6 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
 const BASELINES = path.join(ROOT, 'baselines');
 const BASELINE_TYPES = { '.png': 'image/png', '.json': 'application/json' };
 
-/**
- * /baselines/ = the live gallery (newest On-Prem capture per tool; ?medical=<capture folder> picks another)
- * /baselines/history = every capture and comparison, /baselines/comparison?site=&folder= = one comparison side by side
- * /baselines/<project>/<capture>/<file>.png|json and /baselines/comparisons/... = the files.
- */
 function serveBaselines(req, res) {
     const url = new URL(req.url, 'http://x');
     const urlPath = decodeURIComponent(url.pathname);
@@ -295,7 +267,6 @@ function serveBaselines(req, res) {
     fs.createReadStream(file).pipe(res);
 }
 
-/** Captures/comparisons for the dashboard's "compare against" picker. */
 function baselineApi(req, res) {
     const url = new URL(req.url, 'http://x');
     const site = url.searchParams.get('site');
@@ -307,10 +278,6 @@ function baselineApi(req, res) {
     return json(res, 404, { error: 'Not found.' });
 }
 
-/**
- * Stops the run in progress. Ctrl+C-style first (Playwright closes its browsers and still writes the report, marking the
- * unfinished tests interrupted); if it has not exited after a few seconds, it is killed outright.
- */
 function stopRun() {
     if (!current || !activeChild) return { status: 409, body: { error: 'No run is in progress.' } };
     if (!current.stopping) {
@@ -324,7 +291,6 @@ function stopRun() {
     return { status: 200, body: { ok: true, stopping: true } };
 }
 
-/** Renames a run in the history. If the run made a baseline capture, the capture's label changes with it. */
 function renameRun(body) {
     const { dir } = body;
     const name = typeof body.name === 'string' ? body.name.trim() : null;
@@ -336,9 +302,9 @@ function renameRun(body) {
     meta.name = name;
     fs.writeFileSync(metaFile, JSON.stringify(meta, null, 2));
     if (meta.capture && meta.capture.site && meta.capture.folder) {
-        try { bdb.withDb(ROOT, (d) => d.prepare('UPDATE captures SET label = ? WHERE site = ? AND folder = ?').run(name || null, meta.capture.site, meta.capture.folder)); } catch { /* the capture may have been deleted */ }
+        try { bdb.withDb(ROOT, (d) => d.prepare('UPDATE captures SET label = ? WHERE site = ? AND folder = ?').run(name || null, meta.capture.site, meta.capture.folder)); } catch { }
     }
-    buildIndex(); // the page is rebuilt from meta.json files
+    buildIndex();
     return { status: 200, body: { ok: true, name } };
 }
 
