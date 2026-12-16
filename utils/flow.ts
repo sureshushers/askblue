@@ -88,9 +88,12 @@ export const SEASON_DATES: Record<Season, string> = {
 };
 
 /**
- * Pins the browser's Date to a day inside/outside Open Season so both banners can be captured on any real day.
- * Call BEFORE the first navigation. Only affects client-side Date; see baseline notes if the banner is server-driven.
+ * By default the browser keeps its REAL clock, so a baseline screenshot shows exactly what the site shows today (footer
+ * copyright year, season banner and all). Set BASELINE_PIN_SEASON=1 to pin the browser's Date to a day inside/outside Open
+ * Season instead, so both banners can be captured on any real day (note: the footer year then follows the pinned date).
+ * Call BEFORE the first navigation. Only affects client-side Date.
  */
 export async function setSeason(page: Page, season: Season) {
+    if (process.env.BASELINE_PIN_SEASON !== '1') return;
     await page.clock.setFixedTime(new Date(SEASON_DATES[season]));
 }
