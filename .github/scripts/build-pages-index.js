@@ -358,7 +358,6 @@ const html = `<!doctype html>
       </div>
       <div class="flex items-center gap-4 shrink-0">
         <span id="localBadge" class="hidden rounded-full bg-white/10 px-2.5 py-1 text-xs font-medium text-brand-light ring-1 ring-inset ring-brand-light/30">Local<span class="hidden sm:inline"> - runs on this computer</span></span>
-        <a href="https://github.com/sureshushers/askblue/actions" target="_blank" rel="noopener" class="hidden sm:inline text-sm text-brand-light hover:text-white">GitHub Actions ↗</a>
         <button id="signOutBtn" class="hidden text-sm text-brand-light hover:text-white">Sign out</button>
       </div>
     </div>
