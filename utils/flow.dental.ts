@@ -10,7 +10,7 @@ import { resetSession } from "./design";
 export type DentalPlan = 'standardOption' | 'highOption';
 const ZIP_CODE = '22202';
 
-export async function toDentalSummary(page: Page, plan: DentalPlan, onPage?: (name: string) => Promise<void>) {
+export async function toDentalSummary(page: Page, plan: DentalPlan, onPage?: (name: string) => Promise<void>, about?: (aboutYou: AboutYouPage) => Promise<void>) {
     const at = async (name: string) => { await onPage?.(name); };
     const welcome = new WelcomePage(page), aboutYou = new AboutYouPage(page), future = new FutureNeedsPage(page);
     const costs = new DentalCostsPage(page), ortho = new OrthodonticsPage(page);
@@ -21,7 +21,7 @@ export async function toDentalSummary(page: Page, plan: DentalPlan, onPage?: (na
     await at('welcome');
     await welcome.navigateToNextPage(true);
     await at('about-you');
-    await aboutYou.answerAsFederalEmployeeSelfOnly(ZIP_CODE);
+    await (about ? about(aboutYou) : aboutYou.answerAsFederalEmployeeSelfOnly(ZIP_CODE));
     await aboutYou.clickNext();
     await at('future-needs');
     await (plan === 'highOption' ? future.selectPeriodontalScaling() : future.selectNoneOfTheAbove());

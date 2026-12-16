@@ -1,0 +1,46 @@
+{
+  "heading": "Have a Qualifying Life Event?",
+  "benefedsName": "BENEFEDS.gov",
+  "benefedsHref": "https://www.benefeds.gov",
+  "phoneHref": "tel:18778883337",
+  "processName": "Enrollment Process",
+  "processHref": "https://bcbsfepvision.com/enroll-now/",
+  "cases": [
+    {
+      "name": "I'm a federal employee",
+      "status": "I'm a federal employee",
+      "sentence": "As a federal employee, you'll use BENEFEDS, a secure, government-authorized online portal to enroll in BCBS FEP Vision."
+    },
+    {
+      "name": "I'm a retired federal employee",
+      "status": "I'm a retired federal employee",
+      "sentence": "As a retired federal employee, you'll use BENEFEDS, a secure, government-authorized online portal to enroll in BCBS FEP Vision."
+    },
+    {
+      "name": "I'm a USPS employee",
+      "status": "I'm a USPS employee",
+      "sentence": "As a USPS employee, you'll use BENEFEDS, a secure, government-authorized online portal to enroll in BCBS FEP Vision."
+    },
+    {
+      "name": "I'm a retired USPS employee",
+      "status": "I'm a retired USPS employee",
+      "sentence": "As a retired USPS employee, you'll use BENEFEDS, a secure, government-authorized online portal to enroll in BCBS FEP Vision."
+    },
+    {
+      "name": "I'm a retired uniformed service member",
+      "status": "I'm a retired uniformed service member",
+      "sentence": "As a retired uniformed service member, you'll use BENEFEDS, a secure, government-authorized online portal to enroll in BCBS FEP Vision."
+    },
+    {
+      "name": "I'm a spouse of an active duty service member",
+      "status": "I'm a spouse of an active duty service member",
+      "sentence": "As a spouse of an active duty service member, you'll use BENEFEDS, a secure, government-authorized online portal to enroll in BCBS FEP Vision."
+    }
+  ],
+  "ineligible": {
+    "status": "None of the above",
+    "message": "Unfortunately, you are not eligible for Blue Cross Blue Shield FEP Vision at this time. Please check back with us later. You can learn more about Blue Cross Blue Shield FEP Vision coverage here.",
+    "linkName": "here.",
+    "linkHref": "https://bcbsfepvision.com/"
+  }
+}
