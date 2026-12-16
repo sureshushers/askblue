@@ -1,5 +1,12 @@
 {
-  "medical": { "onprem": "https://askblue.fepblue.org/",        "aws": "https://aws-medical.example.com/" },
-  "dental":  { "onprem": "https://askblue.bcbsfepdental.com/",  "aws": "https://aws-dental.example.com/" },
-  "vision":  { "onprem": "https://askblue.bcbsfepvision.com/",  "aws": "https://aws-vision.example.com/" }
+  "staging": {
+    "medical": { "onprem": "https://stg-medical.example.com/", "aws": "https://aws-stg-medical.example.com/" },
+    "dental":  { "onprem": "https://stg-dental.example.com/",  "aws": "https://aws-stg-dental.example.com/" },
+    "vision":  { "onprem": "https://stg-vision.example.com/",  "aws": "https://aws-stg-vision.example.com/" }
+  },
+  "prod": {
+    "medical": { "onprem": "https://askblue.fepblue.org/",       "aws": "https://aws-medical.example.com/" },
+    "dental":  { "onprem": "https://askblue.bcbsfepdental.com/", "aws": "https://aws-dental.example.com/" },
+    "vision":  { "onprem": "https://askblue.bcbsfepvision.com/", "aws": "https://aws-vision.example.com/" }
+  }
 }

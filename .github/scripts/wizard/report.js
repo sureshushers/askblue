@@ -36,11 +36,11 @@ table{width:100%;border-collapse:collapse;font-size:10.5px}th{text-align:left;co
 img{width:100%;height:auto;max-height:150mm;object-fit:contain;object-position:top;border:1px solid #D9E0E8}.none{border:1px dashed #8A97A8;padding:20px;text-align:center;color:#4A5868}
 </style></head><body>
 <div class="eyebrow">AskBlue plan finders · Migration validation</div><h1>${esc(name)} plan finder: post validation report</h1>
-<div class="muted">Generated ${esc(when(d.generatedAt))}</div>
+<div class="muted">${d.stage === 'staging' ? 'Staging' : 'Production'} · Generated ${esc(when(d.generatedAt))}</div>
 <div class="meta"><div><b>Result</b><span class="verdict ${c.failed ? 'bad' : ''}">${esc(verdict)}</span></div><div><b>AWS run</b>${esc(when(c.comparedAt))}${d.run ? ` · ${esc(d.run.dir)}` : ''}</div>
 <div><b>On-Prem URL</b>${esc(d.urls.onprem)}</div><div><b>AWS URL</b>${esc(d.urls.aws)}</div>
 <div><b>Compared against</b>${c.capture ? `${esc(when(c.capture.captured_at))} · ${esc(c.capture.label || `${name} baseline`)} (${c.capture.shot_count} pages)` : '—'}</div><div><b>Migration</b>${migration}</div>
-<div><b>Sign-off</b>${signed}</div></div>
+<div><b>Sign-off</b>${signed}</div>${d.override ? `<div><b>Staging override</b>${esc(d.override.by)}, ${esc(when(d.override.at))}: ${esc(d.override.reason)}</div>` : ''}${d.urls.aws === d.urls.onprem ? '<div class="bad"><b>Warning</b>On-Prem and AWS URLs are identical.</div>' : ''}</div>
 <h2>Metrics: ${esc(name)} plan finder</h2>
 <div class="tiles">${tiles.map(([k, v, cls]) => `<div class="tile"><div class="k">${k}</div><div class="v ${cls || ''}">${v}</div></div>`).join('')}</div>
 <table><thead><tr><th>Check group</th><th>Total</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Flaky</th><th>Not run</th><th>Pass rate</th></tr></thead><tbody>${metricsRow(`${name} (all tests)`, o)}${d.groups.map((g) => metricsRow(g.name, g)).join('')}</tbody></table>

@@ -20,7 +20,8 @@ class BaselineDbReporter {
             const m = /^baseline-(medical|dental|vision)$/.exec(project.name);
             if (!m || !withTests.has(project.name)) continue;
             const site = m[1];
-            const entry = { site, env, baseUrl: project.use && project.use.baseURL, folder: process.env[`BASELINE_FOLDER_${site.toUpperCase()}`], results: new Map() };
+            const expected = suite.allTests().filter((t) => t.parent.project()?.name === project.name).length;
+            const entry = { site, env, expected, baseUrl: project.use && project.use.baseURL, folder: process.env[`BASELINE_FOLDER_${site.toUpperCase()}`], results: new Map() };
             try {
                 db.withDb(this.root, (d) => {
                     if (this.capture) {
@@ -73,7 +74,10 @@ class BaselineDbReporter {
                     } else if (!entry.results.size) {
                         db.deleteComparison(d, this.root, entry.site, entry.started.folder);
                     } else {
-                        db.finishComparison(d, this.root, entry.started, [...entry.results.values()]);
+                        const results = [...entry.results.values()];
+                        // Only a run of every test, finished without being stopped, can support a sign-off.
+                        const full = process.env.BASELINE_FULL === '1' && results.length === entry.expected && !results.some((r) => r.status === 'interrupted');
+                        db.finishComparison(d, this.root, entry.started, results, full);
                         console.log(`\nComparison recorded: baseline-${entry.site} ${entry.started.folder} against capture ${entry.folder}`);
                     }
                 });

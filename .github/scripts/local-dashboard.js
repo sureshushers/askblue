@@ -40,9 +40,9 @@ function recordResult(line) {
     current.results[`${plan}|${file}:${lineNo}|${title}`] = RESULT_STATUS[mark];
 }
 
-function buildIndex(runDir = '', statsFile = '', runType = '', runName = '', captureRef = '') {
+function buildIndex(runDir = '', statsFile = '', runType = '', runName = '', captureRef = '', stage = '', full = '') {
     const sha = (() => { try { return execSync('git rev-parse HEAD', { cwd: ROOT }).toString().trim(); } catch { return ''; } })();
-    spawnSync(process.execPath, [path.join(SCRIPTS, 'build-pages-index.js'), SITE, runDir, sha, 'local', '', statsFile, runType, runName, captureRef], { stdio: 'inherit' });
+    spawnSync(process.execPath, [path.join(SCRIPTS, 'build-pages-index.js'), SITE, runDir, sha, 'local', '', statsFile, runType, runName, captureRef, stage, full], { stdio: 'inherit' });
 }
 
 function buildCatalog() {
@@ -58,7 +58,7 @@ function buildCatalog() {
     spawnSync(process.execPath, [path.join(SCRIPTS, 'build-test-catalog.js'), listFile, path.join(SITE, 'test-catalog.json')], { stdio: 'inherit' });
 }
 
-function playwrightArgs({ project, testFilter, location, title, env, updateSnapshots, headed, capture, label, wizard }) {
+function playwrightArgs({ project, testFilter, location, title, env, updateSnapshots, headed, capture, label, wizard, stage = 'prod' }) {
     const args = [PLAYWRIGHT_CLI, 'test', `--reporter=${project && project.startsWith('baseline-') ? './utils/baseline-db-reporter.js,' : ''}list,html,json,./utils/collapse-steps-reporter.js`];
     if (project) {
         if (!PROJECTS.includes(project)) return { error: `project must be one of ${PROJECTS.join(', ')}.` };
@@ -67,17 +67,19 @@ function playwrightArgs({ project, testFilter, location, title, env, updateSnaps
         REGRESSION_PROJECTS.forEach((p) => args.push(`--project=${p}`));
     }
     const baseline = !!project && project.startsWith('baseline-');
-    if (baseline && env === 'aws') {
-        const site = project.slice('baseline-'.length);
-        if (!process.env[`PLAYWRIGHT_${site.toUpperCase()}_BASE_URL`] && !readEnvs()[site].aws) return { error: `No AWS URL is configured for ${site}. Add it under Environment URLs first.` };
+    if (!STAGES.includes(stage)) return { error: `stage must be one of ${STAGES.join(', ')}.` };
+    if (baseline) {
+        const site = project.slice('baseline-'.length), which = env === 'aws' ? 'aws' : 'onprem';
+        if (!process.env[`PLAYWRIGHT_${site.toUpperCase()}_BASE_URL`] && !readEnvs(stage)[site][which]) return { error: `No ${STAGE_NAMES[stage]} ${which === 'aws' ? 'AWS' : 'On-Prem'} URL is configured for ${site}. Add it under Environment URLs first.` };
     }
     if (env !== undefined && !BASELINE_ENVS.includes(env)) return { error: `env must be one of ${BASELINE_ENVS.join(', ')}.` };
-    if (wizard === true && baseline && !updateSnapshots && env === 'aws' && !wizardGateOpen(project.slice('baseline-'.length))) return { error: `Mark the ${project.slice('baseline-'.length)} migration complete under AWS Migration Tests before running post validation.` };
+    if (wizard === true && baseline && !updateSnapshots && env === 'aws' && !wizardGateOpen(project.slice('baseline-'.length), stage)) return { error: `Mark the ${project.slice('baseline-'.length)} ${STAGE_NAMES[stage]} migration complete under AWS Migration Tests before running post validation.` };
+    if (wizard === true && baseline && !updateSnapshots && env === 'aws' && prodLocked(project.slice('baseline-'.length), stage)) return { error: 'Production validation is locked until staging is signed off. Sign off staging, or record an override.' };
     if (baseline && !updateSnapshots) {
         const site = project.slice('baseline-'.length);
-        const found = bdb.withDb(ROOT, (d) => (capture ? bdb.getCapture(d, site, capture) : bdb.latestCapture(d, site)));
+        const found = bdb.withDb(ROOT, (d) => (capture ? bdb.getCapture(d, site, capture) : bdb.latestCapture(d, site, 'onprem', stage)));
         if (capture && !bdb.FOLDER_PATTERN.test(capture)) return { error: 'capture must look like 20261215-103000.' };
-        if (!found) return { error: capture ? `There is no ${site} capture "${capture}".` : `No baseline has been captured for ${site} yet. Run it once on the On-Prem environment with "Capture new baseline" ticked first.` };
+        if (!found || found.stage !== stage) return { error: capture ? `There is no ${STAGE_NAMES[stage]} ${site} capture "${capture}".` : `No ${STAGE_NAMES[stage]} baseline has been captured for ${site} yet. Capture it first in step 1 of AWS Migration Tests.` };
     }
     if (baseline && updateSnapshots && !(typeof label === 'string' && label.trim())) return { error: 'Give the baseline run a name.' };
     if (label !== undefined && (typeof label !== 'string' || label.length > bdb.MAX_LABEL || /[\r\n]/.test(label))) return { error: `label must be a single line of at most ${bdb.MAX_LABEL} characters.` };
@@ -100,8 +102,10 @@ function playwrightArgs({ project, testFilter, location, title, env, updateSnaps
     }
     if (headed !== undefined && typeof headed !== 'boolean') return { error: 'headed must be true or false.' };
     if (headed) args.push('--headed', '--workers=1');
+    else if (baseline && stage === 'prod') args.push('--workers=1'); // keep the load on the live site low
     else if (readSettings().workers) args.push(`--workers=${readSettings().workers}`);
-    return { args, baselineEnv: baseline ? (env || 'onprem') : undefined };
+    const full = baseline && !updateSnapshots && !testFilter && !location && !title;
+    return { args, baselineEnv: baseline ? (env || 'onprem') : undefined, stage: baseline ? stage : undefined, full };
 }
 
 const SETTINGS_FILE = path.join(SITE, 'settings.json');
@@ -133,13 +137,24 @@ function saveSettings(body) {
 const ENV_FILE = path.join(ROOT, 'baseline', 'environments.json');
 const SITE_DEFAULTS = { medical: 'https://askblue.fepblue.org/', dental: 'https://askblue.bcbsfepdental.com/', vision: 'https://askblue.bcbsfepvision.com/' };
 
-function readEnvs() {
+const STAGES = ['staging', 'prod'];
+const STAGE_NAMES = { staging: 'staging', prod: 'Production' };
+
+function readSavedEnvs() {
     let saved = {};
     try { saved = JSON.parse(fs.readFileSync(ENV_FILE, 'utf8')); } catch { }
+    // A file written before stages existed has the tools at the top level; those URLs are Production.
+    return saved.staging || saved.prod ? saved : { prod: saved };
+}
+
+function readEnvs(stage = 'prod') {
+    const saved = readSavedEnvs()[stage] || {};
     const out = {};
-    for (const s of REGRESSION_PROJECTS) out[s] = { onprem: (saved[s] && saved[s].onprem) || SITE_DEFAULTS[s], aws: (saved[s] && saved[s].aws) || '' };
+    for (const s of REGRESSION_PROJECTS) out[s] = { onprem: (saved[s] && saved[s].onprem) || (stage === 'prod' ? SITE_DEFAULTS[s] : ''), aws: (saved[s] && saved[s].aws) || '' };
     return out;
 }
+
+const allEnvs = () => ({ staging: readEnvs('staging'), prod: readEnvs('prod') });
 
 function cleanUrl(value) {
     const v = String(value == null ? '' : value).trim();
@@ -154,18 +169,21 @@ function cleanUrl(value) {
 
 function saveEnvs(body) {
     const out = {};
-    for (const s of REGRESSION_PROJECTS) {
-        out[s] = {};
-        for (const e of BASELINE_ENVS) {
-            const r = cleanUrl(body && body[s] && body[s][e]);
-            if (r.error) return { status: 400, body: { error: `${s} ${e === 'aws' ? 'AWS' : 'On-Prem'}: ${r.error}` } };
-            if (r.url) out[s][e] = r.url;
+    for (const stage of STAGES) {
+        out[stage] = {};
+        for (const s of REGRESSION_PROJECTS) {
+            out[stage][s] = {};
+            for (const e of BASELINE_ENVS) {
+                const r = cleanUrl(body && body[stage] && body[stage][s] && body[stage][s][e]);
+                if (r.error) return { status: 400, body: { error: `${STAGE_NAMES[stage]} ${s} ${e === 'aws' ? 'AWS' : 'On-Prem'}: ${r.error}` } };
+                if (r.url) out[stage][s][e] = r.url;
+            }
+            if (stage === 'prod' && !out[stage][s].onprem) return { status: 400, body: { error: `${s}: the Production On-Prem URL is required.` } };
         }
-        if (!out[s].onprem) return { status: 400, body: { error: `${s}: the On-Prem URL is required.` } };
     }
     fs.mkdirSync(path.dirname(ENV_FILE), { recursive: true });
     fs.writeFileSync(ENV_FILE, JSON.stringify(out, null, 2) + '\n');
-    return { status: 200, body: readEnvs() };
+    return { status: 200, body: allEnvs() };
 }
 
 async function checkUrl(value) {
@@ -192,18 +210,31 @@ CREATE TABLE IF NOT EXISTS migrations (
     capture_folder TEXT
 );
 CREATE INDEX IF NOT EXISTS migrations_site ON migrations (site, id);
+CREATE TABLE IF NOT EXISTS overrides (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    site       TEXT NOT NULL,
+    reason     TEXT NOT NULL,
+    created_by TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
 `;
 
 function withWizardDb(fn) {
-    return bdb.withDb(ROOT, (d) => { d.exec(WIZARD_SCHEMA); return fn(d); });
+    return bdb.withDb(ROOT, (d) => {
+        d.exec(WIZARD_SCHEMA);
+        bdb.addColumn(d, 'migrations', 'stage', "TEXT NOT NULL DEFAULT 'prod'");
+        return fn(d);
+    });
 }
 
-function readWizardState() {
+function readWizardState(stage) {
     const out = {};
-    for (const s of REGRESSION_PROJECTS) out[s] = { migrationConfirmed: null, signOff: null };
+    for (const s of REGRESSION_PROJECTS) out[s] = { migrationConfirmed: null, signOff: null, override: null };
     withWizardDb((d) => {
         for (const s of REGRESSION_PROJECTS) {
-            const r = d.prepare('SELECT * FROM migrations WHERE site = ? ORDER BY id DESC LIMIT 1').get(s);
+            const o = d.prepare('SELECT * FROM overrides WHERE site = ? ORDER BY id DESC LIMIT 1').get(s);
+            if (o && stage === 'prod') out[s].override = { at: o.created_at, by: o.created_by, reason: o.reason };
+            const r = d.prepare('SELECT * FROM migrations WHERE site = ? AND stage = ? ORDER BY id DESC LIMIT 1').get(s, stage);
             if (!r) continue;
             out[s].migrationConfirmed = { at: r.confirmed_at, by: r.confirmed_by };
             if (r.signed_off_at) out[s].signOff = { at: r.signed_off_at, by: r.signed_off_by, notes: r.notes || '', runId: r.run_dir, captureId: r.capture_folder };
@@ -212,22 +243,27 @@ function readWizardState() {
     return out;
 }
 
-function lastValidationRun(site) {
+// Production validation and sign-off wait for the staging sign-off, unless someone has recorded why not.
+function prodLocked(site, stage) {
+    return stage === 'prod' && !readWizardState('staging')[site].signOff && !readWizardState('prod')[site].override;
+}
+
+function lastValidationRun(site, stage) {
     const root = path.join(SITE, 'runs');
     if (!fs.existsSync(root)) return null;
     const dirs = fs.readdirSync(root).filter((d) => /^\d+-\d{8}-\d{6}$/.test(d)).sort((a, b) => parseInt(b, 10) - parseInt(a, 10));
     for (const dir of dirs) {
         try {
             const meta = JSON.parse(fs.readFileSync(path.join(root, dir, 'meta.json'), 'utf8'));
-            if (meta.runType === 'post-validation' && meta.projects && meta.projects[`baseline-${site}`]) return { dir, timestamp: meta.timestamp, status: meta.status, name: meta.name || '' };
+            if (meta.runType === 'post-validation' && (meta.stage || 'prod') === stage && meta.full && meta.projects && meta.projects[`baseline-${site}`]) return { dir, timestamp: meta.timestamp, status: meta.status, name: meta.name || '' };
         } catch { }
     }
     return null;
 }
 
-function latestAwsComparison(site, allScreens) {
+function latestAwsComparison(site, stage, allScreens) {
     return bdb.withDb(ROOT, (d) => {
-        const row = bdb.listComparisons(d, site).find((c) => c.environment === 'aws' && c.status !== 'running');
+        const row = bdb.listComparisons(d, site).find((c) => c.environment === 'aws' && c.stage === stage && c.full_run && c.status !== 'running');
         if (!row) return null;
         const cap = row.baseline_capture_id ? d.prepare('SELECT folder, label, captured_at, shot_count FROM captures WHERE id = ?').get(row.baseline_capture_id) : null;
         const results = bdb.comparisonResults(d, row.id).map((r) => ({ title: r.test_title, status: r.status, error: allScreens ? (r.error || '') : undefined }));
@@ -245,8 +281,8 @@ function latestAwsComparison(site, allScreens) {
 
 const REPORT_GROUPS = ['@Baseline', '@HeaderFooter', '@Images', '@Summary', '@Links', '@Eligibility', '@RetiredMedicare', '@RecommendationFlow'];
 
-function buildReportData(site) {
-    const cmp = latestAwsComparison(site, true);
+function buildReportData(site, stage) {
+    const cmp = latestAwsComparison(site, stage, true);
     if (!cmp) return null;
     let catalog = [];
     try { catalog = JSON.parse(fs.readFileSync(path.join(SITE, 'test-catalog.json'), 'utf8')); } catch { }
@@ -268,12 +304,12 @@ function buildReportData(site) {
         }
         if (entry.expected && entry.actual) screens.push(entry);
     }
-    const w = wizardView()[site];
-    return { site, cmp, overall: count(tests), groups, failures: cmp.results.filter((r) => r.status === 'failed'), screens, run: lastValidationRun(site), migration: w.migrationConfirmed, signOff: w.signOff, urls: { onprem: w.onprem, aws: w.aws }, generatedAt: new Date().toISOString() };
+    const w = wizardView(stage)[site];
+    return { site, stage, override: w.override, cmp, overall: count(tests), groups, failures: cmp.results.filter((r) => r.status === 'failed'), screens, run: lastValidationRun(site, stage), migration: w.migrationConfirmed, signOff: w.signOff, urls: { onprem: w.onprem, aws: w.aws }, generatedAt: new Date().toISOString() };
 }
 
-async function wizardReportPdf(site) {
-    const data = buildReportData(site);
+async function wizardReportPdf(site, stage) {
+    const data = buildReportData(site, stage);
     if (!data) return { status: 404, body: { error: 'There is no completed AWS post validation for this plan finder yet.' } };
     const { chromium } = require(path.join(ROOT, 'node_modules', 'playwright-core'));
     const browser = await chromium.launch({ channel: 'chrome' });
@@ -285,53 +321,66 @@ async function wizardReportPdf(site) {
     } finally { await browser.close(); }
 }
 
-function wizardGateOpen(site) {
-    const s = readWizardState()[site];
+function wizardGateOpen(site, stage) {
+    const s = readWizardState(stage)[site];
     return !!(s && s.migrationConfirmed);
 }
 
-function wizardView() {
-    const state = readWizardState();
+function wizardView(stage) {
+    const state = readWizardState(stage), envs = readEnvs(stage);
     const out = {};
-    for (const s of REGRESSION_PROJECTS) out[s] = { ...state[s], lastValidationRun: lastValidationRun(s), aws: readEnvs()[s].aws, onprem: readEnvs()[s].onprem };
+    for (const s of REGRESSION_PROJECTS) {
+        const { onprem, aws } = envs[s];
+        out[s] = { ...state[s], locked: prodLocked(s, stage), lastValidationRun: lastValidationRun(s, stage), aws, onprem, sameUrl: !!aws && cleanUrl(aws).url === cleanUrl(onprem).url };
+    }
     return out;
 }
 
 function wizardAction(kind, body) {
-    const site = body && body.site;
+    const site = body && body.site, stage = (body && body.stage) || 'prod';
     if (!REGRESSION_PROJECTS.includes(site)) return { status: 400, body: { error: 'site must be medical, dental or vision.' } };
+    if (!STAGES.includes(stage)) return { status: 400, body: { error: 'stage must be staging or prod.' } };
     const by = typeof body.by === 'string' ? body.by.trim() : '';
     if (!by || by.length > 80 || /[\r\n]/.test(by)) return { status: 400, body: { error: 'Enter your name (one line, up to 80 characters).' } };
-    const state = readWizardState();
+    const done = () => ({ status: 200, body: wizardView(stage)[site] });
+    if (kind === 'override') {
+        const reason = typeof body.reason === 'string' ? body.reason.trim() : '';
+        if (stage !== 'prod') return { status: 400, body: { error: 'Only Production is locked.' } };
+        if (!reason || reason.length > 500) return { status: 400, body: { error: 'Give a reason for the override (up to 500 characters).' } };
+        if (prodLocked(site, stage)) withWizardDb((d) => d.prepare('INSERT INTO overrides (site, reason, created_by, created_at) VALUES (?, ?, ?, ?)').run(site, reason, by, new Date().toISOString()));
+        return done();
+    }
+    const state = readWizardState(stage);
     if (kind === 'migration') {
         if (state[site].signOff) return { status: 409, body: { error: 'This plan finder is already signed off.' } };
-        if (!state[site].migrationConfirmed) withWizardDb((d) => d.prepare('INSERT INTO migrations (site, confirmed_at, confirmed_by) VALUES (?, ?, ?)').run(site, new Date().toISOString(), by));
-        return { status: 200, body: wizardView()[site] };
+        if (!state[site].migrationConfirmed) withWizardDb((d) => d.prepare('INSERT INTO migrations (site, stage, confirmed_at, confirmed_by) VALUES (?, ?, ?, ?)').run(site, stage, new Date().toISOString(), by));
+        return done();
     }
     if (state[site].signOff) return { status: 409, body: { error: 'Already signed off. Sign-offs are read-only.' } };
+    if (prodLocked(site, stage)) return { status: 409, body: { error: 'Production sign-off is locked until staging is signed off, or an override is recorded.' } };
     if (!state[site].migrationConfirmed) return { status: 409, body: { error: 'Mark the migration complete first.' } };
     if (body.reviewed !== true || body.plansMatch !== true) return { status: 400, body: { error: 'Tick both confirmations to sign off.' } };
     const notes = typeof body.notes === 'string' ? body.notes.trim() : '';
     if (notes.length > 2000) return { status: 400, body: { error: 'Notes must be at most 2000 characters.' } };
-    const run = lastValidationRun(site);
-    const cmp = latestAwsComparison(site);
-    if (!run || !cmp || !cmp.capture) return { status: 409, body: { error: 'Run post validation for this plan finder before signing off.' } };
+    const run = lastValidationRun(site, stage);
+    const cmp = latestAwsComparison(site, stage);
+    if (!run || !cmp || !cmp.capture) return { status: 409, body: { error: 'Run post validation (all tests) for this plan finder before signing off.' } };
     if (cmp.comparedAt < state[site].migrationConfirmed.at) return { status: 409, body: { error: 'The latest AWS run is from before the migration was marked complete. Run post validation again.' } };
-    withWizardDb((d) => d.prepare('UPDATE migrations SET signed_off_at = ?, signed_off_by = ?, notes = ?, run_dir = ?, capture_folder = ? WHERE id = (SELECT MAX(id) FROM migrations WHERE site = ?)').run(new Date().toISOString(), by, notes, run.dir, cmp.capture.folder, site));
-    return { status: 200, body: wizardView()[site] };
+    withWizardDb((d) => d.prepare('UPDATE migrations SET signed_off_at = ?, signed_off_by = ?, notes = ?, run_dir = ?, capture_folder = ? WHERE id = (SELECT MAX(id) FROM migrations WHERE site = ? AND stage = ?)').run(new Date().toISOString(), by, notes, run.dir, cmp.capture.folder, site, stage));
+    return done();
 }
 
 const sameMachine = (req) => /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(req.headers.host || '') && /^application\/json/.test(req.headers['content-type'] || '');
 
-function describeRun({ project, testFilter, location, title, env, updateSnapshots, headed, capture, label }) {
+function describeRun({ project, testFilter, location, title, env, updateSnapshots, headed, capture, label, stage = 'prod' }) {
     const what = title ? `"${title}"` : location || testFilter || (project ? `all ${project} tests` : 'full regression suite');
     const base = project && (title || location || testFilter) ? `${what} on ${project}` : what;
-    return project && project.startsWith('baseline-') ? `${base} [${updateSnapshots ? `capture new baseline${label ? ` "${String(label).trim()}"` : ''}` : `compare to ${capture ? `capture ${capture}` : 'latest capture'}`}, ${env === 'aws' ? 'AWS' : 'On-Prem'}${headed ? ', browser visible' : ''}]` : base;
+    return project && project.startsWith('baseline-') ? `${base} [${updateSnapshots ? `capture new baseline${label ? ` "${String(label).trim()}"` : ''}` : `compare to ${capture ? `capture ${capture}` : 'latest capture'}`}, ${STAGE_NAMES[stage]} ${env === 'aws' ? 'AWS' : 'On-Prem'}${headed ? ', browser visible' : ''}]` : base;
 }
 
 function startRun(body) {
     if (body.headed === undefined && readSettings().showBrowser) body = { ...body, headed: true };
-    const { args, error, baselineEnv } = playwrightArgs(body);
+    const { args, error, baselineEnv, stage, full } = playwrightArgs(body);
     if (error) return { status: 400, body: { error } };
     if (current) return { status: 409, body: { error: `A run is already in progress: ${current.label}` } };
 
@@ -341,12 +390,12 @@ function startRun(body) {
     fs.rmSync(stats, { force: true });
 
     const { project, testFilter, location, title, env, updateSnapshots, headed, capture, label } = body;
-    current = { label: describeRun(body), params: { project, testFilter, location, title, env, updateSnapshots, headed, capture }, startedAt: new Date().toISOString(), lastLine: 'Starting…', results: {} };
+    current = { label: describeRun(body), params: { project, testFilter, location, title, env, updateSnapshots, headed, capture, stage }, startedAt: new Date().toISOString(), lastLine: 'Starting…', results: {} };
     console.log(`\n▶ ${current.label}\n  playwright ${args.slice(1).join(' ')}`);
     const log = fs.createWriteStream(path.join(WORK, 'last-run.log'));
     const child = spawn(process.execPath, args, {
         cwd: ROOT,
-        env: { ...process.env, ...(baselineEnv ? { BASELINE_ENV: baselineEnv, PW_BASELINE_PROJECTS: '1', BASELINE_MODE: updateSnapshots ? 'capture' : 'compare', BASELINE_CAPTURE: !updateSnapshots && capture ? capture : '', BASELINE_LABEL: updateSnapshots && label ? label.trim() : '' } : {}), PLAYWRIGHT_HTML_OUTPUT_DIR: report, PLAYWRIGHT_HTML_OPEN: 'never', PLAYWRIGHT_JSON_OUTPUT_NAME: stats, FORCE_COLOR: '0' },
+        env: { ...process.env, ...(baselineEnv ? { BASELINE_ENV: baselineEnv, BASELINE_STAGE: stage, BASELINE_FULL: full ? '1' : '', PW_BASELINE_PROJECTS: '1', BASELINE_MODE: updateSnapshots ? 'capture' : 'compare', BASELINE_CAPTURE: !updateSnapshots && capture ? capture : '', BASELINE_LABEL: updateSnapshots && label ? label.trim() : '' } : {}), PLAYWRIGHT_HTML_OUTPUT_DIR: report, PLAYWRIGHT_HTML_OPEN: 'never', PLAYWRIGHT_JSON_OUTPUT_NAME: stats, FORCE_COLOR: '0' },
     });
     activeChild = child;
     const onData = (chunk) => {
@@ -376,7 +425,7 @@ function startRun(body) {
                 if (made) captureRef = `${site}/${made.folder}`;
             } catch { }
         }
-        buildIndex(runDir, fs.existsSync(stats) ? stats : '', runType, updateSnapshots && label ? String(label).trim() : '', captureRef);
+        buildIndex(runDir, fs.existsSync(stats) ? stats : '', runType, updateSnapshots && label ? String(label).trim() : '', captureRef, stage || '', full ? 'full' : '');
         console.log(`■ Finished (exit ${code}): ${current.label} -> ${runDir}/index.html`);
         lastRun = { label: current.label, params: current.params, results: current.results, runDir };
         current = null;
@@ -415,7 +464,7 @@ function baselineApi(req, res) {
     const site = url.searchParams.get('site');
     if (site && !REGRESSION_PROJECTS.includes(site)) return json(res, 400, { error: 'site must be medical, dental or vision.' });
     try {
-        if (url.pathname === '/api/baseline/captures') return json(res, 200, bdb.withDb(ROOT, (d) => bdb.listCaptures(d, site || undefined).map(({ id, site: st, folder, environment, label, captured_at, shot_count, commit_sha }) => ({ id, site: st, folder, environment, label, captured_at, shot_count, commit_sha }))));
+        if (url.pathname === '/api/baseline/captures') return json(res, 200, bdb.withDb(ROOT, (d) => bdb.listCaptures(d, site || undefined).map(({ id, site: st, folder, environment, stage, label, captured_at, shot_count, commit_sha }) => ({ id, site: st, folder, environment, stage, label, captured_at, shot_count, commit_sha }))));
         if (url.pathname === '/api/baseline/comparisons') return json(res, 200, bdb.withDb(ROOT, (d) => bdb.listComparisons(d, site || undefined)));
     } catch (e) { return json(res, 500, { error: e.message }); }
     return json(res, 404, { error: 'Not found.' });
@@ -479,37 +528,38 @@ buildIndex();
 
 http.createServer((req, res) => {
     if (req.url === '/api/status') return json(res, 200, { local: true, running: !!current, ...(current || {}), lastRun });
-    if (req.url === '/api/environments' && req.method === 'GET') return json(res, 200, readEnvs());
+    if (req.url === '/api/environments' && req.method === 'GET') return json(res, 200, allEnvs());
     if (req.url === '/api/settings' && req.method === 'GET') return json(res, 200, settingsView());
-    if (req.url === '/api/wizard' && req.method === 'GET') return json(res, 200, wizardView());
+    const stageOf = () => (new URL(req.url, 'http://x').searchParams.get('stage') === 'staging' ? 'staging' : 'prod');
+    if (req.method === 'GET' && new URL(req.url, 'http://x').pathname === '/api/wizard') return json(res, 200, wizardView(stageOf()));
     if (req.method === 'GET' && req.url.startsWith('/api/wizard/results')) {
         const site = new URL(req.url, 'http://x').searchParams.get('site');
         if (!REGRESSION_PROJECTS.includes(site)) return json(res, 400, { error: 'site must be medical, dental or vision.' });
-        try { return json(res, 200, { comparison: latestAwsComparison(site), run: lastValidationRun(site) }); } catch (e) { return json(res, 500, { error: e.message }); }
+        try { return json(res, 200, { comparison: latestAwsComparison(site, stageOf()), run: lastValidationRun(site, stageOf()) }); } catch (e) { return json(res, 500, { error: e.message }); }
     }
     if (req.method === 'GET' && req.url.startsWith('/api/wizard/report.pdf')) {
         const site = new URL(req.url, 'http://x').searchParams.get('site');
         if (!REGRESSION_PROJECTS.includes(site)) return json(res, 400, { error: 'site must be medical, dental or vision.' });
         if (new URL(req.url, 'http://x').searchParams.get('format') === 'html') {
-            const data = buildReportData(site);
+            const data = buildReportData(site, stageOf());
             if (!data) return json(res, 404, { error: 'There is no completed AWS post validation for this plan finder yet.' });
             res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
             return res.end(require('./wizard/report.js').buildHtml(data));
         }
-        wizardReportPdf(site).then((r) => {
-            if (r.pdf) { res.writeHead(200, { 'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="askblue-${site}-post-validation-${new Date().toISOString().slice(0, 10)}.pdf"`, 'Cache-Control': 'no-store' }); res.end(r.pdf); }
+        wizardReportPdf(site, stageOf()).then((r) => {
+            if (r.pdf) { res.writeHead(200, { 'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="askblue-${site}-${stageOf()}-post-validation-${new Date().toISOString().slice(0, 10)}.pdf"`, 'Cache-Control': 'no-store' }); res.end(r.pdf); }
             else json(res, r.status, r.body);
         }).catch((e) => json(res, 500, { error: `Could not build the PDF: ${e.message}` }));
         return;
     }
-    if (req.method === 'POST' && (req.url === '/api/wizard/migration' || req.url === '/api/wizard/signoff')) {
+    if (req.method === 'POST' && (['/api/wizard/migration', '/api/wizard/signoff', '/api/wizard/override'].includes(req.url))) {
         if (!sameMachine(req)) return json(res, 403, { error: 'Forbidden.' });
         let data = '';
         req.on('data', (c) => { data += c; if (data.length > 1e5) req.destroy(); });
         req.on('end', () => {
             let body;
             try { body = JSON.parse(data || '{}'); } catch { return json(res, 400, { error: 'Invalid JSON.' }); }
-            const result = wizardAction(req.url.endsWith('/migration') ? 'migration' : 'signoff', body);
+            const result = wizardAction(req.url.slice('/api/wizard/'.length), body);
             json(res, result.status, result.body);
         });
         return;

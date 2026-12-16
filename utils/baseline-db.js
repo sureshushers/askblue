@@ -143,10 +143,19 @@ function importLegacyBaselines(db, root) {
     }
 }
 
+function addColumn(db, table, column, type) {
+    if (!db.prepare(`PRAGMA table_info(${table})`).all().some((c) => c.name === column)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`);
+}
+
+const currentStage = () => (process.env.BASELINE_STAGE === 'staging' ? 'staging' : 'prod');
+
 function open(root) {
     fs.mkdirSync(baselinesDir(root), { recursive: true });
     const db = openDatabase(dbFile(root));
     db.exec(SCHEMA);
+    addColumn(db, 'captures', 'stage', "TEXT NOT NULL DEFAULT 'prod'");
+    addColumn(db, 'comparisons', 'stage', "TEXT NOT NULL DEFAULT 'prod'");
+    addColumn(db, 'comparisons', 'full_run', 'INTEGER NOT NULL DEFAULT 0');
     importLegacyBaselines(db, root);
     return db;
 }
@@ -161,8 +170,8 @@ function withDb(root, fn, fallback) {
     try { db = open(root); return fn(db); } catch (e) { if (fallback !== undefined) return fallback; throw e; } finally { try { db && db.close(); } catch { } }
 }
 
-function latestCapture(db, site, environment = 'onprem') {
-    return db.prepare(`SELECT * FROM captures WHERE site = ? AND environment = ? AND status != 'empty' ORDER BY captured_at DESC, id DESC LIMIT 1`).get(site, environment);
+function latestCapture(db, site, environment = 'onprem', stage = currentStage()) {
+    return db.prepare(`SELECT * FROM captures WHERE site = ? AND environment = ? AND stage = ? AND status != 'empty' ORDER BY captured_at DESC, id DESC LIMIT 1`).get(site, environment, stage);
 }
 
 function listCaptures(db, site) {
@@ -173,10 +182,10 @@ function getCapture(db, site, folder) {
     return db.prepare('SELECT * FROM captures WHERE site = ? AND folder = ?').get(site, folder);
 }
 
-function startCapture(db, root, { site, folder, environment, baseUrl, label, commit }) {
+function startCapture(db, root, { site, folder, environment, baseUrl, label, commit, stage = currentStage() }) {
     const dir = captureDir(root, site, folder);
     fs.mkdirSync(dir, { recursive: true });
-    const previous = latestCapture(db, site, environment);
+    const previous = latestCapture(db, site, environment, stage);
     const startedMs = Date.now();
     if (previous) {
         const from = captureDir(root, site, previous.folder);
@@ -187,8 +196,8 @@ function startCapture(db, root, { site, folder, environment, baseUrl, label, com
             fs.utimesSync(path.join(dir, f), t, t);
         }
     }
-    const info = db.prepare('INSERT INTO captures (site, folder, environment, base_url, label, captured_at, commit_sha, platform, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
-        .run(site, folder, environment, baseUrl ?? null, label ? String(label).slice(0, MAX_LABEL) : null, new Date().toISOString(), commit ?? null, `${process.platform}/${process.arch}`, 'running');
+    const info = db.prepare('INSERT INTO captures (site, folder, environment, stage, base_url, label, captured_at, commit_sha, platform, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        .run(site, folder, environment, stage, baseUrl ?? null, label ? String(label).slice(0, MAX_LABEL) : null, new Date().toISOString(), commit ?? null, `${process.platform}/${process.arch}`, 'running');
     return { row: { id: Number(info.lastInsertRowid), site, folder }, startedMs: startedMs - 1000 };
 }
 
@@ -212,14 +221,14 @@ function deleteCapture(db, root, site, folder) {
     return true;
 }
 
-function startComparison(db, root, { site, folder, environment, baseUrl, baselineCaptureId }) {
+function startComparison(db, root, { site, folder, environment, baseUrl, baselineCaptureId, stage = currentStage() }) {
     fs.mkdirSync(comparisonDir(root, site, folder), { recursive: true });
-    const info = db.prepare('INSERT INTO comparisons (site, folder, environment, base_url, baseline_capture_id, compared_at, status) VALUES (?, ?, ?, ?, ?, ?, ?)')
-        .run(site, folder, environment, baseUrl ?? null, baselineCaptureId ?? null, new Date().toISOString(), 'running');
+    const info = db.prepare('INSERT INTO comparisons (site, folder, environment, stage, base_url, baseline_capture_id, compared_at, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+        .run(site, folder, environment, stage, baseUrl ?? null, baselineCaptureId ?? null, new Date().toISOString(), 'running');
     return { id: Number(info.lastInsertRowid), site, folder };
 }
 
-function finishComparison(db, root, comparison, results) {
+function finishComparison(db, root, comparison, results, fullRun = false) {
     const count = (s) => results.filter((r) => r.status === s).length;
     const failed = results.filter((r) => r.status === 'failed' || r.status === 'timedOut' || r.status === 'interrupted').length;
     const passed = count('passed') + count('flaky');
@@ -230,8 +239,8 @@ function finishComparison(db, root, comparison, results) {
         const res = insertResult.run(comparison.id, r.title, r.status, r.durationMs ?? null, r.error ? String(r.error).slice(0, 2000) : null, r.notes || null);
         for (const img of r.images || []) insertImage.run(comparison.id, Number(res.lastInsertRowid), img.name, img.relPath);
     }
-    db.prepare('UPDATE comparisons SET finished_at = ?, total = ?, passed = ?, failed = ?, skipped = ?, status = ? WHERE id = ?')
-        .run(new Date().toISOString(), results.length, passed, failed, skipped, failed ? 'failed' : 'passed', comparison.id);
+    db.prepare('UPDATE comparisons SET finished_at = ?, total = ?, passed = ?, failed = ?, skipped = ?, status = ?, full_run = ? WHERE id = ?')
+        .run(new Date().toISOString(), results.length, passed, failed, skipped, failed ? 'failed' : 'passed', fullRun ? 1 : 0, comparison.id);
 }
 
 function listComparisons(db, site) {
@@ -274,7 +283,7 @@ function resolveCaptureFolder(root, site, { capture }) {
 
 module.exports = {
     SITES, FOLDER_PATTERN, MAX_LABEL, stamp, uniqueFolder, baselinesDir, dbFile, captureDir, comparisonDir,
-    open, openIfExists, withDb, resolveCaptureFolder,
+    open, openIfExists, withDb, resolveCaptureFolder, addColumn, currentStage,
     latestCapture, listCaptures, getCapture, startCapture, finishCapture, deleteCapture,
     startComparison, finishComparison, listComparisons, comparisonResults, deleteComparison, indexCaptureFiles,
 };

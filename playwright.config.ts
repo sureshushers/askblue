@@ -1,5 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
-import { resolveBaseUrl } from './utils/environments';
+import { currentEnv, currentStage, resolveBaseUrl, type Site } from './utils/environments';
 import { resolveCaptureFolder } from './utils/baseline-db';
 
 if (process.argv.some(a => /baseline/.test(a))) process.env.PW_BASELINE_PROJECTS = '1';
@@ -15,6 +15,11 @@ const sharedProjectSettings = {
   screenshot: process.env.CI ? ('only-on-failure' as const) : ('on' as const),
   channel: 'chrome',
   video: 'off' as const,
+};
+
+// All three baseline projects are defined on every run, so a tool with no URL must not stop the others.
+const baselineUrl = (site: Site) => {
+  try { return resolveBaseUrl(site); } catch { return `http://no-${currentStage()}-${currentEnv()}-url-for-${site}.invalid/`; }
 };
 
 export default defineConfig({
@@ -63,7 +68,7 @@ export default defineConfig({
       testMatch: [`baseline/${site}/**/*.spec.ts`, `${site}/logic.spec.ts`],
       grepInvert: capturing ? /@RecommendationFlow/ : undefined,
       snapshotPathTemplate: `baselines/{projectName}/${resolveCaptureFolder(__dirname, site, { capture: capturing })}/{arg}{ext}`,
-      use: { ...sharedProjectSettings, baseURL: resolveBaseUrl(site) },
+      use: { ...sharedProjectSettings, baseURL: baselineUrl(site) },
     })),
 
   ],

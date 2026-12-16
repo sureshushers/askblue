@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 
-const [, , pagesDir, newRunDir, sha, ref, runId, statsFile, runType, runName, captureRef] = process.argv;
+const [, , pagesDir, newRunDir, sha, ref, runId, statsFile, runType, runName, captureRef, runStage, runFull] = process.argv;
 
 const RUN_TYPES = {
     capture: { label: 'Baseline capture', pill: 'bg-accent-lt text-navy ring-accent/40' },
@@ -103,6 +103,8 @@ if (newRunDir) {
         runId: runId || '',
         runType: runType || '',
         name: runName || '',
+        stage: runStage || undefined,
+        full: runFull === 'full' || undefined,
         capture: /^(medical|dental|vision)\/\d{8}-\d{6}(-\d+)?$/.test(captureRef || '') ? { site: captureRef.split('/')[0], folder: captureRef.split('/')[1] } : undefined,
         timestamp: new Date().toISOString(),
         status: statusFromStats(stats),
@@ -214,9 +216,10 @@ function historyTable(project) {
             const status = project ? s.status : r.status;
             const report = `runs/${encodeURIComponent(r.dir)}/index.html${project ? `#?q=${encodeURIComponent(`p:${project}`)}` : ''}`;
             return `
-        <tr class="border-b border-rule last:border-0 hover:bg-canvas">
+        <tr${typed ? ` data-stage="${r.stage === 'staging' ? 'staging' : 'prod'}"` : ''} class="border-b border-rule last:border-0 hover:bg-canvas">
           <td class="py-3 pl-4 pr-2">${statusPill(status)}</td>
           <td class="py-3 px-2 font-mono text-xs text-muted">#${escapeHtml(r.dir.split('-')[0])}</td>${typed ? `
+          <td class="py-3 px-2 whitespace-nowrap">${r.stage === 'staging' ? 'Staging' : 'Production'}</td>
           <td class="py-3 px-2 whitespace-nowrap">${runTypeHtml(r)}</td>
           <td class="py-3 px-2 max-w-[16rem]"><span class="run-name text-navy break-words">${r.name ? escapeHtml(r.name) : '<span class="text-muted">—</span>'}</span>
             <button type="button" data-rename-run="${escapeHtml(r.dir)}" data-run-name="${escapeHtml(r.name || '')}" class="ml-1 align-middle rounded px-1.5 py-0.5 text-xs text-muted ring-1 ring-inset ring-rule hover:bg-brand-pale hover:text-navy" title="Edit the name of this run" aria-label="Edit the name of run ${escapeHtml(r.dir.split('-')[0])}">&#9998; Edit</button></td>` : ''}
@@ -231,7 +234,7 @@ ${project ? '' : `
         </tr>`;
         })
         .join('\n');
-    const cols = typed ? 8 : project ? 6 : 7;
+    const cols = typed ? 9 : project ? 6 : 7;
     const name = project && PROJECTS.find(([p]) => p === project)[1];
     return `
       <div class="overflow-x-auto">
@@ -240,6 +243,7 @@ ${project ? '' : `
             <tr class="table-head text-left text-xs font-bold uppercase tracking-wider text-white">
               <th class="py-2.5 pl-4 pr-2">Status</th>
               <th class="py-2.5 px-2">Run</th>${typed ? `
+              <th class="py-2.5 px-2">Stage</th>
               <th class="py-2.5 px-2">Type</th>
               <th class="py-2.5 px-2">Name</th>` : ''}
               ${project ? '' : `
@@ -250,7 +254,8 @@ ${project ? '' : `
               <th class="py-2.5 pl-2 pr-4"></th>
             </tr>
           </thead>
-          <tbody>
+          <tbody>${typed ? `
+<tr data-stage-empty class="hidden"><td colspan="${cols}" class="py-8 text-center text-muted">No runs in this stage yet.</td></tr>` : ''}
 ${body || `<tr><td colspan="${cols}" class="py-8 text-center text-muted">${project ? `No runs have included ${name} tests yet.` : 'No runs yet.'}</td></tr>`}
           </tbody>
         </table>
@@ -261,7 +266,7 @@ const siteHistorySections = PROJECTS.map(([p, name]) => `
     <section data-site-history="${p}" class="hidden rounded-lg bg-white shadow-sm overflow-hidden">
       <div class="px-5 py-4 border-b border-rule">
         <h2 class="font-display text-lg text-navy">${p.startsWith('baseline-') ? `${name.replace('Baseline · ', '')} Run History` : `${name} run history`}</h2>
-        <p class="mt-1 text-xs text-muted">Every run that included ${name} tests, with the ${name} results only. View report opens it filtered to ${name}.</p>
+        <p class="mt-1 text-xs text-muted">${p.startsWith('baseline-') ? `Every ${name.replace('Baseline · ', '')} migration run in the selected stage. View report opens it filtered to these tests.` : `Every run that included ${name} tests, with the ${name} results only. View report opens it filtered to ${name}.`}</p>
       </div>${historyTable(p)}
     </section>`).join('\n');
 
@@ -457,7 +462,7 @@ const html = `<!doctype html>
           <button id="envSave" type="button" class="rounded-md bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-navy disabled:opacity-50">Save URLs</button>
           <span id="envMsg" class="text-xs text-muted" role="status"></span>
         </div>
-        <p class="text-xs text-muted">On-Prem and AWS address of each tool. Saved to baseline/environments.json on this computer (not committed). Runs pick the new URLs up on their next start. A blank AWS URL blocks AWS runs for that tool.</p>
+        <p class="text-xs text-muted">On-Prem and AWS address of each tool, for staging and for Production. Saved to baseline/environments.json on this computer (not committed). Runs pick the new URLs up on their next start. A blank URL blocks those runs for that tool; only a blank Production On-Prem URL falls back to the public site.</p>
       </div>
       <div class="px-5 py-4 border-y border-rule"><h2 class="font-display text-lg text-navy">Test runs</h2></div>
       <div class="p-5 space-y-3">
@@ -497,10 +502,6 @@ const html = `<!doctype html>
                 <option value="aws">AWS</option>
               </select>
             </label>
-            <label data-not-in-wizard class="flex items-center gap-2">
-              <input id="baselineCapture" type="checkbox" class="rounded border-rule" />
-              Capture new baseline (earlier captures are kept)
-            </label>
           </div>
           <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-navy">
             <label class="flex items-center gap-2" title="Which saved capture this run is compared against. The baseline and the AWS run do not have to happen together.">Compare against
@@ -509,13 +510,6 @@ const html = `<!doctype html>
               </select>
             </label>
           </div>
-          <div data-not-in-wizard class="flex flex-wrap items-center gap-3">
-            <button id="postValidateBtn" type="button" class="inline-flex items-center justify-center gap-2 rounded-lg bg-navy px-4 py-2 text-sm font-semibold text-white hover:bg-brand disabled:opacity-50 disabled:cursor-not-allowed">&#9654; Run post validation</button>
-            <span class="text-xs text-muted">Compares AWS against the capture chosen above (default: the latest On-Prem one). Never changes a capture.</span>
-          </div>
-          <p data-not-in-wizard class="text-xs text-muted">Unchecked = compare this environment against the capture chosen above. Capture is On-Prem only and saves a new dated capture.
-            <a href="/baselines/" target="_blank" rel="noopener" class="ml-2 font-semibold text-brand underline">View baseline screenshots &#8599;</a>
-            <a href="/baselines/history" target="_blank" rel="noopener" class="ml-2 font-semibold text-brand underline">Captures &amp; comparisons &#8599;</a></p>
           <p class="text-xs text-muted">Environment URLs, the number of workers and Show browser are set under <a href="#admin" id="adminLink" class="font-semibold text-brand underline">Admin</a>.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -719,32 +713,17 @@ ${siteHistorySections}
       showLogin('Please sign in again.');
       return;
     }
-    var postValidation = !!(params && params.postValidation);
-    // A new baseline capture is named, so it can be found later when AWS is compared against it.
-    var runName = '';
-    if (!postValidation && isBaseline(params && params.project) && document.getElementById('baselineCapture').checked) {
-      var suggestion = siteName(params.project).replace('Baseline · ', '') + ' baseline ' + new Date().toISOString().slice(0, 10);
-      var answer = window.prompt('Name this baseline run, e.g. "before cutover".\\nA NEW capture of what the On-Prem site shows now is saved under this name; earlier captures are kept.', suggestion);
-      if (answer === null) return; // cancelled
-      runName = answer.trim();
-      if (!runName) { toast('Give the baseline run a name to start it.', false); return; }
-      if (runName.length > 80) { toast('The name can be at most 80 characters.', false); return; }
-    }
     var original = btn.innerHTML;
     btn.disabled = true;
     btn.innerHTML = SPINNER_SVG + '<span>Starting…</span>';
     var body = { username: creds.username, password: creds.password };
     Object.keys(params || {}).forEach(function (k) { if (params[k]) body[k] = params[k]; });
     if (isBaseline(params && params.project)) {
-      body.env = postValidation ? 'aws' : document.getElementById('baselineEnv').value;
-      if (site === 'wizard') body.wizard = true; // the server then refuses AWS runs until the migration is marked complete
-      var capturing = !postValidation && document.getElementById('baselineCapture').checked;
-      if (capturing) {
-        body.updateSnapshots = true;
-        body.label = runName;
-      } else if (document.getElementById('baselineCapturePick').value) {
-        body.capture = document.getElementById('baselineCapturePick').value;
-      }
+      body.stage = wizardStage;
+      body.env = document.getElementById('baselineEnv').value;
+      var pick = document.getElementById('baselineCapturePick').value;
+      if (pick) body.capture = pick;
+      body.wizard = true; // the server then refuses AWS runs until the migration is marked complete
     }
     fetch('/api/trigger', {
       method: 'POST',
@@ -776,21 +755,16 @@ ${siteHistorySections}
   }
 
   // The page reloads itself when a local run finishes, so the chosen environment is kept in sessionStorage.
-  // (The capture checkbox is deliberately NOT remembered: overwriting the baseline should always be a fresh choice.)
-  function syncCapture() {
-    var cap = document.getElementById('baselineCapture');
-    cap.disabled = document.getElementById('baselineEnv').value !== 'onprem';
-    if (cap.disabled) cap.checked = false;
-    document.getElementById('baselineCapturePick').disabled = cap.checked;
-  }
-  document.getElementById('baselineCapture').addEventListener('change', syncCapture);
   // Saved captures of the selected tool, newest first, for "Compare against".
   function loadCaptures() {
+    var stage = wizardStage;
     var pick = document.getElementById('baselineCapturePick');
     var keep = pick.value;
     fetch('/api/baseline/captures?site=' + encodeURIComponent(String(viewSite()).replace('baseline-', '')))
       .then(function (r) { return r.ok ? r.json() : []; })
-      .then(function (list) {
+      .then(function (all) {
+        if (stage !== wizardStage) return;
+        var list = all.filter(function (c) { return (c.stage || 'prod') === stage; });
         pick.innerHTML = '<option value="">Latest On-Prem capture</option>' + list.map(function (c) {
           var when = c.captured_at.slice(0, 16).replace('T', ' ') + ' UTC';
           var text = when + ' · ' + (c.environment === 'aws' ? 'AWS' : 'On-Prem') + (c.label ? ' · ' + c.label : '') + ' (' + c.shot_count + ' pages)';
@@ -801,23 +775,26 @@ ${siteHistorySections}
       .catch(function () { /* not the local dashboard: no captures to list */ });
   }
   try { var savedEnv = sessionStorage.getItem('askblue-baseline-env'); if (savedEnv === 'aws' || savedEnv === 'onprem') document.getElementById('baselineEnv').value = savedEnv; } catch (e) { /* storage unavailable */ }
-  syncCapture();
   document.getElementById('baselineEnv').addEventListener('change', function () {
     try { sessionStorage.setItem('askblue-baseline-env', this.value); } catch (e) { /* ignore */ }
-    syncCapture();
   });
-  // ---- Environment URLs editor (baseline tabs, local dashboard only) ----
+  // ---- Environment URLs editor (local dashboard only) ----
   var ENV_SITES = [['medical', 'Medical'], ['dental', 'Dental'], ['vision', 'Vision']];
+  var ENV_STAGES = [['staging', 'Staging'], ['prod', 'Production']];
   var envLoaded = false;
-  function envInput(s, e) { return document.getElementById('envUrl-' + s + '-' + e); }
+  function envInput(g, s, e) { return document.getElementById('envUrl-' + g + '-' + s + '-' + e); }
   function envMessage(text, ok) {
     var m = document.getElementById('envMsg');
     m.textContent = text;
     m.className = 'text-xs ' + (ok === false ? 'text-bad' : ok ? 'text-ok' : 'text-muted');
   }
-  function renderEnvTable(cfg) {
+  function renderEnvTable(all) {
     var t = document.getElementById('envTable');
     t.innerHTML = '';
+    ENV_STAGES.forEach(function (g) { renderEnvStage(t, g[0], g[1], all[g[0]] || {}); });
+  }
+  function renderEnvStage(t, stage, stageName, cfg) {
+    t.appendChild(el('h3', 'pt-2 text-sm font-semibold text-navy', stageName));
     var head = el('div', 'grid gap-2 text-xs font-semibold text-navy');
     head.style.gridTemplateColumns = '5rem 1fr 1fr';
     head.appendChild(el('div', '', 'Tool'));
@@ -832,11 +809,11 @@ ${siteHistorySections}
         var cell = el('div', 'space-y-1');
         var line = el('div', 'flex gap-1');
         var inp = el('input', 'w-full min-w-0 rounded-md border border-rule bg-white px-2 py-1 text-sm font-mono');
-        inp.id = 'envUrl-' + s[0] + '-' + e;
+        inp.id = 'envUrl-' + stage + '-' + s[0] + '-' + e;
         inp.type = 'url';
         inp.value = (cfg[s[0]] && cfg[s[0]][e]) || '';
         inp.placeholder = e === 'aws' ? 'https://… (not set)' : 'https://…';
-        inp.setAttribute('aria-label', s[1] + ' ' + (e === 'aws' ? 'AWS' : 'On-Prem') + ' URL');
+        inp.setAttribute('aria-label', stageName + ' ' + s[1] + ' ' + (e === 'aws' ? 'AWS' : 'On-Prem') + ' URL');
         var test = runButton('Test', false);
         var res = el('div', 'text-xs text-muted');
         test.type = 'button';
@@ -866,7 +843,10 @@ ${siteHistorySections}
   }
   document.getElementById('envSave').addEventListener('click', function () {
     var body = {};
-    ENV_SITES.forEach(function (s) { body[s[0]] = { onprem: envInput(s[0], 'onprem').value, aws: envInput(s[0], 'aws').value }; });
+    ENV_STAGES.forEach(function (g) {
+      body[g[0]] = {};
+      ENV_SITES.forEach(function (s) { body[g[0]][s[0]] = { onprem: envInput(g[0], s[0], 'onprem').value, aws: envInput(g[0], s[0], 'aws').value }; });
+    });
     envMessage('Saving…');
     fetch('/api/environments', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().then(function (b) { return { ok: r.ok, body: b }; }); })
@@ -916,9 +896,8 @@ ${siteHistorySections}
   document.getElementById('headlessSave').addEventListener('click', function () { saveRunSettings('headlessMsg'); });
 
   var SITES = [['', 'Overview'], ['wizard', 'AWS Migration Tests'], ['medical', 'Medical'], ['dental', 'Dental'], ['vision', 'Vision'],
-    ['baseline-medical', 'Baseline · Medical'], ['baseline-dental', 'Baseline · Dental'], ['baseline-vision', 'Baseline · Vision'],
     ['admin', 'Admin']];
-  var isLocal = false; // baseline runs need a local runner (on-prem is not reachable from the hosted dashboard)
+  var isLocal = false; // migration runs need a local runner (on-prem is not reachable from the hosted dashboard)
   function isBaseline(p) { return !!p && p.indexOf('baseline-') === 0; }
   var SITE_TAGS = { '@Medical': 1, '@Dental': 1, '@Vision': 1 };
   var GROUP_LABELS = {
@@ -940,8 +919,10 @@ ${siteHistorySections}
       ? 'shrink-0 inline-flex items-center gap-1 rounded-lg bg-brand-pale/60 px-3 py-1.5 text-xs font-medium text-navy ring-1 ring-inset ring-brand/25 hover:bg-brand-pale disabled:opacity-50 disabled:cursor-not-allowed'
       : 'shrink-0 inline-flex items-center gap-1 rounded-md bg-canvas px-2.5 py-1 text-xs font-medium text-navy ring-1 ring-inset ring-rule hover:bg-brand-pale disabled:opacity-60 disabled:cursor-not-allowed', text);
   }
-  function siteName(p) { return (SITES.filter(function (s) { return s[0] === p; })[0] || [p, p])[1]; }
+  // The wizard's tests belong to the baseline-* projects, shown under the tool's own name.
+  function siteName(p) { if (isBaseline(p)) p = p.slice('baseline-'.length); return (SITES.filter(function (s) { return s[0] === p; })[0] || [p, p])[1]; }
   var wizardPlan = null; // the tool selected in AWS Migration Tests, once that page has loaded
+  var wizardStage = 'staging';
   // The site whose tests are listed: the open page, or in AWS Migration Tests the selected tool's baseline tests.
   function viewSite() { return site !== 'wizard' ? site : wizardPlan ? 'baseline-' + wizardPlan : ''; }
   function toolName() { return siteName(site === 'wizard' ? wizardPlan : site); }
@@ -971,7 +952,7 @@ ${siteHistorySections}
     nav.innerHTML = '';
     var children = null;
     SITES.forEach(function (s) {
-      if ((isBaseline(s[0]) || s[0] === 'admin' || s[0] === 'wizard') && !isLocal) return; // baseline runs and settings need the local dashboard
+      if ((s[0] === 'admin' || s[0] === 'wizard') && !isLocal) return; // migration runs and settings need the local dashboard
       if (FUNCTIONAL_SITES.indexOf(s[0]) === -1) { nav.appendChild(navButton(s)); return; }
       if (!children) {
         var toggle = el('button', 'tab-btn nav-toggle' + (!functionalOpen && FUNCTIONAL_SITES.indexOf(site) !== -1 ? ' active' : ''), 'Functional Test Cases');
@@ -998,7 +979,18 @@ ${siteHistorySections}
   }
 
   function showHistory(key) {
-    Array.prototype.forEach.call(document.querySelectorAll('[data-site-history]'), function (e) { e.classList.toggle('hidden', e.getAttribute('data-site-history') !== key); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-site-history]'), function (e) {
+      e.classList.toggle('hidden', e.getAttribute('data-site-history') !== key);
+      // Only the wizard's current stage is listed.
+      var rows = e.querySelectorAll('tr[data-stage]'), shown = 0;
+      Array.prototype.forEach.call(rows, function (r) {
+        var other = r.getAttribute('data-stage') !== wizardStage;
+        r.classList.toggle('hidden', other);
+        if (!other) shown++;
+      });
+      var empty = e.querySelector('[data-stage-empty]');
+      if (empty) empty.classList.toggle('hidden', !rows.length || !!shown);
+    });
   }
 
   function renderPage() {
@@ -1024,18 +1016,16 @@ ${siteHistorySections}
     document.getElementById('runSection').classList.toggle('hidden', site === 'admin' || (wizard && !view));
     document.getElementById('runTestsHeading').textContent = !view ? 'Run tests' : 'Run ' + toolName() + ' tests';
     document.getElementById('baselineControls').classList.toggle('hidden', !isBaseline(view));
-    Array.prototype.forEach.call(document.querySelectorAll('[data-not-in-wizard]'), function (e) { e.classList.toggle('hidden', wizard); });
-    // A capture ticked on a Baseline page must not carry over to runs started from the wizard, where the box is hidden.
-    if (wizard) { document.getElementById('baselineCapture').checked = false; syncCapture(); }
     if (isBaseline(view)) loadCaptures();
     Array.prototype.forEach.call(document.querySelectorAll('[data-site-only]'), function (e) { e.classList.toggle('hidden', !view); });
     showHistory(view);
   }
 
-  function showWizardPlan(plan) {
+  function showWizardPlan(plan, stage) {
     if (site !== 'wizard') return; // the wizard finished loading after another page was opened
-    if (plan !== wizardPlan) {
+    if (plan !== wizardPlan || stage !== wizardStage) {
       wizardPlan = plan;
+      wizardStage = stage;
       document.getElementById('testSearch').value = '';
       document.getElementById('baselineCapturePick').value = '';
     }
@@ -1198,7 +1188,7 @@ ${siteHistorySections}
       group.querySelector('.file-icon').innerHTML = running ? '<span class="text-brand" title="Running">' + SPINNER_SVG + '</span>' : worst ? RUN_ICONS[worst] : '';
     });
     // Only one local run at a time: every other Run button waits until it finishes.
-    Array.prototype.forEach.call(document.querySelectorAll('#runAllBtn, #postValidateBtn, #groupChips button, #testMenu .file-run'), function (b) {
+    Array.prototype.forEach.call(document.querySelectorAll('#runAllBtn, #groupChips button, #testMenu .file-run'), function (b) {
       if (b.dataset.idleTitle == null) b.dataset.idleTitle = b.title || '';
       b.disabled = !!runState;
       b.title = runState ? 'A run is already in progress' : b.dataset.idleTitle;
@@ -1266,7 +1256,7 @@ ${siteHistorySections}
 
   function render() { renderNav(); renderPage(); renderGroups(); renderList(); }
 
-  // Edit the name of a baseline run in the run history (saved with the run; a capture run's name is its capture label too).
+  // Edit the name of a migration run in the run history (saved with the run; a capture run's name is its capture label too).
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-rename-run]');
     if (!b) return;
@@ -1292,9 +1282,6 @@ ${siteHistorySections}
     history.replaceState(null, '', '#admin');
     render();
     window.scrollTo(0, 0);
-  });
-  document.getElementById('postValidateBtn').addEventListener('click', function () {
-    triggerRun({ project: site, postValidation: true }, this, 'post validation (AWS compare) on ' + siteName(site));
   });
   document.getElementById('runAllBtn').addEventListener('click', function () {
     triggerRun({ project: viewSite() }, this, viewSite() ? 'all ' + siteName(viewSite()) + ' tests' : 'full regression suite');
