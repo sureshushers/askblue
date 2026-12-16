@@ -1,4 +1,4 @@
-import { test, shoot, checkPage, waitForRates } from "../../../utils/baseline";
+import { test, shoot, showOpenSeason, checkPage, waitForRates } from "../../../utils/baseline";
 import { setSeason, type Season } from "../../../utils/flow";
 import { toDentalSummary, type DentalPlan } from "../../../utils/flow.dental";
 
@@ -19,6 +19,7 @@ for (const season of seasons) {
     test(`Baseline - Summary ${planLabel[plan]} (${season} season)`, { tag: ['@Baseline', '@Summary', '@Links', '@Images', '@HeaderFooter'] }, async ({ page }) => {
       await setSeason(page, season);
       await toDentalSummary(page, plan);
+      if (season === 'open') await showOpenSeason(page);
       await shoot(page, `summary-${planLabel[plan]}-${season}`);
       await checkPage(page, `summary-${planLabel[plan]}-${season}`, { header: 'nav', links: true });
     });

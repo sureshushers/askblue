@@ -12,6 +12,16 @@ export async function waitForRates(page: Page) {
     await expect(page.getByText(/getting your rates/i).filter({ visible: true }), 'Rates should finish loading').toHaveCount(0, { timeout: 30000 });
 }
 
+// The site shows its Open Season view when the page address carries openSeason=1.
+export async function showOpenSeason(page: Page) {
+    const url = new URL(page.url());
+    url.searchParams.set('openSeason', '1');
+    const heading = await page.locator('h1').innerText();
+    await page.goto(url.toString());
+    // Fail rather than screenshot a different page if the reload loses the answers.
+    await expect(page.locator('h1'), 'The same summary should show after adding openSeason=1').toHaveText(heading, { useInnerText: true });
+}
+
 export async function shoot(page: Page, name: string, extra: { mask?: ReturnType<Page['locator']>[] } = {}) {
     await page.evaluate(() => document.fonts.ready);
     await page.waitForLoadState('networkidle').catch(() => {});

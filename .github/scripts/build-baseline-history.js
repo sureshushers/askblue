@@ -70,7 +70,7 @@ function comparison(root, site, folder) {
     });
     if (!out) return null;
     const { row, base, results } = out;
-    const url = (rel) => `/baselines/${rel.split('/').map(encodeURIComponent).join('/')}`;
+    const url = (rel) => `/baselines/${rel.split(/[\\/]/).map(encodeURIComponent).join('/')}`;
     const items = results.map((r) => {
         const pairs = [];
         for (const img of r.images) {

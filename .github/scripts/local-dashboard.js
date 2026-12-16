@@ -270,10 +270,11 @@ function latestAwsComparison(site, stage, allScreens) {
         const results = bdb.comparisonResults(d, row.id).map((r) => ({ title: r.test_title, status: r.status, error: allScreens ? (r.error || '') : undefined }));
         const shots = {};
         for (const i of d.prepare('SELECT name, rel_path FROM comparison_images WHERE comparison_id = ? ORDER BY rowid').all(row.id)) {
+            const rel = i.rel_path.replace(/\\/g, '/'); // saved with backslashes on Windows
             const m = (allScreens ? /^(.+)-side-by-side-(expected|actual|diff)\.png$/ : /^(summary-.+)-side-by-side-(expected|actual|diff)\.png$/).exec(i.name);
-            if (!m || !/^comparisons\/[A-Za-z0-9_.\/-]+\.png$/.test(i.rel_path) || i.rel_path.includes('..')) continue;
-            (shots[m[1]] = shots[m[1]] || { name: m[1] })[m[2]] = '/baselines/' + i.rel_path;
-            if (allScreens) shots[m[1]].order = parseInt(path.basename(i.rel_path), 10) || 0;
+            if (!m || !/^comparisons\/[A-Za-z0-9_.\/-]+\.png$/.test(rel) || rel.includes('..')) continue;
+            (shots[m[1]] = shots[m[1]] || { name: m[1] })[m[2]] = '/baselines/' + rel;
+            if (allScreens) shots[m[1]].order = parseInt(path.basename(rel), 10) || 0;
         }
         const screens = Object.values(shots).filter((x) => x.expected && x.actual);
         return { folder: row.folder, comparedAt: row.compared_at, total: row.total, passed: row.passed, failed: row.failed, skipped: row.skipped, status: row.status, capture: cap ? { ...cap } : null, results, screens };

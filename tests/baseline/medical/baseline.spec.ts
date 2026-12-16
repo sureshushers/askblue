@@ -1,4 +1,4 @@
-import { test, shoot, checkPage, waitForRates } from "../../../utils/baseline";
+import { test, shoot, showOpenSeason, checkPage, waitForRates } from "../../../utils/baseline";
 import { toSummary, setSeason, type Member, type Plan, type Season } from "../../../utils/flow";
 
 const seasons: Season[] = ['open', 'closed'];
@@ -18,6 +18,7 @@ for (const season of seasons) {
     test(`Baseline - Summary ${planLabel[plan]} (${season} season)`, { tag: ['@Baseline', '@Summary', '@Links', '@Images', '@HeaderFooter'] }, async ({ page }) => {
       await setSeason(page, season);
       await toSummary(page, 'employedFehb', plan);
+      if (season === 'open') await showOpenSeason(page);
       await shoot(page, `summary-${planLabel[plan]}-${season}`);
       await checkPage(page, `summary-${planLabel[plan]}-${season}`, { header: 'nav', links: true });
     });
@@ -29,6 +30,7 @@ for (const season of seasons) {
     test(`Baseline - Summary retired Medicare ${planLabel[plan]} (${season} season)`, { tag: ['@Baseline', '@Summary', '@RetiredMedicare', '@Links', '@Images', '@HeaderFooter'] }, async ({ page }) => {
       await setSeason(page, season);
       await toSummary(page, 'retiredFehb' as Member, plan);
+      if (season === 'open') await showOpenSeason(page);
       await shoot(page, `summary-retired-medicare-${planLabel[plan]}-${season}`);
       await checkPage(page, `summary-retired-medicare-${planLabel[plan]}-${season}`, { header: 'nav', links: true });
     });

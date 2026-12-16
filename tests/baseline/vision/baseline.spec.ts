@@ -1,4 +1,4 @@
-import { test, shoot, checkPage, waitForRates } from "../../../utils/baseline";
+import { test, shoot, showOpenSeason, checkPage, waitForRates } from "../../../utils/baseline";
 import { setSeason, type Season } from "../../../utils/flow";
 import { toVisionSummary, type VisionPlan } from "../../../utils/flow.vision";
 import { GOOD_NEWS_CASES, expectGoodNews } from "../../../utils/goodnews.vision";
@@ -21,6 +21,7 @@ for (const season of seasons) {
     test(`Baseline - Summary ${planLabel[plan]} (${season} season)`, { tag: ['@Baseline', '@Summary', '@Links', '@Images', '@HeaderFooter'] }, async ({ page }) => {
       await setSeason(page, season);
       await toVisionSummary(page, plan);
+      if (season === 'open') await showOpenSeason(page);
       await shoot(page, `summary-${planLabel[plan]}-${season}`);
       await checkPage(page, `summary-${planLabel[plan]}-${season}`, { header: 'nav', links: true });
     });
@@ -36,6 +37,7 @@ for (const season of seasons) {
         await aboutYou.selectRadio(aboutYou.rdoFamily);
       });
       await expectGoodNews(new ResultsPage(page), offersDental);
+      if (season === 'open') await showOpenSeason(page);
       await shoot(page, `summary-${key}-${season}`);
       await checkPage(page, `summary-${key}-${season}`, { header: 'nav', links: true });
     });
