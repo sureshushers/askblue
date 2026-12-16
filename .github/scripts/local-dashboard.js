@@ -50,9 +50,9 @@ function recordResult(line) {
     current.results[`${plan}|${file}:${lineNo}|${title}`] = RESULT_STATUS[mark];
 }
 
-function buildIndex(runDir = '', statsFile = '', runType = '') {
+function buildIndex(runDir = '', statsFile = '', runType = '', runName = '', captureRef = '') {
     const sha = (() => { try { return execSync('git rev-parse HEAD', { cwd: ROOT }).toString().trim(); } catch { return ''; } })();
-    spawnSync(process.execPath, [path.join(SCRIPTS, 'build-pages-index.js'), SITE, runDir, sha, 'local', '', statsFile, runType], { stdio: 'inherit' });
+    spawnSync(process.execPath, [path.join(SCRIPTS, 'build-pages-index.js'), SITE, runDir, sha, 'local', '', statsFile, runType, runName, captureRef], { stdio: 'inherit' });
 }
 
 function buildCatalog() {
@@ -242,7 +242,16 @@ function startRun(body) {
         if (fs.existsSync(report)) fs.cpSync(report, path.join(SITE, runDir), { recursive: true });
         else fs.mkdirSync(path.join(SITE, runDir), { recursive: true });
         const runType = !baselineEnv ? '' : updateSnapshots ? 'capture' : baselineEnv === 'aws' ? 'post-validation' : 'onprem-check';
-        buildIndex(runDir, fs.existsSync(stats) ? stats : '', runType);
+        // A capture run is named (the label it was started with) and remembers which capture it created, so renaming the run renames the capture.
+        const site = project && project.startsWith('baseline-') ? project.slice('baseline-'.length) : '';
+        let captureRef = '';
+        if (updateSnapshots && site) {
+            try {
+                const made = bdb.withDb(ROOT, (d) => d.prepare('SELECT folder FROM captures WHERE site = ? AND captured_at >= ? ORDER BY captured_at DESC LIMIT 1').get(site, current.startedAt));
+                if (made) captureRef = `${site}/${made.folder}`;
+            } catch { /* the run is still recorded without the link */ }
+        }
+        buildIndex(runDir, fs.existsSync(stats) ? stats : '', runType, updateSnapshots && label ? String(label).trim() : '', captureRef);
         console.log(`■ Finished (exit ${code}): ${current.label} -> ${runDir}/index.html`);
         lastRun = { label: current.label, params: current.params, results: current.results, runDir };
         current = null;
@@ -293,6 +302,24 @@ function baselineApi(req, res) {
     return json(res, 404, { error: 'Not found.' });
 }
 
+/** Renames a run in the history. If the run made a baseline capture, the capture's label changes with it. */
+function renameRun(body) {
+    const { dir } = body;
+    const name = typeof body.name === 'string' ? body.name.trim() : null;
+    if (typeof dir !== 'string' || !/^\d+-\d{8}-\d{6}$/.test(dir)) return { status: 400, body: { error: 'dir must look like 3-20261215-103000.' } };
+    if (name === null || name.length > bdb.MAX_LABEL || /[\r\n]/.test(name)) return { status: 400, body: { error: `name must be a single line of at most ${bdb.MAX_LABEL} characters.` } };
+    const metaFile = path.join(SITE, 'runs', dir, 'meta.json');
+    if (!fs.existsSync(metaFile)) return { status: 404, body: { error: 'That run is not in the history.' } };
+    const meta = JSON.parse(fs.readFileSync(metaFile, 'utf8'));
+    meta.name = name;
+    fs.writeFileSync(metaFile, JSON.stringify(meta, null, 2));
+    if (meta.capture && meta.capture.site && meta.capture.folder) {
+        try { bdb.withDb(ROOT, (d) => d.prepare('UPDATE captures SET label = ? WHERE site = ? AND folder = ?').run(name || null, meta.capture.site, meta.capture.folder)); } catch { /* the capture may have been deleted */ }
+    }
+    buildIndex(); // the page is rebuilt from meta.json files
+    return { status: 200, body: { ok: true, name } };
+}
+
 function deleteBaselineItem(body) {
     const { kind, site, folder } = body;
     if (!['capture', 'comparison'].includes(kind) || !REGRESSION_PROJECTS.includes(site) || !bdb.FOLDER_PATTERN.test(String(folder || ''))) return { status: 400, body: { error: 'kind, site and folder are required.' } };
@@ -336,6 +363,18 @@ http.createServer((req, res) => {
         return;
     }
     if (req.method === 'GET' && req.url.startsWith('/api/baseline/')) return baselineApi(req, res);
+    if (req.method === 'POST' && req.url === '/api/runs/rename') {
+        if (!sameMachine(req)) return json(res, 403, { error: 'Forbidden.' });
+        let data = '';
+        req.on('data', (c) => { data += c; if (data.length > 1e5) req.destroy(); });
+        req.on('end', () => {
+            let body;
+            try { body = JSON.parse(data || '{}'); } catch { return json(res, 400, { error: 'Invalid JSON.' }); }
+            const result = renameRun(body);
+            json(res, result.status, result.body);
+        });
+        return;
+    }
     if (req.method === 'POST' && req.url === '/api/baseline/delete') {
         if (!sameMachine(req)) return json(res, 403, { error: 'Forbidden.' });
         let data = '';

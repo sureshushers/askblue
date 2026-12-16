@@ -2,12 +2,12 @@
 // Rebuilds gh-pages/index.html: a dashboard summarizing every published run
 // (status, duration, pass rate) plus a token-gated panel to trigger new runs.
 //
-// Usage: node build-pages-index.js <pagesDir> <newRunDir> <sha> <ref> <runId> <statsFile> [runType]
+// Usage: node build-pages-index.js <pagesDir> <newRunDir> <sha> <ref> <runId> <statsFile> [runType] [runName] [site/capture-folder]
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 
-const [, , pagesDir, newRunDir, sha, ref, runId, statsFile, runType] = process.argv;
+const [, , pagesDir, newRunDir, sha, ref, runId, statsFile, runType, runName, captureRef] = process.argv;
 
 // What a baseline run did. Runs recorded before this was saved have no type.
 const RUN_TYPES = {
@@ -114,6 +114,8 @@ if (newRunDir) {
         ref: ref || '',
         runId: runId || '',
         runType: runType || '',
+        name: runName || '',
+        capture: /^(medical|dental|vision)\/\d{8}-\d{6}(-\d+)?$/.test(captureRef || '') ? { site: captureRef.split('/')[0], folder: captureRef.split('/')[1] } : undefined,
         timestamp: new Date().toISOString(),
         status: statusFromStats(stats),
         stats: stats
@@ -230,7 +232,9 @@ function historyTable(project) {
         <tr class="border-b border-rule last:border-0 hover:bg-canvas">
           <td class="py-3 pl-4 pr-2">${statusPill(status)}</td>
           <td class="py-3 px-2 font-mono text-xs text-muted">#${escapeHtml(r.dir.split('-')[0])}</td>${typed ? `
-          <td class="py-3 px-2 whitespace-nowrap">${runTypeHtml(r)}</td>` : ''}
+          <td class="py-3 px-2 whitespace-nowrap">${runTypeHtml(r)}</td>
+          <td class="py-3 px-2 max-w-[16rem]"><span class="run-name text-navy break-words">${r.name ? escapeHtml(r.name) : '<span class="text-muted">—</span>'}</span>
+            <button type="button" data-rename-run="${escapeHtml(r.dir)}" data-run-name="${escapeHtml(r.name || '')}" class="ml-1 align-middle rounded px-1.5 py-0.5 text-xs text-muted ring-1 ring-inset ring-rule hover:bg-brand-pale hover:text-navy" title="Edit the name of this run" aria-label="Edit the name of run ${escapeHtml(r.dir.split('-')[0])}">&#9998; Edit</button></td>` : ''}
 ${project ? '' : `
           <td class="py-3 px-2 whitespace-nowrap">${sitesHtml(r)}</td>`}
           <td class="py-3 px-2 text-muted whitespace-nowrap">${countsHtml(s)}</td>
@@ -242,7 +246,7 @@ ${project ? '' : `
         </tr>`;
         })
         .join('\n');
-    const cols = typed ? 7 : project ? 6 : 7;
+    const cols = typed ? 8 : project ? 6 : 7;
     const name = project && PROJECTS.find(([p]) => p === project)[1];
     return `
       <div class="overflow-x-auto">
@@ -251,7 +255,8 @@ ${project ? '' : `
             <tr class="table-head text-left text-xs font-bold uppercase tracking-wider text-white">
               <th class="py-2.5 pl-4 pr-2">Status</th>
               <th class="py-2.5 px-2">Run</th>${typed ? `
-              <th class="py-2.5 px-2">Type</th>` : ''}
+              <th class="py-2.5 px-2">Type</th>
+              <th class="py-2.5 px-2">Name</th>` : ''}
               ${project ? '' : `
               <th class="py-2.5 px-2">Sites</th>`}
               <th class="py-2.5 px-2">Tests</th>
@@ -1100,6 +1105,25 @@ ${siteHistorySections}
 
   function render() { renderNav(); renderPage(); renderGroups(); renderList(); }
 
+  // Edit the name of a baseline run in the run history (saved with the run; a capture run's name is its capture label too).
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-rename-run]');
+    if (!b) return;
+    var next = window.prompt('Name for this run (leave empty to clear it):', b.getAttribute('data-run-name') || '');
+    if (next === null) return;
+    next = next.trim();
+    if (next.length > 80) { toast('The name can be at most 80 characters.', false); return; }
+    fetch('/api/runs/rename', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ dir: b.getAttribute('data-rename-run'), name: next }) })
+      .then(function (r) { return r.json().then(function (body) { return { ok: r.ok, status: r.status, body: body }; }); })
+      .then(function (res) {
+        if (!res.ok) { toast(res.status === 404 && !res.body.error ? 'The dashboard server is older than this page: restart npm run dashboard.' : (res.body.error || 'Could not rename the run.'), false); return; }
+        b.setAttribute('data-run-name', res.body.name);
+        var cell = b.parentNode.querySelector('.run-name');
+        cell.textContent = res.body.name;
+        if (!res.body.name) { var dash = document.createElement('span'); dash.className = 'text-muted'; dash.textContent = '—'; cell.textContent = ''; cell.appendChild(dash); }
+      })
+      .catch(function () { toast('Could not rename the run.', false); });
+  });
   document.getElementById('adminLink').addEventListener('click', function (e) {
     e.preventDefault();
     site = 'admin';
