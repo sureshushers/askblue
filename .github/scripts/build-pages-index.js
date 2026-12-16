@@ -427,16 +427,20 @@ const html = `<!doctype html>
         </div>
         <p class="text-xs text-muted">On-Prem and AWS address of each tool. Saved to baseline/environments.json on this computer (not committed). Runs pick the new URLs up on their next start. A blank AWS URL blocks AWS runs for that tool.</p>
       </div>
-      <div class="px-5 py-4 border-y border-rule"><h2 class="font-display text-lg text-navy">Workers</h2></div>
+      <div class="px-5 py-4 border-y border-rule"><h2 class="font-display text-lg text-navy">Test runs</h2></div>
       <div class="p-5 space-y-3">
         <div class="flex flex-wrap items-center gap-3 text-sm text-navy">
           <label class="flex items-center gap-2">Parallel workers
             <input id="workersInput" type="number" min="1" max="16" step="1" placeholder="Auto" class="w-24 rounded-md border border-rule bg-white px-2 py-1 text-sm" />
           </label>
-          <button id="workersSave" type="button" class="rounded-md bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-navy disabled:opacity-50">Save workers</button>
+          <label class="flex items-center gap-2" title="Opens a visible Chrome window so you can watch the run. Tests then run one at a time.">
+            <input id="showBrowserInput" type="checkbox" class="rounded border-rule" />
+            Show browser (runs one test at a time)
+          </label>
+          <button id="workersSave" type="button" class="rounded-md bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-navy disabled:opacity-50">Save</button>
           <span id="workersMsg" class="text-xs text-muted" role="status"></span>
         </div>
-        <p id="workersHint" class="text-xs text-muted">How many tests run at the same time on this computer. Leave blank for Playwright's default. "Show browser" runs always use 1.</p>
+        <p id="workersHint" class="text-xs text-muted">How many tests run at the same time on this computer. Leave blank for Playwright's default. "Show browser" runs always use 1 worker, so the workers number is ignored while it is ticked. Applies to every run started from this dashboard.</p>
       </div>
     </section>
 
@@ -452,10 +456,6 @@ const html = `<!doctype html>
                 <option value="onprem">On-Prem</option>
                 <option value="aws">AWS</option>
               </select>
-            </label>
-            <label class="flex items-center gap-2" title="Opens a visible Chrome window so you can watch the run. Tests then run one at a time.">
-              <input id="baselineHeaded" type="checkbox" class="rounded border-rule" />
-              Show browser (runs one test at a time)
             </label>
             <label class="flex items-center gap-2">
               <input id="baselineCapture" type="checkbox" class="rounded border-rule" />
@@ -479,7 +479,7 @@ const html = `<!doctype html>
           <p class="text-xs text-muted">Unchecked = compare this environment against the capture chosen above. Capture is On-Prem only and saves a new dated capture.
             <a href="/baselines/" target="_blank" rel="noopener" class="ml-2 font-semibold text-brand underline">View baseline screenshots &#8599;</a>
             <a href="/baselines/history" target="_blank" rel="noopener" class="ml-2 font-semibold text-brand underline">Captures &amp; comparisons &#8599;</a></p>
-          <p class="text-xs text-muted">Environment URLs and the number of workers are set under <a href="#admin" id="adminLink" class="font-semibold text-brand underline">Admin</a>.</p>
+          <p class="text-xs text-muted">Environment URLs, the number of workers and Show browser are set under <a href="#admin" id="adminLink" class="font-semibold text-brand underline">Admin</a>.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button id="runAllBtn" class="inline-flex items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-navy disabled:opacity-50 disabled:cursor-not-allowed">
@@ -698,7 +698,6 @@ ${siteHistorySections}
       } else if (document.getElementById('baselineCapturePick').value) {
         body.capture = document.getElementById('baselineCapturePick').value;
       }
-      if (document.getElementById('baselineHeaded').checked) body.headed = true;
     }
     fetch('/api/trigger', {
       method: 'POST',
@@ -756,10 +755,6 @@ ${siteHistorySections}
       .catch(function () { /* not the local dashboard: no captures to list */ });
   }
   try { var savedEnv = sessionStorage.getItem('askblue-baseline-env'); if (savedEnv === 'aws' || savedEnv === 'onprem') document.getElementById('baselineEnv').value = savedEnv; } catch (e) { /* storage unavailable */ }
-  try { document.getElementById('baselineHeaded').checked = sessionStorage.getItem('askblue-baseline-headed') === '1'; } catch (e) { /* storage unavailable */ }
-  document.getElementById('baselineHeaded').addEventListener('change', function () {
-    try { sessionStorage.setItem('askblue-baseline-headed', this.checked ? '1' : '0'); } catch (e) { /* ignore */ }
-  });
   syncCapture();
   document.getElementById('baselineEnv').addEventListener('change', function () {
     try { sessionStorage.setItem('askblue-baseline-env', this.value); } catch (e) { /* ignore */ }
@@ -846,18 +841,19 @@ ${siteHistorySections}
   function loadSettings() {
     fetch('/api/settings').then(function (r) { return r.json(); }).then(function (cfg) {
       document.getElementById('workersInput').value = cfg.workers || '';
-      document.getElementById('workersHint').textContent = 'How many tests run at the same time on this computer (' + cfg.cpus + ' CPU cores here; blank = Playwright default of ' + cfg.defaultWorkers + '). "Show browser" runs always use 1.';
+      document.getElementById('showBrowserInput').checked = !!cfg.showBrowser;
+      document.getElementById('workersHint').textContent = 'How many tests run at the same time on this computer (' + cfg.cpus + ' CPU cores here; blank = Playwright default of ' + cfg.defaultWorkers + '). "Show browser" runs always use 1 worker.';
     }).catch(function () { workersMessage('Could not load the settings.', false); });
   }
   document.getElementById('workersSave').addEventListener('click', function () {
     var raw = document.getElementById('workersInput').value.trim();
     workersMessage('Saving…');
-    fetch('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ workers: raw === '' ? null : Number(raw) }) })
+    fetch('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ workers: raw === '' ? null : Number(raw), showBrowser: document.getElementById('showBrowserInput').checked }) })
       .then(function (r) { return r.json().then(function (b) { return { ok: r.ok, body: b }; }); })
       .then(function (res) {
         if (!res.ok) { workersMessage(res.body.error || 'Save failed.', false); return; }
         document.getElementById('workersInput').value = res.body.workers || '';
-        workersMessage(res.body.workers ? 'Saved. New runs use ' + res.body.workers + ' worker' + (res.body.workers === 1 ? '' : 's') + '.' : 'Saved. New runs use the Playwright default.', true);
+        workersMessage(res.body.showBrowser ? 'Saved. New runs show the browser, one test at a time.' : res.body.workers ? 'Saved. New runs use ' + res.body.workers + ' worker' + (res.body.workers === 1 ? '' : 's') + '.' : 'Saved. New runs use the Playwright default.', true);
       })
       .catch(function () { workersMessage('Save failed.', false); });
   });

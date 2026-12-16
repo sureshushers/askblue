@@ -121,12 +121,12 @@ const SETTINGS_FILE = path.join(SITE, 'settings.json');
 const MAX_WORKERS = 16;
 const cpuCount = require('os').cpus().length;
 
-/** { workers: number | null }: null = Playwright's default (half the CPU cores). */
+/** { workers: number | null, showBrowser: boolean }: workers null = Playwright's default (half the CPU cores). */
 function readSettings() {
     let saved = {};
     try { saved = JSON.parse(fs.readFileSync(SETTINGS_FILE, 'utf8')); } catch { /* none yet */ }
     const w = Number(saved.workers);
-    return { workers: Number.isInteger(w) && w >= 1 && w <= MAX_WORKERS ? w : null };
+    return { workers: Number.isInteger(w) && w >= 1 && w <= MAX_WORKERS ? w : null, showBrowser: saved.showBrowser === true };
 }
 
 function settingsView() {
@@ -137,8 +137,10 @@ function saveSettings(body) {
     const raw = body && body.workers;
     const workers = raw === null || raw === '' || raw === undefined ? null : Number(raw);
     if (workers !== null && (!Number.isInteger(workers) || workers < 1 || workers > MAX_WORKERS)) return { status: 400, body: { error: `Workers must be a whole number from 1 to ${MAX_WORKERS}, or blank for the default.` } };
+    if (body.showBrowser !== undefined && typeof body.showBrowser !== 'boolean') return { status: 400, body: { error: 'showBrowser must be true or false.' } };
+    const showBrowser = body.showBrowser === undefined ? readSettings().showBrowser : body.showBrowser;
     fs.mkdirSync(SITE, { recursive: true });
-    fs.writeFileSync(SETTINGS_FILE, JSON.stringify({ workers }, null, 2) + '\n');
+    fs.writeFileSync(SETTINGS_FILE, JSON.stringify({ workers, showBrowser }, null, 2) + '\n');
     return { status: 200, body: settingsView() };
 }
 
@@ -203,6 +205,8 @@ function describeRun({ project, testFilter, location, title, env, updateSnapshot
 }
 
 function startRun(body) {
+    // Admin > Show browser applies to every run unless the request says otherwise.
+    if (body.headed === undefined && readSettings().showBrowser) body = { ...body, headed: true };
     const { args, error, baselineEnv } = playwrightArgs(body);
     if (error) return { status: 400, body: { error } };
     if (current) return { status: 409, body: { error: `A run is already in progress: ${current.label}` } };
