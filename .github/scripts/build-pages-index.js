@@ -320,6 +320,11 @@ const html = `<!doctype html>
   .tab-btn:hover { color: #fff; background: rgba(255,255,255,.06); }
   .tab-btn.active { color: #fff; border-left-color: #E78D1F; background: rgba(255,255,255,.1); }
   .tab-count { font-size: 11px; font-weight: 500; letter-spacing: 0; opacity: .75; }
+  .nav-children { display: flex; flex-direction: column; flex-shrink: 0; }
+  .nav-children[hidden] { display: none; }
+  .nav-children .tab-btn { padding-left: 40px; }
+  .nav-chevron { font-size: 10px; transition: transform .15s; }
+  .nav-toggle[aria-expanded="true"] .nav-chevron { transform: rotate(90deg); }
   .section-heading { font-family: Georgia, "Times New Roman", serif; font-size: 22px; color: #005876; padding-bottom: 11px; position: relative; }
   .section-heading::after {
     content: ""; position: absolute; left: 0; bottom: 0; width: 44px; height: 3px; border-radius: 2px;
@@ -333,6 +338,8 @@ const html = `<!doctype html>
     }
     .tab-btn { border-left: none; border-bottom: 3px solid transparent; flex-shrink: 0; white-space: nowrap; padding: 12px 18px; }
     .tab-btn.active { border-bottom-color: #E78D1F; }
+    .nav-children { flex-direction: row; }
+    .nav-children .tab-btn { padding-left: 18px; }
   }
 </style>
 </head>
@@ -935,23 +942,58 @@ ${siteHistorySections}
   function siteName(p) { return (SITES.filter(function (s) { return s[0] === p; })[0] || [p, p])[1]; }
   function inSite(t) { return !site || t.plan === site; }
 
+  var FUNCTIONAL_SITES = ['medical', 'dental', 'vision'];
+  var NAV_OPEN_KEY = 'askblue-dashboard-functional-open';
+  var functionalOpen = true;
+  try { functionalOpen = sessionStorage.getItem(NAV_OPEN_KEY) !== 'false'; } catch (e) { functionalOpen = true; }
+
+  function navButton(s) {
+    var b = el('button', 'tab-btn' + (site === s[0] ? ' active' : ''), s[1]);
+    if (s[0] && s[0] !== 'wizard' && catalog.length) b.appendChild(el('span', 'tab-count', String(catalog.filter(function (t) { return t.plan === s[0]; }).length)));
+    if (site === s[0]) b.setAttribute('aria-current', 'page');
+    b.addEventListener('click', function () {
+      site = s[0];
+      history.replaceState(null, '', site ? '#' + site : location.pathname + location.search);
+      document.getElementById('testSearch').value = '';
+      render();
+      window.scrollTo(0, 0);
+    });
+    return b;
+  }
+
   function renderNav() {
     var nav = document.getElementById('sidebar');
     nav.innerHTML = '';
+    var children = null;
     SITES.forEach(function (s) {
       if ((isBaseline(s[0]) || s[0] === 'admin' || s[0] === 'wizard') && !isLocal) return; // baseline runs and settings need the local dashboard
-      var b = el('button', 'tab-btn' + (site === s[0] ? ' active' : ''), s[1]);
-      if (s[0] && s[0] !== 'wizard' && catalog.length) b.appendChild(el('span', 'tab-count', String(catalog.filter(function (t) { return t.plan === s[0]; }).length)));
-      if (site === s[0]) b.setAttribute('aria-current', 'page');
-      b.addEventListener('click', function () {
-        site = s[0];
-        history.replaceState(null, '', site ? '#' + site : location.pathname + location.search);
-        document.getElementById('testSearch').value = '';
-        render();
-        window.scrollTo(0, 0);
-      });
-      nav.appendChild(b);
+      if (FUNCTIONAL_SITES.indexOf(s[0]) === -1) { nav.appendChild(navButton(s)); return; }
+      if (!children) {
+        var toggle = el('button', 'tab-btn nav-toggle' + (!functionalOpen && FUNCTIONAL_SITES.indexOf(site) !== -1 ? ' active' : ''), 'Functional Test Cases');
+        toggle.type = 'button';
+        toggle.setAttribute('aria-expanded', String(functionalOpen));
+        toggle.setAttribute('aria-controls', 'functionalNav');
+        var chevron = el('span', 'nav-chevron', '▶');
+        chevron.setAttribute('aria-hidden', 'true');
+        toggle.appendChild(chevron);
+        toggle.addEventListener('click', function () {
+          functionalOpen = !functionalOpen;
+          try { sessionStorage.setItem(NAV_OPEN_KEY, String(functionalOpen)); } catch (e) { /* storage unavailable */ }
+          renderNav();
+          nav.querySelector('.nav-toggle').focus();
+        });
+        nav.appendChild(toggle);
+        children = el('div', 'nav-children');
+        children.id = 'functionalNav';
+        children.hidden = !functionalOpen;
+        nav.appendChild(children);
+      }
+      children.appendChild(navButton(s));
     });
+  }
+
+  function showHistory(key) {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-site-history]'), function (e) { e.classList.toggle('hidden', e.getAttribute('data-site-history') !== key); });
   }
 
   function renderPage() {
@@ -974,7 +1016,7 @@ ${siteHistorySections}
     if (isBaseline(site)) loadCaptures();
     if (admin) { loadEnvs(); loadSettings(); }
     Array.prototype.forEach.call(document.querySelectorAll('[data-site-only]'), function (e) { e.classList.toggle('hidden', !site); });
-    Array.prototype.forEach.call(document.querySelectorAll('[data-site-history]'), function (e) { e.classList.toggle('hidden', e.getAttribute('data-site-history') !== site); });
+    showHistory(site);
   }
 
   function renderGroups() {
@@ -1219,7 +1261,7 @@ ${siteHistorySections}
       })
       .catch(function () { toast('Could not rename the run.', false); });
   });
-  window.AskBlueWizard.init({ root: document.getElementById('wizardPanel'), onRunStarted: pollLocalStatus });
+  window.AskBlueWizard.init({ root: document.getElementById('wizardPanel'), onRunStarted: pollLocalStatus, onPlanShown: function (plan) { if (site === 'wizard') showHistory('baseline-' + plan); } });
   document.getElementById('adminLink').addEventListener('click', function (e) {
     e.preventDefault();
     site = 'admin';

@@ -225,21 +225,64 @@ function lastValidationRun(site) {
     return null;
 }
 
-function latestAwsComparison(site) {
+function latestAwsComparison(site, allScreens) {
     return bdb.withDb(ROOT, (d) => {
         const row = bdb.listComparisons(d, site).find((c) => c.environment === 'aws' && c.status !== 'running');
         if (!row) return null;
         const cap = row.baseline_capture_id ? d.prepare('SELECT folder, label, captured_at, shot_count FROM captures WHERE id = ?').get(row.baseline_capture_id) : null;
-        const results = bdb.comparisonResults(d, row.id).map((r) => ({ title: r.test_title, status: r.status }));
+        const results = bdb.comparisonResults(d, row.id).map((r) => ({ title: r.test_title, status: r.status, error: allScreens ? (r.error || '') : undefined }));
         const shots = {};
         for (const i of d.prepare('SELECT name, rel_path FROM comparison_images WHERE comparison_id = ? ORDER BY rowid').all(row.id)) {
-            const m = /^(summary-.+)-side-by-side-(expected|actual|diff)\.png$/.exec(i.name);
+            const m = (allScreens ? /^(.+)-side-by-side-(expected|actual|diff)\.png$/ : /^(summary-.+)-side-by-side-(expected|actual|diff)\.png$/).exec(i.name);
             if (!m || !/^comparisons\/[A-Za-z0-9_.\/-]+\.png$/.test(i.rel_path) || i.rel_path.includes('..')) continue;
             (shots[m[1]] = shots[m[1]] || { name: m[1] })[m[2]] = '/baselines/' + i.rel_path;
+            if (allScreens) shots[m[1]].order = parseInt(path.basename(i.rel_path), 10) || 0;
         }
         const screens = Object.values(shots).filter((x) => x.expected && x.actual);
         return { folder: row.folder, comparedAt: row.compared_at, total: row.total, passed: row.passed, failed: row.failed, skipped: row.skipped, status: row.status, capture: cap ? { ...cap } : null, results, screens };
     }, null);
+}
+
+const REPORT_GROUPS = ['@Baseline', '@HeaderFooter', '@Images', '@Summary', '@Links', '@Eligibility', '@RetiredMedicare', '@RecommendationFlow'];
+
+function buildReportData(site) {
+    const cmp = latestAwsComparison(site, true);
+    if (!cmp) return null;
+    let catalog = [];
+    try { catalog = JSON.parse(fs.readFileSync(path.join(SITE, 'test-catalog.json'), 'utf8')); } catch { }
+    const tests = catalog.filter((t) => t.plan === `baseline-${site}`);
+    const byTitle = {};
+    cmp.results.forEach((r) => { byTitle[r.title] = r; });
+    const count = (list) => {
+        const m = { total: list.length, passed: 0, failed: 0, skipped: 0, flaky: 0, notRun: 0 };
+        list.forEach((t) => { const r = byTitle[t.title]; if (!r) m.notRun++; else if (m[r.status] !== undefined) m[r.status]++; else m.notRun++; });
+        return m;
+    };
+    const groups = REPORT_GROUPS.filter((g) => tests.some((t) => t.tags.includes(g))).map((g) => ({ name: g === '@RecommendationFlow' ? 'Recommendation logic' : g, ...count(tests.filter((t) => t.tags.includes(g))) }));
+    const screens = [];
+    for (const sc of cmp.screens.slice().sort((a, b) => (a.order || 0) - (b.order || 0))) {
+        const entry = { name: sc.name };
+        for (const k of ['expected', 'actual', 'diff']) {
+            const file = path.join(BASELINES, (sc[k] || '').slice('/baselines/'.length));
+            if (sc[k] && file.startsWith(BASELINES + path.sep) && fs.existsSync(file)) entry[k] = 'data:image/png;base64,' + fs.readFileSync(file).toString('base64');
+        }
+        if (entry.expected && entry.actual) screens.push(entry);
+    }
+    const w = wizardView()[site];
+    return { site, cmp, overall: count(tests), groups, failures: cmp.results.filter((r) => r.status === 'failed'), screens, run: lastValidationRun(site), migration: w.migrationConfirmed, signOff: w.signOff, urls: { onprem: w.onprem, aws: w.aws }, generatedAt: new Date().toISOString() };
+}
+
+async function wizardReportPdf(site) {
+    const data = buildReportData(site);
+    if (!data) return { status: 404, body: { error: 'There is no completed AWS post validation for this plan finder yet.' } };
+    const { chromium } = require(path.join(ROOT, 'node_modules', 'playwright-core'));
+    const browser = await chromium.launch({ channel: 'chrome' });
+    try {
+        const page = await browser.newPage();
+        await page.setContent(require('./wizard/report.js').buildHtml(data), { waitUntil: 'load' });
+        const pdf = await page.pdf({ format: 'A4', landscape: true, printBackground: true, margin: { top: '14mm', bottom: '16mm', left: '12mm', right: '12mm' }, displayHeaderFooter: true, headerTemplate: '<span></span>', footerTemplate: '<div style="width:100%;font-size:8px;color:#4A5868;text-align:center;font-family:Arial">AskBlue migration validation · page <span class="pageNumber"></span> of <span class="totalPages"></span></div>' });
+        return { status: 200, pdf };
+    } finally { await browser.close(); }
 }
 
 function wizardGateOpen(site) {
@@ -443,6 +486,21 @@ http.createServer((req, res) => {
         const site = new URL(req.url, 'http://x').searchParams.get('site');
         if (!REGRESSION_PROJECTS.includes(site)) return json(res, 400, { error: 'site must be medical, dental or vision.' });
         try { return json(res, 200, { comparison: latestAwsComparison(site), run: lastValidationRun(site) }); } catch (e) { return json(res, 500, { error: e.message }); }
+    }
+    if (req.method === 'GET' && req.url.startsWith('/api/wizard/report.pdf')) {
+        const site = new URL(req.url, 'http://x').searchParams.get('site');
+        if (!REGRESSION_PROJECTS.includes(site)) return json(res, 400, { error: 'site must be medical, dental or vision.' });
+        if (new URL(req.url, 'http://x').searchParams.get('format') === 'html') {
+            const data = buildReportData(site);
+            if (!data) return json(res, 404, { error: 'There is no completed AWS post validation for this plan finder yet.' });
+            res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+            return res.end(require('./wizard/report.js').buildHtml(data));
+        }
+        wizardReportPdf(site).then((r) => {
+            if (r.pdf) { res.writeHead(200, { 'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="askblue-${site}-post-validation-${new Date().toISOString().slice(0, 10)}.pdf"`, 'Cache-Control': 'no-store' }); res.end(r.pdf); }
+            else json(res, r.status, r.body);
+        }).catch((e) => json(res, 500, { error: `Could not build the PDF: ${e.message}` }));
+        return;
     }
     if (req.method === 'POST' && (req.url === '/api/wizard/migration' || req.url === '/api/wizard/signoff')) {
         if (!sameMachine(req)) return json(res, 403, { error: 'Forbidden.' });

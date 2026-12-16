@@ -13,7 +13,7 @@
   var NAME_KEY = 'askblue-wizard-name';
   var PENDING_KEY = 'askblue-wizard-after-run';
 
-  var root = null, onRunStarted = null;
+  var root = null, onRunStarted = null, onPlanShown = null;
   var S = { plan: 'medical', step: {}, signOpen: false, W: null, caps: {}, results: {}, catalog: [], running: false, check: {}, screen: {}, diff: false, error: '', busy: false };
 
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -154,7 +154,7 @@
       body = '<section class="card"><div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-start"><div><h2>Step 4 · Compare and sign off ' + name + '</h2>' +
         '<p class="muted" style="margin-top:8px;line-height:1.55">' + (cmp ? 'Results of the latest AWS run, ' + esc(when(cmp.comparedAt)) + '.' : 'Results appear here once step 3 finishes. Layout shown with placeholders.') + '</p></div>' +
         '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">' + (reportHref ? '<a class="btn" style="display:flex;align-items:center;text-decoration:none;color:var(--ink)" href="' + reportHref + '" target="_blank" rel="noopener">Open full report</a>' : '<button type="button" class="btn" disabled>Open full report</button>') +
-        (signed ? '<span class="badge-ok">✓ Signed off</span>' : '<button type="button" class="btn primary" data-sign="open"' + (canSign ? '' : ' disabled') + '>Sign off migration</button>') + '</div></div>' +
+        (cmp ? '<a class="btn" style="display:flex;align-items:center;text-decoration:none;color:var(--ink)" href="/api/wizard/report.pdf?site=' + plan + '" download>Export PDF</a>' : '<button type="button" class="btn" disabled>Export PDF</button>') + (signed ? '<span class="badge-ok">✓ Signed off</span>' : '<button type="button" class="btn primary" data-sign="open"' + (canSign ? '' : ' disabled') + '>Sign off migration</button>') + '</div></div>' +
         '<div class="tiles"><div class="tile"><div class="k">Pages compared</div><div class="v">' + (cmp && cmp.capture ? cmp.capture.shot_count : '—') + '</div></div><div class="tile"><div class="k">Tests run</div><div class="v">' + (cmp ? cmp.total : '—') + '</div></div>' +
         '<div class="tile"><div class="k">Differences found</div><div class="v ' + (cmp ? '' : 'muted') + '"' + (cmp && cmp.failed ? ' style="color:var(--red)"' : '') + '>' + (cmp ? cmp.failed : 'Pending') + '</div></div>' +
         '<div class="tile"><div class="k">Compared against</div><div style="font-size:15px;font-weight:600;padding-top:8px">' + (cmp && cmp.capture ? esc(when(cmp.capture.captured_at)) + ' · ' + esc(cmp.capture.label || (name + ' baseline')) : (has ? 'Latest On-Prem capture' : 'No capture yet')) + '</div></div></div>' +
@@ -183,6 +183,7 @@
     root.innerHTML = html();
     var n = root.querySelector('#wzName');
     if (n && keep.name != null) n.value = keep.name;
+    if (onPlanShown) onPlanShown(S.plan);
   }
 
   function load() {
@@ -279,7 +280,7 @@
 
   window.AskBlueWizard = {
     init: function (opts) {
-      root = opts.root; onRunStarted = opts.onRunStarted;
+      root = opts.root; onRunStarted = opts.onRunStarted; onPlanShown = opts.onPlanShown;
       root.addEventListener('click', onClick);
       root.addEventListener('change', onChange);
     },
