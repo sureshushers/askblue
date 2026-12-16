@@ -205,3 +205,80 @@ No sign-in (it only listens on 127.0.0.1). While a run is going, each running
 test's Run button shows a spinner and is disabled; finished tests show ✓/✗.
 Reports are kept in `.dashboard/runs/` (git-ignored). Restart the command after
 pulling dashboard changes.
+
+## Baseline & AWS migration validation
+
+Captures what each tool looks like **on-prem** (screenshots + header/footer/image/link inventory), then re-runs the same
+suite against **AWS** and reports every difference. Separate Playwright projects: `baseline-medical`, `baseline-dental`,
+`baseline-vision` (tests in `tests/baseline/<site>/`). They are opt-in: a plain `npx playwright test` still runs only the
+regression suite.
+
+### What is captured
+
+| Tool    | Pages |
+|---------|-------|
+| Medical | wizard pages once each (Welcome, Intro, About You, Health Needs, Upcoming Care, Medications, Budget); Summary for **Standard / Basic / Focus (FBF)** x **Open / Closed Season** (employed); Summary for **retired + Medicare** (monthly rates) Standard / Basic x Open / Closed; the Cost Options tab |
+| Dental  | wizard pages once each; Summary for **Standard / High** x Open / Closed |
+| Vision  | wizard pages once each; Summary for **Standard / High** x Open / Closed |
+
+Screenshots are per plan, not per member/non-member. Open/Closed Season is forced by pinning the browser date
+(`setSeason` in `utils/flow.ts`), so both banners can be captured on any day.
+
+Each page also gets: header/step-navigation and footer checks, every image loaded with an `alt` attribute, every external
+link and PDF requested (HTTP < 400), `tel:`/`mailto:` present, no uncaught page errors, and an inventory file
+`baselines/<project>/<page>.inventory.json` that AWS runs are diffed against (AskBlue hostnames are normalised, so
+on-prem and AWS compare equal).
+
+On **AWS** runs there are two extra checks: the cross-app links ("Find a Dental / Vision / Medical Plan") must point at that
+tool's **AWS URL**, and nothing may still be requested from an on-prem host.
+
+### URLs
+
+Edit them in the dashboard (**Baseline · Medical/Dental/Vision** tab > *Environment URLs*), or in `baseline/environments.json`
+(git-ignored; template: `baseline/environments.example.json`). `BASELINE_ENV=onprem|aws` picks which one a run uses, and
+`PLAYWRIGHT_<SITE>_BASE_URL` still overrides both. An AWS run with no AWS URL fails on purpose rather than falling back to the
+public site.
+
+### Run it
+
+```bash
+npm run dashboard                       # Baseline tabs: choose environment, Capture or Compare, Run
+
+# or from the command line
+BASELINE_ENV=onprem npx playwright test --project=baseline-medical --update-snapshots   # CAPTURE (overwrites baselines/)
+BASELINE_ENV=onprem npx playwright test --project=baseline-medical                      # re-check on-prem against itself
+BASELINE_ENV=aws    npx playwright test --project=baseline-medical                      # COMPARE AWS to the baseline
+```
+
+Tags: `@Baseline`, `@Summary`, `@RetiredMedicare`, `@HeaderFooter`, `@Images`, `@Links`.
+
+**Watch the browser:** tick *Show browser* in the dashboard, or add `--headed` on the command line (add `--workers=1` to get one window
+at a time, which is what the dashboard does). Headless is the default, and CI is always headless.
+
+**See the saved screenshots:** *View baseline screenshots* on the Baseline tabs, or `node .github/scripts/build-baseline-gallery.js`
+and open `baselines/index.html`.
+
+### Capture the real baseline (do this once, then commit it)
+
+1. Capture **inside the same Docker image CI uses** (`ci-image/`, or the **AskBlue Baseline** workflow with
+   `environment=onprem, mode=capture`). Screenshots taken on macOS/Windows will not match Linux renders (fonts), and every
+   AWS compare run would fail. Use the same image for capture and compare.
+2. Download the `baselines-<site>` artifacts (or take `baselines/` from the container) and commit them. Check the diff in
+   Git: these are the approved "before" pictures. If the repo grows large, move `baselines/**/*.png` to Git LFS.
+3. Later, run **AskBlue Baseline** with `environment=aws, mode=compare` (or the dashboard / CLI above). The HTML report
+   shows expected / actual / diff images for each mismatch.
+
+CI variables (repo Settings > Secrets and variables > Actions > Variables):
+`BASELINE_{MEDICAL,DENTAL,VISION}_{ONPREM,AWS}_URL`. On-prem runs use the self-hosted runner (`runner/`).
+
+### Known behaviour
+
+- **Known issues are baselined, new ones fail.** Own-site request failures (e.g. the `/fonts/slick.woff` 404 seen on the
+  Summary pages) are stored in the inventory and shown as `defect-candidate` annotations; only failures that are not in the
+  baseline fail a compare run. The "Skip to Main Content" link with a malformed `href` is reported the same way.
+- **Links:** every link on the welcome and Summary pages is requested, and listed with its result in the report
+  (`<page>-links.txt`). **403 passes** as "blocked" (corporate firewall or bot protection), with a warning; 400 also passes for
+  hosts in `baseline/link-allowlist.json`, and 429/999 is a warning. The footer social links must match
+  `baseline/social-links.json` whether or not they can be reached.
+- **Summary actions:** each "Edit" link must open its step, and "View or Edit Your Responses" must show the responses.
+- **Not covered yet:** new-tab behaviour of external links, and retired PSHB.

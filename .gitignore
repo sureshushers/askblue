@@ -13,3 +13,7 @@ runner/.env
 
 # Local test dashboard (npm run dashboard)
 /.dashboard/
+
+# Baseline / AWS migration
+/baseline/environments.json
+/baseline-results/

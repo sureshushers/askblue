@@ -1,0 +1,4 @@
+{
+  "_comment": "Hosts that answer 400 to automated requests (observed: facebook.com). Their links are still requested; 400 passes as blocked, like 403 from any host. Other errors (404, 500) fail.",
+  "statusIgnoredHosts": ["facebook.com", "x.com"]
+}
