@@ -27,7 +27,8 @@ const capturing = process.env.BASELINE_MODE === 'capture' || !!process.env.BASEL
  */
 /* Shared browser/runtime settings applied to every plan-finder project below. */
 const sharedProjectSettings = {
-  headless: false,
+  // Headless unless asked otherwise: the dashboard's Admin > Headless > Show browser passes --headed, which overrides this.
+  headless: true,
   viewport: { width: 1500, height: 1200 },
   ignoreHTTPSErrors: true,
   // On CI, traces and screenshots only for failing tests - recording them for every test made

@@ -438,14 +438,22 @@ const html = `<!doctype html>
           <label class="flex items-center gap-2">Parallel workers
             <input id="workersInput" type="number" min="1" max="16" step="1" placeholder="Auto" class="w-24 rounded-md border border-rule bg-white px-2 py-1 text-sm" />
           </label>
+          <button id="workersSave" type="button" class="rounded-md bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-navy disabled:opacity-50">Save</button>
+          <span id="workersMsg" class="text-xs text-muted" role="status"></span>
+        </div>
+        <p id="workersHint" class="text-xs text-muted">How many tests run at the same time on this computer. Leave blank for Playwright's default. The number is ignored while Show browser is ticked (see Headless). Applies to every run started from this dashboard.</p>
+      </div>
+      <div class="px-5 py-4 border-y border-rule"><h2 class="font-display text-lg text-navy">Headless</h2></div>
+      <div class="p-5 space-y-3">
+        <div class="flex flex-wrap items-center gap-3 text-sm text-navy">
           <label class="flex items-center gap-2" title="Opens a visible Chrome window so you can watch the run. Tests then run one at a time.">
             <input id="showBrowserInput" type="checkbox" class="rounded border-rule" />
             Show browser (runs one test at a time)
           </label>
-          <button id="workersSave" type="button" class="rounded-md bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-navy disabled:opacity-50">Save</button>
-          <span id="workersMsg" class="text-xs text-muted" role="status"></span>
+          <button id="headlessSave" type="button" class="rounded-md bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-navy disabled:opacity-50">Save</button>
+          <span id="headlessMsg" class="text-xs text-muted" role="status"></span>
         </div>
-        <p id="workersHint" class="text-xs text-muted">How many tests run at the same time on this computer. Leave blank for Playwright's default. "Show browser" runs always use 1 worker, so the workers number is ignored while it is ticked. Applies to every run started from this dashboard.</p>
+        <p class="text-xs text-muted">Unticked = headless: tests run without a browser window. Ticked = a visible Chrome window opens so you can watch, and tests run one at a time. Applies to every run started from this dashboard.</p>
       </div>
     </section>
 
@@ -841,8 +849,8 @@ ${siteHistorySections}
   });
 
   // ---- Workers (Admin) ----
-  function workersMessage(text, ok) {
-    var m = document.getElementById('workersMsg');
+  function settingMessage(id, text, ok) {
+    var m = document.getElementById(id);
     m.textContent = text;
     m.className = 'text-xs ' + (ok === false ? 'text-bad' : ok ? 'text-ok' : 'text-muted');
   }
@@ -853,21 +861,29 @@ ${siteHistorySections}
     }).then(function (cfg) {
       document.getElementById('workersInput').value = cfg.workers || '';
       document.getElementById('showBrowserInput').checked = !!cfg.showBrowser;
-      document.getElementById('workersHint').textContent = 'How many tests run at the same time on this computer (' + cfg.cpus + ' CPU cores here; blank = Playwright default of ' + cfg.defaultWorkers + '). "Show browser" runs always use 1 worker.';
-    }).catch(function (e) { workersMessage(e && e.message === 'stale' ? 'The dashboard server is older than this page: stop it (Ctrl+C) and run npm run dashboard again.' : 'Could not load the settings.', false); });
+      document.getElementById('workersHint').textContent = 'How many tests run at the same time on this computer (' + cfg.cpus + ' CPU cores here; blank = Playwright default of ' + cfg.defaultWorkers + '). The number is ignored while Show browser is ticked (see Headless). Applies to every run started from this dashboard.';
+    }).catch(function (e) {
+      var msg = e && e.message === 'stale' ? 'The dashboard server is older than this page: stop it (Ctrl+C) and run npm run dashboard again.' : 'Could not load the settings.';
+      settingMessage('workersMsg', msg, false);
+      settingMessage('headlessMsg', msg, false);
+    });
   }
-  document.getElementById('workersSave').addEventListener('click', function () {
+  // Both sections save the same settings file; each reports in its own message line.
+  function saveRunSettings(msgId) {
     var raw = document.getElementById('workersInput').value.trim();
-    workersMessage('Saving…');
+    settingMessage(msgId, 'Saving…');
     fetch('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ workers: raw === '' ? null : Number(raw), showBrowser: document.getElementById('showBrowserInput').checked }) })
       .then(function (r) { return r.json().then(function (b) { return { ok: r.ok, body: b }; }); })
       .then(function (res) {
-        if (!res.ok) { workersMessage(res.body.error || 'Save failed.', false); return; }
+        if (!res.ok) { settingMessage(msgId, res.body.error || 'Save failed.', false); return; }
         document.getElementById('workersInput').value = res.body.workers || '';
-        workersMessage(res.body.showBrowser ? 'Saved. New runs show the browser, one test at a time.' : res.body.workers ? 'Saved. New runs use ' + res.body.workers + ' worker' + (res.body.workers === 1 ? '' : 's') + '.' : 'Saved. New runs use the Playwright default.', true);
+        document.getElementById('showBrowserInput').checked = !!res.body.showBrowser;
+        settingMessage(msgId, res.body.showBrowser ? 'Saved. New runs show the browser, one test at a time.' : msgId === 'headlessMsg' ? 'Saved. New runs are headless (no browser window).' : res.body.workers ? 'Saved. New runs use ' + res.body.workers + ' worker' + (res.body.workers === 1 ? '' : 's') + '.' : 'Saved. New runs use the Playwright default.', true);
       })
-      .catch(function () { workersMessage('Save failed.', false); });
-  });
+      .catch(function () { settingMessage(msgId, 'Save failed.', false); });
+  }
+  document.getElementById('workersSave').addEventListener('click', function () { saveRunSettings('workersMsg'); });
+  document.getElementById('headlessSave').addEventListener('click', function () { saveRunSettings('headlessMsg'); });
 
   var SITES = [['', 'Overview'], ['medical', 'Medical'], ['dental', 'Dental'], ['vision', 'Vision'],
     ['baseline-medical', 'Baseline · Medical'], ['baseline-dental', 'Baseline · Dental'], ['baseline-vision', 'Baseline · Vision'],
