@@ -23,3 +23,6 @@ runs/**/data/*.zip
 # Baseline / AWS migration
 /baseline/environments.json
 /baseline-results/
+
+# Baseline captures, comparisons and their SQLite index (local only)
+/baselines/

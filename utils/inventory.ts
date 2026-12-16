@@ -109,6 +109,7 @@ export function knownFailuresIn(dir: string): Set<string> {
   try { for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.inventory.json'))) { const i = readInventory(path.join(dir, f)); [...(i?.requestFailures ?? []), ...(i?.pageErrors ?? [])].forEach(x => out.add(x)); } } catch { /* no baseline yet */ }
   return out;
 }
-export const inventoryFile = (rootDir: string, project: string, name: string) => path.join(rootDir, 'baselines', project, `${name}.inventory.json`);
+/** The inventory sits next to the screenshots, in the capture folder the run reads from or writes to. */
+export const inventoryFile = (captureDir: string, name: string) => path.join(captureDir, `${name}.inventory.json`);
 export const readInventory = (f: string): Inventory | undefined => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return undefined; } };
 export function writeInventory(f: string, inv: Inventory) { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(inv, (k, v) => (k === 'host' ? undefined : v), 2) + '\n'); }

@@ -1,5 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 import { resolveBaseUrl } from './utils/environments';
+import { resolveCaptureFolder } from './utils/baseline-db';
 
 /*
  * The baseline projects are opt-in so a plain `npx playwright test` (and CI's per-site matrix) stays the regression suite:
@@ -8,6 +9,10 @@ import { resolveBaseUrl } from './utils/environments';
  */
 if (process.argv.some(a => /baseline/.test(a))) process.env.PW_BASELINE_PROJECTS = '1';
 const includeBaseline = !!process.env.PW_BASELINE_PROJECTS;
+// A capture run (dashboard "Capture", or --update-snapshots) writes a NEW timestamped folder under baselines/baseline-<site>/;
+// every other run compares against one (BASELINE_CAPTURE=<folder>, default: the newest On-Prem capture). See utils/baseline-db.js.
+const capturing = process.env.BASELINE_MODE === 'capture' || !!process.env.BASELINE_NEW_CAPTURE
+  || process.argv.some(a => a === '-u' || a === '--update-snapshots' || a.startsWith('--update-snapshots='));
 
 /**
  * Read environment variables from file.
@@ -37,7 +42,7 @@ const sharedProjectSettings = {
 export default defineConfig({
   /* Never write snapshots as a side effect of a normal run: a compare run (e.g. AWS) with no baseline must FAIL, not save its own
      screenshots as the baseline. Capture explicitly with --update-snapshots. (Only tests/baseline uses screenshots.) */
-  updateSnapshots: 'none',
+  updateSnapshots: capturing ? 'all' : 'none',
   /* Run tests in files in parallel */
   fullyParallel: true,
   /* Fail the build on CI if you accidentally left test.only in the source code. */
@@ -48,7 +53,7 @@ export default defineConfig({
   workers: process.env.CI ? 3 : undefined,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
   /* CI runs tests in shards and merges the per-shard "blob" reports into one HTML report afterwards. */
-  reporter: process.env.CI ? 'blob' : [['html'], ['./utils/collapse-steps-reporter.js']],
+  reporter: process.env.CI ? 'blob' : [['html'], ['./utils/collapse-steps-reporter.js'], ['./utils/baseline-db-reporter.js']],
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Traces: every test locally, failing tests only on CI. See https://playwright.dev/docs/trace-viewer */
@@ -95,11 +100,12 @@ export default defineConfig({
     },
 
     // Baseline / AWS-migration projects. BASELINE_ENV=onprem|aws picks the URL from baseline/environments.json.
-    // Snapshots are shared across environments: capture on-prem with --update-snapshots, then run against aws to compare.
+    // Snapshots are shared across environments: capture on-prem (a new dated capture each time), then run against aws to compare
+    // against any earlier capture. Captures and comparisons are indexed in baselines/baselines.db.
     ...(includeBaseline ? (['medical', 'dental', 'vision'] as const) : []).map(site => ({
       name: `baseline-${site}`,
       testDir: `./tests/baseline/${site}`,
-      snapshotPathTemplate: 'baselines/{projectName}/{arg}{ext}',
+      snapshotPathTemplate: `baselines/{projectName}/${resolveCaptureFolder(__dirname, site, { capture: capturing })}/{arg}{ext}`,
       use: { ...sharedProjectSettings, baseURL: resolveBaseUrl(site) },
     })),
 

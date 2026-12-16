@@ -14,7 +14,7 @@ export async function waitForRates(page: Page) {
     await expect(page.getByText(/getting your rates/i).filter({ visible: true }), 'Rates should finish loading').toHaveCount(0, { timeout: 30000 });
 }
 
-/** Full-page screenshot compared to (or, with --update-snapshots, written as) baselines/<project>/<name>.png. */
+/** Full-page screenshot compared to (or, in a capture run, written as) baselines/<project>/<capture>/<name>.png. */
 export async function shoot(page: Page, name: string, extra: { mask?: ReturnType<Page['locator']>[] } = {}) {
     await page.evaluate(() => document.fonts.ready);
     await page.waitForLoadState('networkidle').catch(() => {});
@@ -137,8 +137,8 @@ async function checkSummaryActions(page: Page, name: string) {
 
 /**
  * Header/footer/images/links checks for the current page, plus the inventory capture/compare.
- *  - `--update-snapshots`: writes baselines/<project>/<name>.inventory.json (capture on-prem).
- *  - otherwise: diffs against it (missing baseline = failure).
+ *  - capture run: writes baselines/<project>/<capture>/<name>.inventory.json (a new dated capture, on-prem).
+ *  - otherwise: diffs against the chosen capture (default: the newest on-prem one; missing baseline = failure).
  * All assertions are soft so one run lists every problem.
  */
 export async function checkPage(page: Page, name: string, opts: { links?: boolean; header?: 'hero' | 'nav' } = {}) {
@@ -211,7 +211,8 @@ export async function checkPage(page: Page, name: string, opts: { links?: boolea
     }
 
     // Inventory: capture or compare.
-    const file = inventoryFile(info.config.rootDir, info.project.name, name);
+    // The capture folder (baselines/<project>/<capture>/) that screenshots are read from or written to in this run.
+    const file = inventoryFile(path.dirname(info.snapshotPath(`${name}.png`, { kind: 'screenshot' })), name);
     // --update-snapshots sets 'changed' (or 'all'); a plain run is 'missing'.
     const summaryActions = async () => { if (opts.links && name.startsWith('summary-')) await checkSummaryActions(page, name); };
     if (info.config.updateSnapshots === 'all' || info.config.updateSnapshots === 'changed') { writeInventory(file, inv); await summaryActions(); return inv; }

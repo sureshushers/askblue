@@ -436,15 +436,26 @@ const html = `<!doctype html>
             </label>
             <label class="flex items-center gap-2">
               <input id="baselineCapture" type="checkbox" class="rounded border-rule" />
-              Capture baseline (overwrite saved screenshots)
+              Capture new baseline (earlier captures are kept)
+            </label>
+          </div>
+          <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-navy">
+            <label class="flex items-center gap-2" title="Which saved capture this run is compared against. The baseline and the AWS run do not have to happen together.">Compare against
+              <select id="baselineCapturePick" class="rounded-md border border-rule bg-white px-2 py-1 text-sm max-w-xs">
+                <option value="">Latest On-Prem capture</option>
+              </select>
+            </label>
+            <label id="baselineLabelWrap" class="hidden flex items-center gap-2">Label for the new capture
+              <input id="baselineLabel" type="text" maxlength="80" placeholder="e.g. before cutover" class="rounded-md border border-rule bg-white px-2 py-1 text-sm" />
             </label>
           </div>
           <div class="flex flex-wrap items-center gap-3">
             <button id="postValidateBtn" type="button" class="inline-flex items-center justify-center gap-2 rounded-lg bg-navy px-4 py-2 text-sm font-semibold text-white hover:bg-brand disabled:opacity-50 disabled:cursor-not-allowed">&#9654; Run post validation</button>
-            <span class="text-xs text-muted">Compares AWS against the saved baseline for this tool. Never overwrites it.</span>
+            <span class="text-xs text-muted">Compares AWS against the capture chosen above (default: the latest On-Prem one). Never changes a capture.</span>
           </div>
-          <p class="text-xs text-muted">Unchecked = compare this environment against the saved baseline. Capture is On-Prem only.
-            <a href="/baselines/" target="_blank" rel="noopener" class="ml-2 font-semibold text-brand underline">View baseline screenshots &#8599;</a></p>
+          <p class="text-xs text-muted">Unchecked = compare this environment against the capture chosen above. Capture is On-Prem only and saves a new dated capture.
+            <a href="/baselines/" target="_blank" rel="noopener" class="ml-2 font-semibold text-brand underline">View baseline screenshots &#8599;</a>
+            <a href="/baselines/history" target="_blank" rel="noopener" class="ml-2 font-semibold text-brand underline">Captures &amp; comparisons &#8599;</a></p>
           <details id="envPanel" class="rounded-md bg-white/70 ring-1 ring-inset ring-rule">
             <summary class="cursor-pointer select-none px-3 py-2 text-sm font-medium text-navy">Environment URLs (On-Prem and AWS, per tool)</summary>
             <div class="px-3 pb-3 space-y-2">
@@ -658,7 +669,7 @@ ${siteHistorySections}
     }
     var postValidation = !!(params && params.postValidation);
     if (!postValidation && isBaseline(params && params.project) && document.getElementById('baselineCapture').checked
-        && !confirm('Capture will OVERWRITE the saved baseline screenshots with what the On-Prem site shows now. Continue?')) return;
+        && !confirm('This takes a NEW baseline capture of what the On-Prem site shows now. Earlier captures are kept. Continue?')) return;
     var original = btn.innerHTML;
     btn.disabled = true;
     btn.innerHTML = SPINNER_SVG + '<span>Starting…</span>';
@@ -666,7 +677,14 @@ ${siteHistorySections}
     Object.keys(params || {}).forEach(function (k) { if (params[k]) body[k] = params[k]; });
     if (isBaseline(params && params.project)) {
       body.env = postValidation ? 'aws' : document.getElementById('baselineEnv').value;
-      if (!postValidation && document.getElementById('baselineCapture').checked) body.updateSnapshots = true;
+      var capturing = !postValidation && document.getElementById('baselineCapture').checked;
+      if (capturing) {
+        body.updateSnapshots = true;
+        var lbl = document.getElementById('baselineLabel').value.trim();
+        if (lbl) body.label = lbl;
+      } else if (document.getElementById('baselineCapturePick').value) {
+        body.capture = document.getElementById('baselineCapturePick').value;
+      }
       if (document.getElementById('baselineHeaded').checked) body.headed = true;
     }
     fetch('/api/trigger', {
@@ -704,6 +722,25 @@ ${siteHistorySections}
     var cap = document.getElementById('baselineCapture');
     cap.disabled = document.getElementById('baselineEnv').value !== 'onprem';
     if (cap.disabled) cap.checked = false;
+    document.getElementById('baselineLabelWrap').classList.toggle('hidden', !cap.checked);
+    document.getElementById('baselineCapturePick').disabled = cap.checked;
+  }
+  document.getElementById('baselineCapture').addEventListener('change', syncCapture);
+  // Saved captures of the selected tool, newest first, for "Compare against".
+  function loadCaptures() {
+    var pick = document.getElementById('baselineCapturePick');
+    var keep = pick.value;
+    fetch('/api/baseline/captures?site=' + encodeURIComponent(String(site).replace('baseline-', '')))
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (list) {
+        pick.innerHTML = '<option value="">Latest On-Prem capture</option>' + list.map(function (c) {
+          var when = c.captured_at.slice(0, 16).replace('T', ' ') + ' UTC';
+          var text = when + ' · ' + (c.environment === 'aws' ? 'AWS' : 'On-Prem') + (c.label ? ' · ' + c.label : '') + ' (' + c.shot_count + ' pages)';
+          return '<option value="' + c.folder + '">' + text.replace(/[&<>"]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]; }) + '</option>';
+        }).join('');
+        if (keep) pick.value = keep;
+      })
+      .catch(function () { /* not the local dashboard: no captures to list */ });
   }
   try { var savedEnv = sessionStorage.getItem('askblue-baseline-env'); if (savedEnv === 'aws' || savedEnv === 'onprem') document.getElementById('baselineEnv').value = savedEnv; } catch (e) { /* storage unavailable */ }
   try { document.getElementById('baselineHeaded').checked = sessionStorage.getItem('askblue-baseline-headed') === '1'; } catch (e) { /* storage unavailable */ }
@@ -842,7 +879,7 @@ ${siteHistorySections}
     document.getElementById('runTestsHeading').textContent = site ? 'Run ' + siteName(site) + ' tests' : 'Run tests';
     Array.prototype.forEach.call(document.querySelectorAll('[data-overview]'), function (e) { e.classList.toggle('hidden', !!site); });
     document.getElementById('baselineControls').classList.toggle('hidden', !isBaseline(site));
-    if (isBaseline(site)) loadEnvs();
+    if (isBaseline(site)) { loadEnvs(); loadCaptures(); }
     Array.prototype.forEach.call(document.querySelectorAll('[data-site-only]'), function (e) { e.classList.toggle('hidden', !site); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-site-history]'), function (e) { e.classList.toggle('hidden', e.getAttribute('data-site-history') !== site); });
   }

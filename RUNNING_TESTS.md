@@ -226,7 +226,7 @@ Screenshots are per plan, not per member/non-member. Open/Closed Season is force
 
 Each page also gets: header/step-navigation and footer checks, every image loaded with an `alt` attribute, every external
 link and PDF requested (HTTP < 400), `tel:`/`mailto:` present, no uncaught page errors, and an inventory file
-`baselines/<project>/<page>.inventory.json` that AWS runs are diffed against (AskBlue hostnames are normalised, so
+`baselines/<project>/<capture>/<page>.inventory.json` that AWS runs are diffed against (AskBlue hostnames are normalised, so
 on-prem and AWS compare equal).
 
 On **AWS** runs there are two extra checks: the cross-app links ("Find a Dental / Vision / Medical Plan") must point at that
@@ -245,7 +245,7 @@ public site.
 npm run dashboard                       # Baseline tabs: choose environment, Capture or Compare, Run
 
 # or from the command line
-BASELINE_ENV=onprem npx playwright test --project=baseline-medical --update-snapshots   # CAPTURE (overwrites baselines/)
+BASELINE_ENV=onprem npx playwright test --project=baseline-medical --update-snapshots   # CAPTURE (a new dated capture)
 BASELINE_ENV=onprem npx playwright test --project=baseline-medical                      # re-check on-prem against itself
 BASELINE_ENV=aws    npx playwright test --project=baseline-medical                      # COMPARE AWS to the baseline
 ```
@@ -258,18 +258,30 @@ at a time, which is what the dashboard does). Headless is the default, and CI is
 **See the saved screenshots:** *View baseline screenshots* on the Baseline tabs, or `node .github/scripts/build-baseline-gallery.js`
 and open `baselines/index.html`.
 
-### Capture the real baseline (do this once, then commit it)
+### Captures and comparisons (SQLite index)
 
-1. Capture **inside the same Docker image CI uses** (`ci-image/`, or the **AskBlue Baseline** workflow with
-   `environment=onprem, mode=capture`). Screenshots taken on macOS/Windows will not match Linux renders (fonts), and every
-   AWS compare run would fail. Use the same image for capture and compare.
-2. Download the `baselines-<site>` artifacts (or take `baselines/` from the container) and commit them. Check the diff in
-   Git: these are the approved "before" pictures. If the repo grows large, move `baselines/**/*.png` to Git LFS.
-3. Later, run **AskBlue Baseline** with `environment=aws, mode=compare` (or the dashboard / CLI above). The HTML report
-   shows expected / actual / diff images for each mismatch.
+Baselines live only on this computer, in `baselines/` (git-ignored), indexed by `baselines/baselines.db` (Node's built-in
+`node:sqlite`; no install). The PNGs stay ordinary files, because Playwright reads and writes them.
 
-CI variables (repo Settings > Secrets and variables > Actions > Variables):
-`BASELINE_{MEDICAL,DENTAL,VISION}_{ONPREM,AWS}_URL`. On-prem runs use the self-hosted runner (`runner/`).
+- **Capture** (`BASELINE_MODE=capture`, the dashboard's *Capture new baseline*, or `--update-snapshots`) writes a NEW dated
+  folder: `baselines/baseline-<site>/<YYYYMMDD-HHMMSS>/<page>.png` plus `.inventory.json`. Earlier captures are never
+  overwritten. A capture that only re-takes some pages (one test, a tag) starts from a copy of the previous capture, so it is
+  still a complete baseline. Add a label in the dashboard (e.g. "before cutover") to find it later.
+- **Compare** uses the newest On-Prem capture by default, or any earlier one: pick it under *Compare against* in the
+  dashboard, or `BASELINE_CAPTURE=<folder>` on the command line. The baseline and the post-migration run do not have to
+  happen on the same day: capture on-prem now, run AWS weeks later against that same capture, re-run it as often as you like.
+- Every compare run is recorded (when, which environment and URL, which capture it used, pass/fail per page) and keeps its
+  expected / actual images in `baselines/comparisons/`, so a result can still be looked at after the next run.
+- **See them:** dashboard Baseline tabs > *View baseline screenshots* (pick a capture per tool) and *Captures & comparisons*
+  (`/baselines/history`: every capture and comparison, a side-by-side page per comparison, and delete for old ones).
+- Existing `baselines/baseline-<site>/<page>.png` files from before the database are imported automatically, as the first
+  capture, the first time anything opens the database.
+- Capture and compare on the same machine type: Mac renders differ from Linux (fonts), so mixing them makes every page differ.
+
+```bash
+BASELINE_ENV=onprem BASELINE_LABEL="before cutover" BASELINE_MODE=capture npx playwright test --project=baseline-medical
+BASELINE_ENV=aws BASELINE_CAPTURE=20261215-103000 npx playwright test --project=baseline-medical   # against that capture
+```
 
 ### Known behaviour
 

@@ -17,6 +17,7 @@ const SITE = path.join(ROOT, '.dashboard');
 const WORK = path.join(SITE, '.work');
 const PORT = Number(process.env.PORT) || 4173;
 const SCRIPTS = __dirname;
+const bdb = require(path.join(ROOT, 'utils', 'baseline-db.js')); // baselines/baselines.db: dated captures and comparisons
 
 const REGRESSION_PROJECTS = ['medical', 'dental', 'vision'];
 const BASELINE_PROJECTS = REGRESSION_PROJECTS.map((p) => `baseline-${p}`);
@@ -68,8 +69,8 @@ function buildCatalog() {
 }
 
 /** Turns a dashboard request into Playwright arguments, or returns an error message. */
-function playwrightArgs({ project, testFilter, location, title, env, updateSnapshots, headed }) {
-    const args = [PLAYWRIGHT_CLI, 'test', '--reporter=list,html,json,./utils/collapse-steps-reporter.js'];
+function playwrightArgs({ project, testFilter, location, title, env, updateSnapshots, headed, capture, label }) {
+    const args = [PLAYWRIGHT_CLI, 'test', `--reporter=list,html,json,./utils/collapse-steps-reporter.js${project && project.startsWith('baseline-') ? ',./utils/baseline-db-reporter.js' : ''}`];
     if (project) {
         if (!PROJECTS.includes(project)) return { error: `project must be one of ${PROJECTS.join(', ')}.` };
         args.push(`--project=${project}`);
@@ -85,14 +86,16 @@ function playwrightArgs({ project, testFilter, location, title, env, updateSnaps
     if (env !== undefined && !BASELINE_ENVS.includes(env)) return { error: `env must be one of ${BASELINE_ENVS.join(', ')}.` };
     if (baseline && !updateSnapshots) {
         // A compare needs something to compare against; say so up front instead of failing every test.
-        const dir = path.join(ROOT, 'baselines', project);
-        const captured = fs.existsSync(dir) && fs.readdirSync(dir).some((f) => f.endsWith('.inventory.json'));
-        if (!captured) return { error: `No baseline has been captured for ${project.slice('baseline-'.length)} yet. Run it once on the On-Prem environment with "Capture baseline" ticked first.` };
+        const site = project.slice('baseline-'.length);
+        const found = bdb.withDb(ROOT, (d) => (capture ? bdb.getCapture(d, site, capture) : bdb.latestCapture(d, site)));
+        if (capture && !bdb.FOLDER_PATTERN.test(capture)) return { error: 'capture must look like 20261215-103000.' };
+        if (!found) return { error: capture ? `There is no ${site} capture "${capture}".` : `No baseline has been captured for ${site} yet. Run it once on the On-Prem environment with "Capture new baseline" ticked first.` };
     }
+    if (label !== undefined && (typeof label !== 'string' || label.length > bdb.MAX_LABEL || /[\r\n]/.test(label))) return { error: `label must be a single line of at most ${bdb.MAX_LABEL} characters.` };
     if (updateSnapshots) {
         if (!baseline) return { error: 'Capturing a baseline needs a baseline project.' };
         if (env !== 'onprem') return { error: 'The baseline is captured from On-Prem only; AWS runs compare against it.' };
-        args.push('--update-snapshots');
+        args.push('--update-snapshots=all'); // every screenshot is re-taken into a NEW dated capture folder (see utils/baseline-db.js)
     }
     if (location) {
         if (!LOCATION_PATTERN.test(location)) return { error: 'location must look like medical/some.spec.ts:12.' };
@@ -166,10 +169,10 @@ async function checkUrl(value) {
 // Mutating routes only accept same-machine, same-page requests: a Host check (blocks DNS rebinding) and a JSON content type (blocks cross-site form posts).
 const sameMachine = (req) => /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(req.headers.host || '') && /^application\/json/.test(req.headers['content-type'] || '');
 
-function describeRun({ project, testFilter, location, title, env, updateSnapshots, headed }) {
+function describeRun({ project, testFilter, location, title, env, updateSnapshots, headed, capture }) {
     const what = title ? `"${title}"` : location || testFilter || (project ? `all ${project} tests` : 'full regression suite');
     const base = project && (title || location || testFilter) ? `${what} on ${project}` : what;
-    return project && project.startsWith('baseline-') ? `${base} [${updateSnapshots ? 'capture baseline' : 'compare'}, ${env === 'aws' ? 'AWS' : 'On-Prem'}${headed ? ', browser visible' : ''}]` : base;
+    return project && project.startsWith('baseline-') ? `${base} [${updateSnapshots ? 'capture new baseline' : `compare to ${capture ? `capture ${capture}` : 'latest capture'}`}, ${env === 'aws' ? 'AWS' : 'On-Prem'}${headed ? ', browser visible' : ''}]` : base;
 }
 
 function startRun(body) {
@@ -182,13 +185,13 @@ function startRun(body) {
     fs.rmSync(report, { recursive: true, force: true });
     fs.rmSync(stats, { force: true });
 
-    const { project, testFilter, location, title, env, updateSnapshots, headed } = body;
-    current = { label: describeRun(body), params: { project, testFilter, location, title, env, updateSnapshots, headed }, startedAt: new Date().toISOString(), lastLine: 'Starting…', results: {} };
+    const { project, testFilter, location, title, env, updateSnapshots, headed, capture, label } = body;
+    current = { label: describeRun(body), params: { project, testFilter, location, title, env, updateSnapshots, headed, capture }, startedAt: new Date().toISOString(), lastLine: 'Starting…', results: {} };
     console.log(`\n▶ ${current.label}\n  playwright ${args.slice(1).join(' ')}`);
     const log = fs.createWriteStream(path.join(WORK, 'last-run.log'));
     const child = spawn(process.execPath, args, {
         cwd: ROOT,
-        env: { ...process.env, ...(baselineEnv ? { BASELINE_ENV: baselineEnv, PW_BASELINE_PROJECTS: '1' } : {}), PLAYWRIGHT_HTML_OUTPUT_DIR: report, PLAYWRIGHT_HTML_OPEN: 'never', PLAYWRIGHT_JSON_OUTPUT_NAME: stats, FORCE_COLOR: '0' },
+        env: { ...process.env, ...(baselineEnv ? { BASELINE_ENV: baselineEnv, PW_BASELINE_PROJECTS: '1', BASELINE_MODE: updateSnapshots ? 'capture' : 'compare', BASELINE_CAPTURE: !updateSnapshots && capture ? capture : '', BASELINE_LABEL: updateSnapshots && label ? label : '' } : {}), PLAYWRIGHT_HTML_OUTPUT_DIR: report, PLAYWRIGHT_HTML_OPEN: 'never', PLAYWRIGHT_JSON_OUTPUT_NAME: stats, FORCE_COLOR: '0' },
     });
     const onData = (chunk) => {
         log.write(chunk);
@@ -220,18 +223,50 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
 const BASELINES = path.join(ROOT, 'baselines');
 const BASELINE_TYPES = { '.png': 'image/png', '.json': 'application/json' };
 
-/** /baselines/ = the live gallery of every saved baseline screenshot; /baselines/<project>/<file>.png|json = the files. */
+/**
+ * /baselines/ = the live gallery (newest On-Prem capture per tool; ?medical=<capture folder> picks another)
+ * /baselines/history = every capture and comparison, /baselines/comparison?site=&folder= = one comparison side by side
+ * /baselines/<project>/<capture>/<file>.png|json and /baselines/comparisons/... = the files.
+ */
 function serveBaselines(req, res) {
-    const urlPath = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-    if (urlPath === '/baselines' || urlPath === '/baselines/') {
-        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
-        return res.end(require('./build-baseline-gallery').build(ROOT, '/baselines/'));
-    }
+    const url = new URL(req.url, 'http://x');
+    const urlPath = decodeURIComponent(url.pathname);
+    const page = (html) => { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(html); };
+    try {
+        if (urlPath === '/baselines' || urlPath === '/baselines/') return page(require('./build-baseline-gallery').build(ROOT, '/baselines/', Object.fromEntries(url.searchParams)));
+        if (urlPath === '/baselines/history') return page(require('./build-baseline-history').history(ROOT));
+        if (urlPath === '/baselines/comparison') {
+            const site = url.searchParams.get('site'), folder = url.searchParams.get('folder');
+            const html = REGRESSION_PROJECTS.includes(site) && bdb.FOLDER_PATTERN.test(folder || '') && require('./build-baseline-history').comparison(ROOT, site, folder);
+            if (!html) { res.writeHead(404).end('Not found'); return; }
+            return page(html);
+        }
+    } catch (e) { res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' }).end(`Could not read baselines/baselines.db: ${e.message}`); return; }
     const file = path.join(BASELINES, urlPath.slice('/baselines/'.length));
     const type = BASELINE_TYPES[path.extname(file)];
     if (!file.startsWith(BASELINES + path.sep) || !type || !fs.existsSync(file)) { res.writeHead(404).end('Not found'); return; }
     res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-store' });
     fs.createReadStream(file).pipe(res);
+}
+
+/** Captures/comparisons for the dashboard's "compare against" picker. */
+function baselineApi(req, res) {
+    const url = new URL(req.url, 'http://x');
+    const site = url.searchParams.get('site');
+    if (site && !REGRESSION_PROJECTS.includes(site)) return json(res, 400, { error: 'site must be medical, dental or vision.' });
+    try {
+        if (url.pathname === '/api/baseline/captures') return json(res, 200, bdb.withDb(ROOT, (d) => bdb.listCaptures(d, site || undefined).map(({ id, site: st, folder, environment, label, captured_at, shot_count, commit_sha }) => ({ id, site: st, folder, environment, label, captured_at, shot_count, commit_sha }))));
+        if (url.pathname === '/api/baseline/comparisons') return json(res, 200, bdb.withDb(ROOT, (d) => bdb.listComparisons(d, site || undefined)));
+    } catch (e) { return json(res, 500, { error: e.message }); }
+    return json(res, 404, { error: 'Not found.' });
+}
+
+function deleteBaselineItem(body) {
+    const { kind, site, folder } = body;
+    if (!['capture', 'comparison'].includes(kind) || !REGRESSION_PROJECTS.includes(site) || !bdb.FOLDER_PATTERN.test(String(folder || ''))) return { status: 400, body: { error: 'kind, site and folder are required.' } };
+    if (current) return { status: 409, body: { error: 'A run is in progress; wait for it to finish.' } };
+    const ok = bdb.withDb(ROOT, (d) => (kind === 'capture' ? bdb.deleteCapture(d, ROOT, site, folder) : bdb.deleteComparison(d, ROOT, site, folder)));
+    return ok ? { status: 200, body: { ok: true } } : { status: 404, body: { error: 'Not found.' } };
 }
 
 function serveFile(req, res) {
@@ -263,6 +298,19 @@ http.createServer((req, res) => {
             let body;
             try { body = JSON.parse(data || '{}'); } catch { return json(res, 400, { error: 'Invalid JSON.' }); }
             const result = req.method === 'PUT' ? saveEnvs(body) : await checkUrl(body.url);
+            json(res, result.status, result.body);
+        });
+        return;
+    }
+    if (req.method === 'GET' && req.url.startsWith('/api/baseline/')) return baselineApi(req, res);
+    if (req.method === 'POST' && req.url === '/api/baseline/delete') {
+        if (!sameMachine(req)) return json(res, 403, { error: 'Forbidden.' });
+        let data = '';
+        req.on('data', (c) => { data += c; if (data.length > 1e5) req.destroy(); });
+        req.on('end', () => {
+            let body;
+            try { body = JSON.parse(data || '{}'); } catch { return json(res, 400, { error: 'Invalid JSON.' }); }
+            const result = deleteBaselineItem(body);
             json(res, result.status, result.body);
         });
         return;
