@@ -112,7 +112,34 @@ function playwrightArgs({ project, testFilter, location, title, env, updateSnaps
     if (headed !== undefined && typeof headed !== 'boolean') return { error: 'headed must be true or false.' };
     // Headed = watch the browser. One worker, so there is one window to follow instead of four at once.
     if (headed) args.push('--headed', '--workers=1');
+    else if (readSettings().workers) args.push(`--workers=${readSettings().workers}`); // Admin > Workers
     return { args, baselineEnv: baseline ? (env || 'onprem') : undefined };
+}
+
+// ---- Settings (.dashboard/settings.json), edited on the dashboard's Admin page ----
+const SETTINGS_FILE = path.join(SITE, 'settings.json');
+const MAX_WORKERS = 16;
+const cpuCount = require('os').cpus().length;
+
+/** { workers: number | null }: null = Playwright's default (half the CPU cores). */
+function readSettings() {
+    let saved = {};
+    try { saved = JSON.parse(fs.readFileSync(SETTINGS_FILE, 'utf8')); } catch { /* none yet */ }
+    const w = Number(saved.workers);
+    return { workers: Number.isInteger(w) && w >= 1 && w <= MAX_WORKERS ? w : null };
+}
+
+function settingsView() {
+    return { ...readSettings(), cpus: cpuCount, defaultWorkers: Math.max(1, Math.floor(cpuCount / 2)) };
+}
+
+function saveSettings(body) {
+    const raw = body && body.workers;
+    const workers = raw === null || raw === '' || raw === undefined ? null : Number(raw);
+    if (workers !== null && (!Number.isInteger(workers) || workers < 1 || workers > MAX_WORKERS)) return { status: 400, body: { error: `Workers must be a whole number from 1 to ${MAX_WORKERS}, or blank for the default.` } };
+    fs.mkdirSync(SITE, { recursive: true });
+    fs.writeFileSync(SETTINGS_FILE, JSON.stringify({ workers }, null, 2) + '\n');
+    return { status: 200, body: settingsView() };
 }
 
 // ---- Environment URLs (baseline/environments.json), edited from the dashboard ----
@@ -290,14 +317,15 @@ buildIndex();
 http.createServer((req, res) => {
     if (req.url === '/api/status') return json(res, 200, { local: true, running: !!current, ...(current || {}), lastRun });
     if (req.url === '/api/environments' && req.method === 'GET') return json(res, 200, readEnvs());
-    if (req.url === '/api/environments' && req.method === 'PUT' || req.url === '/api/environments/check' && req.method === 'POST') {
+    if (req.url === '/api/settings' && req.method === 'GET') return json(res, 200, settingsView());
+    if (req.url === '/api/settings' && req.method === 'PUT' || req.url === '/api/environments' && req.method === 'PUT' || req.url === '/api/environments/check' && req.method === 'POST') {
         if (!sameMachine(req)) return json(res, 403, { error: 'Forbidden.' });
         let data = '';
         req.on('data', (c) => { data += c; if (data.length > 1e5) req.destroy(); });
         req.on('end', async () => {
             let body;
             try { body = JSON.parse(data || '{}'); } catch { return json(res, 400, { error: 'Invalid JSON.' }); }
-            const result = req.method === 'PUT' ? saveEnvs(body) : await checkUrl(body.url);
+            const result = req.url === '/api/settings' ? saveSettings(body) : req.method === 'PUT' ? saveEnvs(body) : await checkUrl(body.url);
             json(res, result.status, result.body);
         });
         return;
