@@ -687,7 +687,7 @@ ${siteHistorySections}
     var runName = '';
     if (!postValidation && isBaseline(params && params.project) && document.getElementById('baselineCapture').checked) {
       var suggestion = siteName(params.project).replace('Baseline · ', '') + ' baseline ' + new Date().toISOString().slice(0, 10);
-      var answer = window.prompt('Name this baseline run, e.g. "before cutover".\nA NEW capture of what the On-Prem site shows now is saved under this name; earlier captures are kept.', suggestion);
+      var answer = window.prompt('Name this baseline run, e.g. "before cutover".\\nA NEW capture of what the On-Prem site shows now is saved under this name; earlier captures are kept.', suggestion);
       if (answer === null) return; // cancelled
       runName = answer.trim();
       if (!runName) { toast('Give the baseline run a name to start it.', false); return; }
