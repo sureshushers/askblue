@@ -51,11 +51,6 @@ class BaselineDbReporter {
         const entry = m && this.sites.get(m[1]);
         if (!entry || !entry.started) return;
         if (this.capture) {
-            // Capture run: Playwright attaches the image it just wrote as both "expected" and "actual", and the report would show
-            // that as an "Image mismatch" of two identical pictures. Nothing is compared in a capture, so drop them. This runs before
-            // the HTML/JSON reporters read the results (list this reporter first), which build their output from these objects.
-            const own = result.attachments.filter((a) => !/-(expected|actual|diff)\.png$/.test(a.name));
-            result.attachments.splice(0, result.attachments.length, ...own);
             entry.results.set(test.id, { status: result.status });
             return;
         }

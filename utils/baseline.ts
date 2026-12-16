@@ -20,12 +20,34 @@ export async function shoot(page: Page, name: string, extra: { mask?: ReturnType
     await page.waitForLoadState('networkidle').catch(() => {});
     await settle(page); // the SPA re-renders (and retitles) a beat after navigation
     await waitForRates(page);
+    const info = test.info();
+    if (info.config.updateSnapshots === 'all' || info.config.updateSnapshots === 'changed') return captureScreenshot(page, name, extra);
     try {
         await expect(page, `Screenshot ${name}.png should match the baseline`).toHaveScreenshot(`${name}.png`, { ...SHOT, ...extra });
     } finally {
         // A failure to attach must not replace the comparison's own error.
         await attachSideBySide(page, name, extra).catch(e => test.info().annotations.push({ type: 'warning', description: `${name}: no side-by-side images: ${String(e).split('\n')[0]}` }));
     }
+}
+
+/**
+ * Capture run: just takes the screenshot and saves it as the baseline. (toHaveScreenshot would also work, but when it writes a missing
+ * snapshot it attaches that image as both "expected" and "actual", so the report shows an "Image mismatch" of two identical pictures.)
+ * Like toHaveScreenshot it waits for the page to hold still: the shot is repeated until two in a row are identical.
+ */
+async function captureScreenshot(page: Page, name: string, extra: { mask?: ReturnType<Page['locator']>[] }) {
+    const options = { fullPage: SHOT.fullPage, animations: SHOT.animations, caret: SHOT.caret, scale: 'css', ...extra } as const;
+    let current = await page.screenshot(options);
+    for (let attempt = 0; attempt < 4; attempt++) {
+        const next = await page.screenshot(options);
+        const same = Buffer.compare(current, next) === 0;
+        current = next;
+        if (same) break;
+        await page.waitForTimeout(250);
+    }
+    const file = test.info().snapshotPath(`${name}.png`, { kind: 'screenshot' });
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, current);
 }
 
 /**
