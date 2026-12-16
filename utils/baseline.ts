@@ -42,9 +42,12 @@ async function attachSideBySide(page: Page, name: string, extra: { mask?: Return
     await page.screenshot({ path: actual, fullPage: SHOT.fullPage, animations: SHOT.animations, caret: SHOT.caret, ...extra });
     // Where they differ, attach copies with the areas boxed in red. The saved baseline file itself is never changed.
     const images = { expected, actual };
+    let diffImage = '';
     const blank = await page.context().newPage();
     try {
         const marked = await highlightMismatch(blank, fs.readFileSync(expected), fs.readFileSync(actual));
+        diffImage = info.outputPath(`${name}-diff-image.png`);
+        fs.writeFileSync(diffImage, marked.diff);
         if (marked.boxes.length) {
             images.expected = info.outputPath(`${name}-marked-expected.png`);
             images.actual = info.outputPath(`${name}-marked-actual.png`);
@@ -57,6 +60,8 @@ async function attachSideBySide(page: Page, name: string, extra: { mask?: Return
     }
     await info.attach(`${name}-side-by-side-expected.png`, { path: images.expected, contentType: 'image/png' });
     await info.attach(`${name}-side-by-side-actual.png`, { path: images.actual, contentType: 'image/png' });
+    // The report only offers its Slider (and a Diff tab) when a "-diff" image is attached next to the expected/actual pair.
+    if (diffImage) await info.attach(`${name}-side-by-side-diff.png`, { path: diffImage, contentType: 'image/png' });
 }
 
 // ---- request watcher: every host the page talks to, own-origin failures, uncaught exceptions ----

@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 
 /**
  * Draws a red rectangle around every area where two PNGs differ, on copies of both, so the same spot can be found on each
- * side of a side-by-side view. Returns no boxes (and no images) when they match. The work runs on a canvas in the given
+ * side of a side-by-side view. Returns no boxes (and no marked images) when they match; the diff picture is always returned. The work runs on a canvas in the given
  * blank page, so no image library is needed.
  */
 export async function highlightMismatch(blank: Page, expected: Buffer, actual: Buffer) {
@@ -56,7 +56,23 @@ export async function highlightMismatch(blank: Page, expected: Buffer, actual: B
             const bx = Math.max(0, left * CELL - PAD), by = Math.max(0, top * CELL - PAD);
             boxes.push({ x: bx, y: by, width: Math.min(width, (right + 1) * CELL + PAD) - bx, height: Math.min(height, (bottom + 1) * CELL + PAD) - by });
         }
-        if (!boxes.length) return { boxes, images: [] as string[] };
+
+        // Diff picture (what Playwright's own report calls "diff"): the current page faded out, differing pixels in red. The report's
+        // Slider tab only renders when a diff image is attached, so this is always produced, whether or not anything differs.
+        const diffCanvas = Object.assign(document.createElement('canvas'), { width, height });
+        const diffCtx = diffCanvas.getContext('2d')!;
+        const diffData = diffCtx.createImageData(width, height);
+        for (let p = 0; p < width * height; p++) {
+            const i = p * 4;
+            const differs = Math.max(Math.abs(x[i] - y[i]), Math.abs(x[i + 1] - y[i + 1]), Math.abs(x[i + 2] - y[i + 2]), Math.abs(x[i + 3] - y[i + 3])) > TOLERANCE;
+            diffData.data[i] = differs ? 255 : 255 - (255 - y[i]) * 0.25;
+            diffData.data[i + 1] = differs ? 0 : 255 - (255 - y[i + 1]) * 0.25;
+            diffData.data[i + 2] = differs ? 0 : 255 - (255 - y[i + 2]) * 0.25;
+            diffData.data[i + 3] = 255;
+        }
+        diffCtx.putImageData(diffData, 0, 0);
+        const diff = diffCanvas.toDataURL('image/png').split(',')[1];
+        if (!boxes.length) return { boxes, images: [] as string[], diff };
 
         for (const { ctx } of canvases) {
             ctx.strokeStyle = '#ff0000';
@@ -64,8 +80,8 @@ export async function highlightMismatch(blank: Page, expected: Buffer, actual: B
             // Keep the whole outline inside the image, so boxes touching an edge stay visible.
             for (const box of boxes) ctx.strokeRect(box.x + 2, box.y + 2, Math.max(1, box.width - 4), Math.max(1, box.height - 4));
         }
-        return { boxes, images: canvases.map(c => c.canvas.toDataURL('image/png').split(',')[1]) };
+        return { boxes, images: canvases.map(c => c.canvas.toDataURL('image/png').split(',')[1]), diff };
     }, [expected.toString('base64'), actual.toString('base64')] as const);
     const [markedExpected, markedActual] = out.images.map(d => Buffer.from(d, 'base64'));
-    return { boxes: out.boxes, expected: markedExpected, actual: markedActual };
+    return { boxes: out.boxes, expected: markedExpected, actual: markedActual, diff: Buffer.from(out.diff, 'base64') };
 }
