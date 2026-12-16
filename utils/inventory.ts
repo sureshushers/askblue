@@ -4,7 +4,7 @@ import { type Page } from "@playwright/test";
 import { readEnvironments, type Site } from "./environments";
 
 export const SITES: Site[] = ['medical', 'dental', 'vision'];
-const DEFAULT_HOSTS: Record<Site, string> = { medical: 'askblue.fepblue.org', dental: 'askblue.bcbsfepdental.com', vision: 'askblue.bcbsfepvision.com' };
+export const DEFAULT_HOSTS: Record<Site, string> = { medical: 'askblue.fepblue.org', dental: 'askblue.bcbsfepdental.com', vision: 'askblue.bcbsfepvision.com' };
 
 const hostOf = (u?: string) => { try { return new URL(u!).host; } catch { return ''; } };
 

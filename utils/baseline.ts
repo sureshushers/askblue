@@ -4,7 +4,7 @@ import path from "path";
 import { highlightMismatch } from "./highlight";
 import { ProgressBarSection } from "../pageobjects/shared/progressbar.section";
 import { currentEnv, resolveBaseUrl } from "./environments";
-import { SITES, collectInventory, settle, diffInventory, inventoryFile, knownFailuresIn, readInventory, siteHosts, siteOfUrl, writeInventory, type Inventory } from "./inventory";
+import { SITES, DEFAULT_HOSTS, collectInventory, settle, diffInventory, inventoryFile, knownFailuresIn, readInventory, siteHosts, siteOfUrl, writeInventory, type Inventory } from "./inventory";
 
 export const SHOT = { fullPage: true, animations: 'disabled', caret: 'hide', maxDiffPixelRatio: 0.01 } as const;
 
@@ -173,8 +173,11 @@ export async function checkPage(page: Page, name: string, opts: { links?: boolea
     if (env === 'aws') {
         const bad = cross.flatMap(l => {
             const site = /^\{\{(\w+)\}\}/.exec(l.href)?.[1] as typeof SITES[number] | undefined;
-            const expected = site ? new URL(resolveBaseUrl(site)).host : '';
-            return site && l.host !== expected ? [`"${l.name}" goes to ${l.host}, expected the ${site} AWS host ${expected}`] : [];
+            if (!site) return [];
+            // The "Find a ... Plan" buttons lead to the public Production site, on staging too.
+            const toProduction = /^Find an? (Medical|Dental|Vision) Plan/i.test(l.name);
+            const expected = toProduction ? DEFAULT_HOSTS[site] : new URL(resolveBaseUrl(site)).host;
+            return l.host !== expected ? [`"${l.name}" goes to ${l.host}, expected the ${site} ${toProduction ? 'Production' : 'AWS'} host ${expected}`] : [];
         });
         expect.soft(bad, `${name}: cross-app links must point at the AWS URLs`).toEqual([]);
     }
