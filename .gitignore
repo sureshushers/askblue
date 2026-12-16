@@ -17,8 +17,20 @@ runner/.env
 *.png
 *.jpg
 *.jpeg
-runs/**/data/*.zip
+*.gif
+*.webp
+*.webm
+*.zip
 !.github/scripts/assets/fep-logo.png
+
+# Test run output: every run folder (report, meta.json, stats and result JSON, images, traces) stays local
+runs/
+**/runs/
+stats.json
+results.json
+test-results.json
+playwright-results.json
+last-run.log
 
 # Baseline / AWS migration
 /baseline/environments.json
