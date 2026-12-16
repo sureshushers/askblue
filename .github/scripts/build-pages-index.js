@@ -839,11 +839,14 @@ ${siteHistorySections}
     m.className = 'text-xs ' + (ok === false ? 'text-bad' : ok ? 'text-ok' : 'text-muted');
   }
   function loadSettings() {
-    fetch('/api/settings').then(function (r) { return r.json(); }).then(function (cfg) {
+    fetch('/api/settings').then(function (r) {
+      if (r.status === 404) throw new Error('stale');
+      return r.json();
+    }).then(function (cfg) {
       document.getElementById('workersInput').value = cfg.workers || '';
       document.getElementById('showBrowserInput').checked = !!cfg.showBrowser;
       document.getElementById('workersHint').textContent = 'How many tests run at the same time on this computer (' + cfg.cpus + ' CPU cores here; blank = Playwright default of ' + cfg.defaultWorkers + '). "Show browser" runs always use 1 worker.';
-    }).catch(function () { workersMessage('Could not load the settings.', false); });
+    }).catch(function (e) { workersMessage(e && e.message === 'stale' ? 'The dashboard server is older than this page: stop it (Ctrl+C) and run npm run dashboard again.' : 'Could not load the settings.', false); });
   }
   document.getElementById('workersSave').addEventListener('click', function () {
     var raw = document.getElementById('workersInput').value.trim();
