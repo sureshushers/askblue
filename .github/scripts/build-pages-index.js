@@ -1139,7 +1139,6 @@ ${siteHistorySections}
     if (p.location && (p.location.indexOf(':') >= 0 ? t.location !== p.location : t.file !== p.location)) return false;
     if (p.testFilter && t.tags.indexOf(p.testFilter) < 0) return false;
     if (p.title && t.title !== p.title) return false;
-    if (p.updateSnapshots && t.tags.indexOf('@RecommendationFlow') >= 0) return false; // capture runs take screenshots only
     return true;
   }
   function testKey(t) { return t.plan + '|' + t.location + '|' + t.title; }

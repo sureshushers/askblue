@@ -262,7 +262,7 @@ and open `baselines/index.html`.
 
 Each `baseline-<site>` project also runs that tool's `tests/<site>/logic.spec.ts` (`@RecommendationFlow`), against the
 environment you choose, so post validation checks that AWS recommends the same plans as On-Prem. They take no screenshots,
-so **capture runs skip them**; compare / post-validation runs include them. The regular `medical` / `dental` / `vision`
+but capture runs include them too, so before and after migration run the same tests. The regular `medical` / `dental` / `vision`
 projects still run them too.
 
 ### Captures and comparisons (SQLite index)
