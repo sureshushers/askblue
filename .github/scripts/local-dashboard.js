@@ -29,15 +29,16 @@ let activeChild = null;
 let killTimer = null;
 let lastRun = null;
 
-const RESULT_LINE = /^\s*(✓|✘|-|°)\s+\d+\s+\[([\w-]+)\]\s+›\s+tests\/(\S+?):(\d+):\d+\s+›\s+(.*?)(?:\s+\(retry #\d+\))?(?:\s+\([\d.]+(?:ms|s|m|h)\))?$/;
-const RESULT_STATUS = { '✓': 'passed', '✘': 'failed', '-': 'skipped', '°': 'flaky' };
+// Windows terminals get "ok" and "x" instead of the tick and cross, and paths with backslashes.
+const RESULT_LINE = /^\s*(✓|✘|ok|x|-|°)\s+\d+\s+\[([\w-]+)\]\s+›\s+tests[\\/](\S+?):(\d+):\d+\s+›\s+(.*?)(?:\s+\(retry #\d+\))?(?:\s+\([\d.]+(?:ms|s|m|h)\))?$/;
+const RESULT_STATUS = { '✓': 'passed', '✘': 'failed', ok: 'passed', x: 'failed', '-': 'skipped', '°': 'flaky' };
 
 function recordResult(line) {
-    const m = RESULT_LINE.exec(line);
+    const m = RESULT_LINE.exec(line.trimEnd());
     if (!m) return;
     const [, mark, plan, file, lineNo, titlePath] = m;
     const title = titlePath.split(' › ').pop().replace(/(\s+@[A-Za-z0-9_-]+)+$/, '');
-    current.results[`${plan}|${file}:${lineNo}|${title}`] = RESULT_STATUS[mark];
+    current.results[`${plan}|${file.replace(/\\/g, '/')}:${lineNo}|${title}`] = RESULT_STATUS[mark];
 }
 
 function buildIndex(runDir = '', statsFile = '', runType = '', runName = '', captureRef = '', stage = '', full = '') {
