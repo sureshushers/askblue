@@ -44,6 +44,17 @@ export class ResultsPage extends BasePage {
         return { year: Number(m[1]), biweekly: m[2], coverage: m[3], code: m[4] };
     }
 
+    qleCard(): Locator {
+        return this.page.locator('div')
+            .filter({ has: this.page.getByText(content.qle.heading, { exact: true }) })
+            .filter({ hasText: 'Enrollment code' })
+            .last();
+    }
+
+    async qleText(): Promise<string> {
+        return (await this.qleCard().innerText()).replace(/\s+/g, ' ');
+    }
+
     async assertRecommendedPlan(planName: string) {
         await expect.soft(this.txtRecommendedPlanHeading, `Recommended plan heading should mention "${planName}".`).toContainText(planName);
     }

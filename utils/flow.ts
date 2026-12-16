@@ -12,7 +12,7 @@ import { resetSession } from "./design"
 export type Member = 'employedFehb' | 'retiredFehb' | 'employedPshb' | 'retiredPshb';
 export type Plan = 'focusOption' | 'basicOption' | 'standardOption';
 
-export async function toSummary(page: Page, member: Member, plan: Plan, onPage?: (name: string) => Promise<void>) {
+export async function toSummary(page: Page, member: Member, plan: Plan, onPage?: (name: string) => Promise<void>, agency = 'Department of Energy') {
     const at = async (name: string) => { await onPage?.(name); };
     const welcome = new WelcomePage(page);
     const aboutYou = new AboutYouSection(page);
@@ -37,7 +37,8 @@ export async function toSummary(page: Page, member: Member, plan: Plan, onPage?:
     } else {
         await aboutYou.selectRadio(aboutYou.rdoFederalEmployeesHealth);
         await aboutYou.selectRadio(employed ? aboutYou.rdoEmployed : aboutYou.rdoRetired);
-        if (await aboutYou.rdoDepartmentOfEnengy.isVisible()) await aboutYou.selectRadio(aboutYou.rdoDepartmentOfEnengy);
+        const agencyRadio = page.getByRole('radio', { name: agency, exact: agency === 'Other' });
+        if (await agencyRadio.isVisible()) await aboutYou.selectRadio(agencyRadio);
     }
     await aboutYou.selectRadio(aboutYou.rodSelfAndOne);
     await aboutYou.clickNext();

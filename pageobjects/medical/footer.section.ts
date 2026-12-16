@@ -1,4 +1,4 @@
-import {type Page, type Locator, expect} from "@playwright/test"
+import {type Page, type Locator, expect, test} from "@playwright/test"
 import { BasePage } from "../base.page"
 import content from "../../test-data/medical.content.json"
 
@@ -81,6 +81,42 @@ export class FooterSection extends BasePage {
         await expect.soft(this.txtCopyRight, `Legal Footer - Copyright text should be displayed.`).toBeVisible();
         await expect.soft(this.txtCopyRight, `Legal Footer - Copyright text should have text '© 2026 Blue Cross Blue Shield Association. All rights reserved.'.`).toHaveText(content.footer.copyright);
 
+    }
+
+    async footerTextLinks(): Promise<{ text: string; href: string }[]> {
+        const links = await this.page.locator('li.footer-link a').evaluateAll(anchors =>
+            anchors.map(a => ({ text: (a.textContent ?? '').replace(/\s+/g, ' ').trim(), href: (a as HTMLAnchorElement).href })));
+        return links.filter(l => l.text && l.href);
+    }
+
+    async assertDeepLinks() {
+        const links = await this.footerTextLinks();
+        expect(links.length, 'The footer should have text links.').toBeGreaterThan(0);
+
+        for (const link of links) {
+            const url = new URL(link.href);
+            const internal = url.hostname === 'fepblue.org' || url.hostname.endsWith('.fepblue.org');
+            if (!internal) continue;
+
+            await test.step(`${link.text} -> ${link.href}`, async () => {
+                const anchor = this.page.locator('li.footer-link a').filter({ hasText: link.text }).first();
+                const [popup] = await Promise.all([
+                    this.page.context().waitForEvent('page'),
+                    anchor.click(),
+                ]);
+                await popup.waitForLoadState('domcontentloaded');
+
+                expect.soft(new URL(popup.url()).pathname.replace(/\/$/, ''), `${link.text} should open ${url.pathname}.`).toBe(url.pathname.replace(/\/$/, ''));
+                expect.soft(new URL(popup.url()).hostname, `${link.text} should stay on fepblue.org.`).toMatch(/(^|\.)fepblue\.org$/);
+                expect.soft(await popup.title(), `${link.text} page should have a title.`).not.toBe('');
+                expect.soft(await popup.title(), `${link.text} should not land on an error page.`).not.toMatch(/404|not found|error/i);
+
+                const response = await this.page.request.get(link.href);
+                expect.soft(response.status(), `${link.text} (${link.href}) should respond without an error.`).toBeLessThan(400);
+
+                await popup.close();
+            });
+        }
     }
 
     async assertSocialMediaLinks(){

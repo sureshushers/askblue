@@ -9,6 +9,10 @@ test('Welcome Page Certification',{tag:'@WelcomePage'},async ({welcomePage, foot
   
 });
 
+test('Footer - deep links open the right fepblue.org pages', {tag: '@FooterLinks'}, async ({ welcomePage, footerSection }) => {
+  await footerSection.assertDeepLinks();
+});
+
 test('Intro Page - Current Member Certification', {tag: '@IntroPage-Member'}, async({ navigateAsMember, introPage, footerSection})=>{
 
  

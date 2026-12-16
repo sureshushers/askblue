@@ -1,0 +1,179 @@
+{
+  "heading": "Have a qualifying life event?",
+  "contactText": "Call the OPM Retirement Information Center at",
+  "contactPhone": "tel:18887676738",
+  "contactEmail": "mailto:retire@opm.gov",
+  "cases": [
+    {
+      "name": "FEHB employed - Department of Defense",
+      "program": "fehb",
+      "status": "employed",
+      "agency": "Department of Defense",
+      "sentence": "As a federal employee of the Department of Defense, use the following enrollment code for your recommended plan to enroll.",
+      "linkName": "Enroll Through Your Agency",
+      "href": "https://www.opm.gov/healthcare-insurance/healthcare/plan-information/department-of-defense-employees/"
+    },
+    {
+      "name": "FEHB employed - Department of Energy",
+      "program": "fehb",
+      "status": "employed",
+      "agency": "Department of Energy",
+      "sentence": "As a federal employee of the Department of Energy, use the following enrollment code for your recommended plan to enroll.",
+      "linkName": "Enroll Through Your Agency",
+      "href": "https://www.opm.gov/healthcare-insurance/healthcare/plan-information/doe-automated-systems"
+    },
+    {
+      "name": "FEHB employed - Department of Veterans Affairs",
+      "program": "fehb",
+      "status": "employed",
+      "agency": "Department of Veterans Affairs",
+      "sentence": "As a federal employee of the Department of Veterans Affairs, use the following enrollment code for your recommended plan to enroll.",
+      "linkName": "Enroll Through Your Agency",
+      "href": "https://www.opm.gov/healthcare-insurance/healthcare/plan-information/enroll-using-mypay/"
+    },
+    {
+      "name": "FEHB employed - Department of Homeland Security",
+      "program": "fehb",
+      "status": "employed",
+      "agency": "Department of Homeland Security",
+      "sentence": "As a federal employee of the Department of Homeland Security, use the following enrollment code for your recommended plan to enroll.",
+      "linkName": "Enroll Through Your Agency",
+      "href": "https://www.opm.gov/healthcare-insurance/healthcare/plan-information/national-finance-center-employee-personal/"
+    },
+    {
+      "name": "FEHB employed - Department of Commerce",
+      "program": "fehb",
+      "status": "employed",
+      "agency": "Department of Commerce",
+      "sentence": "As a federal employee of the Department of Commerce, use the following enrollment code for your recommended plan to enroll.",
+      "linkName": "Enroll Through Your Agency",
+      "href": "https://www.opm.gov/healthcare-insurance/healthcare/plan-information/national-finance-center-employee-personal/"
+    },
+    {
+      "name": "FEHB employed - Environmental Protection Agency",
+      "program": "fehb",
+      "status": "employed",
+      "agency": "Environmental Protection Agency",
+      "sentence": "As a federal employee of the Environmental Protection Agency, use the following enrollment code for your recommended plan to enroll.",
+      "linkName": "Enroll Through Your Agency",
+      "href": "https://www.employeeexpress.gov/"
+    },
+    {
+      "name": "FEHB employed - Health and Human Services",
+      "program": "fehb",
+      "status": "employed",
+      "agency": "Health and Human Services",
+      "sentence": "As a federal employee of the Health and Human Services, use the following enrollment code for your recommended plan to enroll.",
+      "linkName": "Enroll Through Your Agency",
+      "href": "https://www.opm.gov/healthcare-insurance/healthcare/plan-information/enroll-using-mypay/"
+    },
+    {
+      "name": "FEHB employed - Other",
+      "program": "fehb",
+      "status": "employed",
+      "agency": "Other",
+      "sentence": "As a federal employee",
+      "linkName": "Find Out How To Enroll",
+      "href": "https://www.fepblue.org/open-season/how-to-enroll"
+    },
+    {
+      "name": "FEHB employed - I'm Not Sure",
+      "program": "fehb",
+      "status": "employed",
+      "agency": "I'm Not Sure",
+      "sentence": "As a federal employee",
+      "linkName": "Find Out How To Enroll",
+      "href": "https://www.fepblue.org/open-season/how-to-enroll"
+    },
+    {
+      "name": "FEHB retired - Department of Defense",
+      "program": "fehb",
+      "status": "retired",
+      "agency": "Department of Defense",
+      "sentence": "As a retired federal employee of the Department of Defense, use the following enrollment code for your recommended plan to enroll.",
+      "contact": true
+    },
+    {
+      "name": "FEHB retired - Department of Energy",
+      "program": "fehb",
+      "status": "retired",
+      "agency": "Department of Energy",
+      "sentence": "As a retired federal employee of the Department of Energy, use the following enrollment code for your recommended plan to enroll.",
+      "contact": true
+    },
+    {
+      "name": "FEHB retired - Department of Veterans Affairs",
+      "program": "fehb",
+      "status": "retired",
+      "agency": "Department of Veterans Affairs",
+      "sentence": "As a retired federal employee of the Department of Veterans Affairs, use the following enrollment code for your recommended plan to enroll.",
+      "contact": true
+    },
+    {
+      "name": "FEHB retired - Department of Homeland Security",
+      "program": "fehb",
+      "status": "retired",
+      "agency": "Department of Homeland Security",
+      "sentence": "As a retired federal employee of the Department of Homeland Security, use the following enrollment code for your recommended plan to enroll.",
+      "contact": true
+    },
+    {
+      "name": "FEHB retired - Department of Commerce",
+      "program": "fehb",
+      "status": "retired",
+      "agency": "Department of Commerce",
+      "sentence": "As a retired federal employee of the Department of Commerce, use the following enrollment code for your recommended plan to enroll.",
+      "contact": true
+    },
+    {
+      "name": "FEHB retired - Environmental Protection Agency",
+      "program": "fehb",
+      "status": "retired",
+      "agency": "Environmental Protection Agency",
+      "sentence": "As a retired federal employee of the Environmental Protection Agency, use the following enrollment code for your recommended plan to enroll.",
+      "contact": true
+    },
+    {
+      "name": "FEHB retired - Health and Human Services",
+      "program": "fehb",
+      "status": "retired",
+      "agency": "Health and Human Services",
+      "sentence": "As a retired federal employee of the Health and Human Services, use the following enrollment code for your recommended plan to enroll.",
+      "contact": true
+    },
+    {
+      "name": "FEHB retired - Other",
+      "program": "fehb",
+      "status": "retired",
+      "agency": "Other",
+      "sentence": "As a retired federal employee, use the following enrollment code for your recommended plan to enroll.",
+      "contact": true
+    },
+    {
+      "name": "FEHB retired - I'm Not Sure",
+      "program": "fehb",
+      "status": "retired",
+      "agency": "I'm Not Sure",
+      "sentence": "As a retired federal employee, use the following enrollment code for your recommended plan to enroll.",
+      "contact": true
+    },
+    {
+      "name": "PSHB employed",
+      "program": "pshb",
+      "status": "employed",
+      "agency": null,
+      "sentence": "As a USPS employee of the U.S. Postal Service, use the following enrollment code for your recommended plan to enroll using OPM's postal enrollment system.",
+      "linkName": "Enroll Through Your Agency",
+      "href": "https://health-benefits.opm.gov/PSHB/"
+    },
+    {
+      "name": "PSHB retired",
+      "program": "pshb",
+      "status": "retired",
+      "agency": null,
+      "sentence": "As a retired USPS employee of the U.S. Postal Service, use the following enrollment code for your recommended plan to enroll using OPM's postal enrollment system.",
+      "linkName": "Enroll Through Your Agency",
+      "href": "https://health-benefits.opm.gov/PSHB/"
+    }
+  ]
+}
