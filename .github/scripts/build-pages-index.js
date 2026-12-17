@@ -968,7 +968,7 @@ ${siteHistorySections}
 
   function navButton(s) {
     var b = el('button', 'tab-btn' + (site === s[0] ? ' active' : ''), s[1]);
-    if (s[0] && !isWizard(s[0]) && catalog.length) b.appendChild(el('span', 'tab-count', String(catalog.filter(function (t) { return t.plan === s[0]; }).length)));
+    if (s[0] && s[0] !== 'admin' && !isWizard(s[0]) && catalog.length) b.appendChild(el('span', 'tab-count', String(catalog.filter(function (t) { return t.plan === s[0]; }).length)));
     if (site === s[0]) b.setAttribute('aria-current', 'page');
     b.addEventListener('click', function () {
       site = s[0];
