@@ -164,7 +164,7 @@
     } else if (cur === 2) {
       var mc = w.migrationConfirmed, chk = S.check[plan];
       var connRow = '<div class="check ' + (chk ? (chk.ok ? 'done' : 'bad') : '') + '"><div class="l"><div class="ring">' + (chk && chk.ok ? '✓' : '') + '</div><div><div style="font-size:15px;font-weight:600">AWS site responds at the Environment URL</div><div class="muted" style="font-size:13px">' +
-        (chk ? (chk.ok ? 'Reachable · ' + esc(chk.host) + ' · HTTP ' + chk.httpStatus : 'Not reachable · ' + esc(chk.error || ('HTTP ' + chk.httpStatus))) : (aws ? 'Not checked · ' + esc(aws) + ' · URL is set under Admin' : 'Not checked · no AWS URL set under Admin')) +
+        (chk ? (chk.ok ? 'Reachable · ' + esc(chk.host) + ' · HTTP ' + chk.httpStatus + (chk.certWarning ? '. Certificate not verified on this computer (' + esc(chk.certWarning) + '): usual behind a company proxy, otherwise ask infra to check the certificate chain.' : '') : 'Not reachable · ' + esc(chk.error || ('HTTP ' + chk.httpStatus))) : (aws ? 'Not checked · ' + esc(aws) + ' · URL is set under Admin' : 'Not checked · no AWS URL set under Admin')) +
         '</div></div></div><button type="button" class="btn sm" data-act="check"' + (aws && !S.busy ? '' : ' disabled') + '>Check connection</button></div>';
       body = '<div class="row" style="align-items:flex-start"><section class="card main"><div><h2>Step 2 · Migrate to AWS</h2>' +
         '<p class="muted" style="margin-top:8px;line-height:1.55">The migration happens outside this tool. Close this page and come back after cutover. The baseline stays saved.</p></div>' +

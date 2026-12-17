@@ -839,6 +839,7 @@ ${siteHistorySections}
               if (b.error && b.httpStatus === undefined) { res.className = 'text-xs text-bad'; res.textContent = b.error; return; }
               res.className = 'text-xs ' + (b.ok ? 'text-ok' : 'text-bad');
               res.textContent = b.ok ? 'Reachable (HTTP ' + b.httpStatus + ', ' + b.host + ')' : (b.httpStatus ? 'HTTP ' + b.httpStatus : 'Unreachable: ' + b.error);
+              if (b.certWarning) res.textContent += '. Certificate not verified on this computer (' + b.certWarning + '): usual behind a company proxy, otherwise ask infra to check the certificate chain.';
             })
             .catch(function () { res.className = 'text-xs text-bad'; res.textContent = 'Check failed'; });
         });

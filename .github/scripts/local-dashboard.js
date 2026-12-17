@@ -2,6 +2,7 @@
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
+const tls = require('tls');
 const { spawn, spawnSync, execSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -202,14 +203,42 @@ function saveEnvs(body) {
     return { status: 200, body: allEnvs() };
 }
 
+// Errors that only say this computer's Node does not know who issued the certificate, as happens behind a
+// company proxy such as Zscaler. The tests ignore certificate errors, so the check reports these as a warning.
+const UNTRUSTED_ISSUER = ['UNABLE_TO_GET_ISSUER_CERT_LOCALLY', 'UNABLE_TO_GET_ISSUER_CERT', 'UNABLE_TO_VERIFY_LEAF_SIGNATURE', 'SELF_SIGNED_CERT_IN_CHAIN'];
+
+// GET without rejecting an unknown issuer. A wrong host name or an expired certificate still fails.
+function getUnverified(url, hops = 0) {
+    return new Promise((resolve, reject) => {
+        const u = new URL(url), secure = u.protocol === 'https:';
+        const req = require(secure ? 'https' : 'http').get(u, { agent: false, rejectUnauthorized: false, signal: AbortSignal.timeout(10000) }, (res) => {
+            const fail = (code) => reject(Object.assign(new Error(code), { cause: { code } }));
+            const problem = secure && res.socket.authorizationError;
+            if (problem) {
+                const cert = res.socket.getPeerCertificate();
+                if (!UNTRUSTED_ISSUER.includes(String(problem))) fail(String(problem));
+                else if (tls.checkServerIdentity(u.hostname, cert)) fail('ERR_TLS_CERT_ALTNAME_INVALID');
+                else if (Date.parse(cert.valid_to) < Date.now()) fail('CERT_HAS_EXPIRED');
+            }
+            res.destroy();
+            if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && hops < 10) return resolve(getUnverified(new URL(res.headers.location, u).href, hops + 1));
+            resolve({ status: res.statusCode, ok: res.statusCode >= 200 && res.statusCode < 300, url: u.href });
+        });
+        req.on('error', reject);
+    });
+}
+
 async function checkUrl(value) {
     const r = cleanUrl(value);
     if (r.error || !r.url) return { status: 400, body: { error: r.error || 'Enter a URL first.' } };
+    const code = (err) => String((err && err.cause && err.cause.code) || (err && err.code) || (err && err.name) || err).slice(0, 80);
+    const answer = (res, certWarning) => ({ status: 200, body: { ok: res.ok, httpStatus: res.status, host: new URL(res.url).host, certWarning } });
     try {
-        const res = await fetch(r.url, { redirect: 'follow', signal: AbortSignal.timeout(10000) });
-        return { status: 200, body: { ok: res.ok, httpStatus: res.status, host: new URL(res.url).host } };
+        return answer(await fetch(r.url, { redirect: 'follow', signal: AbortSignal.timeout(10000) }));
     } catch (err) {
-        return { status: 200, body: { ok: false, error: String((err && err.cause && err.cause.code) || (err && err.name) || err).slice(0, 80) } };
+        if (!UNTRUSTED_ISSUER.includes(code(err))) return { status: 200, body: { ok: false, error: code(err) } };
+        try { return answer(await getUnverified(r.url), code(err)); }
+        catch (again) { return { status: 200, body: { ok: false, error: code(again) } }; }
     }
 }
 
