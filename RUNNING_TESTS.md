@@ -264,14 +264,16 @@ Each `baseline-<site>` project also runs that tool's `tests/<site>/logic.spec.ts
 environment you choose, so post validation checks that AWS recommends the same plans as On-Prem. They take no screenshots,
 but capture runs include them too, so before and after migration run the same tests.
 
-### Phone view in the baseline projects
+### Desktop and mobile in the baseline projects
 
-Each tool also has a `baseline-<site>-phone` project: the same tests at 390×844 with touch. Run both together
-(the dashboard does) so they share one capture, with the phone screenshots under `phone/`, and one comparison.
-A run of only one size does not count towards a sign-off. From the command line:
+Each tool also has a `baseline-<site>-phone` project: the same tests at phone size with touch. The size is chosen under **Admin** from Chrome's
+device list (390×844 by default); a validation always uses the size its capture was taken at. In the dashboard,
+**AWS Migration Tests** has a **Desktop** and a **Mobile** page. Each has its own captures, comparisons,
+"migration complete" mark, sign-off, run history and PDF. From the command line, run one size at a time:
 
 ```
-npx playwright test --project=baseline-medical --project=baseline-medical-phone
+npx playwright test --project=baseline-medical          # desktop
+npx playwright test --project=baseline-medical-phone    # mobile
 ```
 
 ### Failures that do not count

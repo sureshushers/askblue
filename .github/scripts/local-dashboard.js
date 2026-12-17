@@ -63,30 +63,30 @@ function playwrightArgs({ project, testFilter, location, title, device, env, upd
     const args = [PLAYWRIGHT_CLI, 'test', `--reporter=${project && project.startsWith('baseline-') ? './utils/baseline-db-reporter.js,' : ''}list,html,json,./utils/collapse-steps-reporter.js`];
     if (project) {
         if (!PROJECTS.includes(project)) return { error: `project must be one of ${PROJECTS.join(', ')}.` };
-        // Each migration tool has a desktop and a phone project; both run unless one size is asked for.
+        // Each migration tool has a desktop and a phone project, run separately.
         if (device !== undefined && !['desktop', 'phone'].includes(device)) return { error: 'device must be desktop or phone.' };
         if (!project.startsWith('baseline-')) args.push(`--project=${project}`);
         else {
-            if (device !== 'phone') args.push(`--project=${project}`);
-            if (device !== 'desktop') args.push(`--project=${project}-phone`);
+            args.push(`--project=${project}${device === 'phone' ? '-phone' : ''}`);
         }
     } else {
         REGRESSION_PROJECTS.forEach((p) => args.push(`--project=${p}`));
     }
     const baseline = !!project && project.startsWith('baseline-');
+    const size = device || 'desktop';
     if (!STAGES.includes(stage)) return { error: `stage must be one of ${STAGES.join(', ')}.` };
     if (baseline) {
         const site = project.slice('baseline-'.length), which = env === 'aws' ? 'aws' : 'onprem';
         if (!process.env[`PLAYWRIGHT_${site.toUpperCase()}_BASE_URL`] && !readEnvs(stage)[site][which]) return { error: `No ${STAGE_NAMES[stage]} ${which === 'aws' ? 'AWS' : 'On-Prem'} URL is configured for ${site}. Add it under Environment URLs first.` };
     }
     if (env !== undefined && !BASELINE_ENVS.includes(env)) return { error: `env must be one of ${BASELINE_ENVS.join(', ')}.` };
-    if (wizard === true && baseline && !updateSnapshots && env === 'aws' && !wizardGateOpen(project.slice('baseline-'.length), stage)) return { error: `Mark the ${project.slice('baseline-'.length)} ${STAGE_NAMES[stage]} migration complete under AWS Migration Tests before running post validation.` };
-    if (wizard === true && baseline && !updateSnapshots && env === 'aws' && prodLocked(project.slice('baseline-'.length), stage)) return { error: 'Production validation is locked until staging is signed off. Sign off staging, or record an override.' };
+    if (wizard === true && baseline && !updateSnapshots && env === 'aws' && !wizardGateOpen(project.slice('baseline-'.length), stage, size)) return { error: `Mark the ${project.slice('baseline-'.length)} ${STAGE_NAMES[stage]} migration complete under AWS Migration Tests before running post validation.` };
+    if (wizard === true && baseline && !updateSnapshots && env === 'aws' && prodLocked(project.slice('baseline-'.length), stage, size)) return { error: 'Production validation is locked until staging is signed off. Sign off staging, or record an override.' };
     if (baseline && !updateSnapshots) {
         const site = project.slice('baseline-'.length);
-        const found = bdb.withDb(ROOT, (d) => (capture ? bdb.getCapture(d, site, capture) : bdb.latestCapture(d, site, 'onprem', stage)));
+        const found = bdb.withDb(ROOT, (d) => (capture ? bdb.getCapture(d, site, capture) : bdb.latestCapture(d, site, 'onprem', stage, size)));
         if (capture && !bdb.FOLDER_PATTERN.test(capture)) return { error: 'capture must look like 20261215-103000.' };
-        if (!found || found.stage !== stage) return { error: capture ? `There is no ${STAGE_NAMES[stage]} ${site} capture "${capture}".` : `No ${STAGE_NAMES[stage]} baseline has been captured for ${site} yet. Capture it first in step 1 of AWS Migration Tests.` };
+        if (!found || found.stage !== stage || found.device !== size) return { error: capture ? `There is no ${STAGE_NAMES[stage]} ${site} capture "${capture}".` : `No ${STAGE_NAMES[stage]} baseline has been captured for ${site} yet. Capture it first in step 1 of AWS Migration Tests.` };
     }
     if (baseline && updateSnapshots && !(typeof label === 'string' && label.trim())) return { error: 'Give the baseline run a name.' };
     if (label !== undefined && (typeof label !== 'string' || label.length > bdb.MAX_LABEL || /[\r\n]/.test(label))) return { error: `label must be a single line of at most ${bdb.MAX_LABEL} characters.` };
@@ -111,8 +111,7 @@ function playwrightArgs({ project, testFilter, location, title, device, env, upd
     if (headed) args.push('--headed', '--workers=1');
     else if (baseline && stage === 'prod') args.push('--workers=1'); // keep the load on the live site low
     else if (readSettings().workers) args.push(`--workers=${readSettings().workers}`);
-    else if (baseline) args.push('--workers=4'); // desktop and phone together would otherwise run up to 8
-    const full = baseline && !updateSnapshots && !testFilter && !location && !title && !device;
+    const full = baseline && !updateSnapshots && !testFilter && !location && !title;
     return { args, baselineEnv: baseline ? (env || 'onprem') : undefined, stage: baseline ? stage : undefined, full };
 }
 
@@ -120,15 +119,22 @@ const SETTINGS_FILE = path.join(SITE, 'settings.json');
 const MAX_WORKERS = 16;
 const cpuCount = require('os').cpus().length;
 
+// Phone sizes from the list in Chrome's device toolbar. All are narrow enough to get the phone layout.
+const MOBILE_SCREENS = [
+    ['375x667', 'iPhone SE'], ['414x896', 'iPhone XR'], ['390x844', 'iPhone 12 Pro'], ['430x932', 'iPhone 14 Pro Max'],
+    ['412x915', 'Pixel 7'], ['360x740', 'Samsung Galaxy S8+'],
+];
+
 function readSettings() {
     let saved = {};
     try { saved = JSON.parse(fs.readFileSync(SETTINGS_FILE, 'utf8')); } catch { }
     const w = Number(saved.workers);
-    return { workers: Number.isInteger(w) && w >= 1 && w <= MAX_WORKERS ? w : null, showBrowser: saved.showBrowser === true };
+    const mobileScreen = MOBILE_SCREENS.some(([id]) => id === saved.mobileScreen) ? saved.mobileScreen : bdb.DEFAULT_MOBILE_SCREEN;
+    return { workers: Number.isInteger(w) && w >= 1 && w <= MAX_WORKERS ? w : null, showBrowser: saved.showBrowser === true, mobileScreen };
 }
 
 function settingsView() {
-    return { ...readSettings(), cpus: cpuCount, defaultWorkers: Math.max(1, Math.floor(cpuCount / 2)) };
+    return { ...readSettings(), screens: MOBILE_SCREENS, cpus: cpuCount, defaultWorkers: Math.max(1, Math.floor(cpuCount / 2)) };
 }
 
 function saveSettings(body) {
@@ -137,8 +143,10 @@ function saveSettings(body) {
     if (workers !== null && (!Number.isInteger(workers) || workers < 1 || workers > MAX_WORKERS)) return { status: 400, body: { error: `Workers must be a whole number from 1 to ${MAX_WORKERS}, or blank for the default.` } };
     if (body.showBrowser !== undefined && typeof body.showBrowser !== 'boolean') return { status: 400, body: { error: 'showBrowser must be true or false.' } };
     const showBrowser = body.showBrowser === undefined ? readSettings().showBrowser : body.showBrowser;
+    const mobileScreen = body.mobileScreen === undefined ? readSettings().mobileScreen : body.mobileScreen;
+    if (!MOBILE_SCREENS.some(([id]) => id === mobileScreen)) return { status: 400, body: { error: 'Choose a mobile screen size from the list.' } };
     fs.mkdirSync(SITE, { recursive: true });
-    fs.writeFileSync(SETTINGS_FILE, JSON.stringify({ workers, showBrowser }, null, 2) + '\n');
+    fs.writeFileSync(SETTINGS_FILE, JSON.stringify({ workers, showBrowser, mobileScreen }, null, 2) + '\n');
     return { status: 200, body: settingsView() };
 }
 
@@ -231,18 +239,22 @@ function withWizardDb(fn) {
     return bdb.withDb(ROOT, (d) => {
         d.exec(WIZARD_SCHEMA);
         bdb.addColumn(d, 'migrations', 'stage', "TEXT NOT NULL DEFAULT 'prod'");
+        bdb.addColumn(d, 'migrations', 'device', "TEXT NOT NULL DEFAULT 'desktop'");
+        bdb.addColumn(d, 'overrides', 'device', "TEXT NOT NULL DEFAULT 'desktop'");
         return fn(d);
     });
 }
 
-function readWizardState(stage) {
+const DEVICES = ['desktop', 'phone'];
+
+function readWizardState(stage, device = 'desktop') {
     const out = {};
     for (const s of REGRESSION_PROJECTS) out[s] = { migrationConfirmed: null, signOff: null, override: null };
     withWizardDb((d) => {
         for (const s of REGRESSION_PROJECTS) {
-            const o = d.prepare('SELECT * FROM overrides WHERE site = ? ORDER BY id DESC LIMIT 1').get(s);
+            const o = d.prepare('SELECT * FROM overrides WHERE site = ? AND device = ? ORDER BY id DESC LIMIT 1').get(s, device);
             if (o && stage === 'prod') out[s].override = { at: o.created_at, by: o.created_by, reason: o.reason };
-            const r = d.prepare('SELECT * FROM migrations WHERE site = ? AND stage = ? ORDER BY id DESC LIMIT 1').get(s, stage);
+            const r = d.prepare('SELECT * FROM migrations WHERE site = ? AND stage = ? AND device = ? ORDER BY id DESC LIMIT 1').get(s, stage, device);
             if (!r) continue;
             out[s].migrationConfirmed = { at: r.confirmed_at, by: r.confirmed_by };
             if (r.signed_off_at) out[s].signOff = { at: r.signed_off_at, by: r.signed_off_by, notes: r.notes || '', runId: r.run_dir, captureId: r.capture_folder };
@@ -252,29 +264,30 @@ function readWizardState(stage) {
 }
 
 // Production validation and sign-off wait for the staging sign-off, unless someone has recorded why not.
-function prodLocked(site, stage) {
-    return stage === 'prod' && !readWizardState('staging')[site].signOff && !readWizardState('prod')[site].override;
+function prodLocked(site, stage, device = 'desktop') {
+    return stage === 'prod' && !readWizardState('staging', device)[site].signOff && !readWizardState('prod', device)[site].override;
 }
 
-function lastValidationRun(site, stage) {
+function lastValidationRun(site, stage, device = 'desktop') {
     const root = path.join(SITE, 'runs');
     if (!fs.existsSync(root)) return null;
     const dirs = fs.readdirSync(root).filter((d) => /^\d+-\d{8}-\d{6}$/.test(d)).sort((a, b) => parseInt(b, 10) - parseInt(a, 10));
     for (const dir of dirs) {
         try {
             const meta = JSON.parse(fs.readFileSync(path.join(root, dir, 'meta.json'), 'utf8'));
-            if (meta.runType === 'post-validation' && (meta.stage || 'prod') === stage && meta.full && meta.projects && meta.projects[`baseline-${site}`]) return { dir, timestamp: meta.timestamp, status: meta.status, name: meta.name || '' };
+            if (meta.runType === 'post-validation' && (meta.stage || 'prod') === stage && (meta.device || 'desktop') === device && meta.full && meta.projects && meta.projects[`baseline-${site}`]) return { dir, timestamp: meta.timestamp, status: meta.status, name: meta.name || '' };
         } catch { }
     }
     return null;
 }
 
-function latestAwsComparison(site, stage, allScreens) {
+function latestAwsComparison(site, stage, device = 'desktop', allScreens) {
     return bdb.withDb(ROOT, (d) => {
-        const row = bdb.listComparisons(d, site).find((c) => c.environment === 'aws' && c.stage === stage && c.full_run && c.status !== 'running');
+        const row = bdb.listComparisons(d, site).find((c) => c.environment === 'aws' && c.stage === stage && c.device === device && c.full_run && c.status !== 'running');
         if (!row) return null;
-        const cap = row.baseline_capture_id ? d.prepare('SELECT folder, label, captured_at, shot_count FROM captures WHERE id = ?').get(row.baseline_capture_id) : null;
-        const stored = bdb.comparisonResults(d, row.id);
+        const cap = row.baseline_capture_id ? d.prepare('SELECT folder, label, captured_at, shot_count, screen FROM captures WHERE id = ?').get(row.baseline_capture_id) : null;
+        // A run made before the sizes were split holds both, so keep only this size's part.
+        const stored = bdb.comparisonResults(d, row.id).filter((r) => r.device === device);
         const url = (i) => '/baselines/' + i.rel_path.replace(/\\/g, '/');
         const results = stored.map((r) => {
             const failed = bdb.isFailure(r.status);
@@ -289,23 +302,25 @@ function latestAwsComparison(site, stage, allScreens) {
         for (const i of d.prepare('SELECT name, rel_path FROM comparison_images WHERE comparison_id = ? ORDER BY rowid').all(row.id)) {
             const rel = i.rel_path.replace(/\\/g, '/'); // saved with backslashes on Windows
             const m = (allScreens ? /^(.+)-side-by-side-(expected|actual|diff)\.png$/ : /^((?:phone-)?summary-.+)-side-by-side-(expected|actual|diff)\.png$/).exec(i.name);
-            if (!m || !/^comparisons\/[A-Za-z0-9_.\/-]+\.png$/.test(rel) || rel.includes('..')) continue;
+            if (!m || i.name.startsWith('phone-') !== (device === 'phone') || !/^comparisons\/[A-Za-z0-9_.\/-]+\.png$/.test(rel) || rel.includes('..')) continue;
             (shots[m[1]] = shots[m[1]] || { name: m[1] })[m[2]] = '/baselines/' + rel;
             if (allScreens) shots[m[1]].order = parseInt(path.basename(rel), 10) || 0;
         }
         const screens = Object.values(shots).filter((x) => x.expected && x.actual);
-        return { folder: row.folder, comparedAt: row.compared_at, total: row.total, passed: row.passed, failed: row.failed, skipped: row.skipped, status: row.status, capture: cap ? { ...cap } : null, results, screens };
+        const failedCount = results.filter((r) => r.failed).length;
+        const skipped = results.filter((r) => r.status === 'skipped').length;
+        return { folder: row.folder, comparedAt: row.compared_at, total: results.length, passed: results.length - failedCount - skipped, failed: failedCount, skipped, status: failedCount ? 'failed' : 'passed', capture: cap ? { ...cap } : null, results, screens };
     }, null);
 }
 
 const REPORT_GROUPS = ['@Baseline', '@HeaderFooter', '@Images', '@Summary', '@Links', '@Eligibility', '@RetiredMedicare', '@RecommendationFlow'];
 
-function buildReportData(site, stage) {
-    const cmp = latestAwsComparison(site, stage, true);
+function buildReportData(site, stage, device = 'desktop') {
+    const cmp = latestAwsComparison(site, stage, device, true);
     if (!cmp) return null;
     let catalog = [];
     try { catalog = JSON.parse(fs.readFileSync(path.join(SITE, 'test-catalog.json'), 'utf8')); } catch { }
-    const tests = catalog.filter((t) => t.plan === `baseline-${site}`);
+    const tests = catalog.filter((t) => t.plan === `baseline-${site}` && t.device === device);
     const byTitle = {};
     const testId = (t) => `${t.device || 'desktop'}|${t.title}`;
     cmp.results.forEach((r) => { byTitle[testId(r)] = r; });
@@ -327,12 +342,12 @@ function buildReportData(site, stage) {
         }
         if (entry.expected && entry.actual) screens.push(entry);
     }
-    const w = wizardView(stage)[site];
-    return { site, stage, override: w.override, cmp, overall: count(tests), groups, failures: cmp.results.filter((r) => r.failed).map((r) => (r.device === 'phone' ? { ...r, title: `Phone · ${r.title}` } : r)), screens, run: lastValidationRun(site, stage), migration: w.migrationConfirmed, signOff: w.signOff, urls: { onprem: w.onprem, aws: w.aws }, generatedAt: new Date().toISOString() };
+    const w = wizardView(stage, device)[site];
+    return { site, stage, device, override: w.override, cmp, overall: count(tests), groups, failures: cmp.results.filter((r) => r.failed), screens, run: lastValidationRun(site, stage, device), migration: w.migrationConfirmed, signOff: w.signOff, urls: { onprem: w.onprem, aws: w.aws }, generatedAt: new Date().toISOString() };
 }
 
-async function wizardReportPdf(site, stage) {
-    const data = buildReportData(site, stage);
+async function wizardReportPdf(site, stage, device) {
+    const data = buildReportData(site, stage, device);
     if (!data) return { status: 404, body: { error: 'There is no completed AWS post validation for this plan finder yet.' } };
     const { chromium } = require(path.join(ROOT, 'node_modules', 'playwright-core'));
     const browser = await chromium.launch({ channel: 'chrome' });
@@ -344,17 +359,17 @@ async function wizardReportPdf(site, stage) {
     } finally { await browser.close(); }
 }
 
-function wizardGateOpen(site, stage) {
-    const s = readWizardState(stage)[site];
+function wizardGateOpen(site, stage, device) {
+    const s = readWizardState(stage, device)[site];
     return !!(s && s.migrationConfirmed);
 }
 
-function wizardView(stage) {
-    const state = readWizardState(stage), envs = readEnvs(stage);
+function wizardView(stage, device = 'desktop') {
+    const state = readWizardState(stage, device), envs = readEnvs(stage);
     const out = {};
     for (const s of REGRESSION_PROJECTS) {
         const { onprem, aws } = envs[s];
-        out[s] = { ...state[s], locked: prodLocked(s, stage), lastValidationRun: lastValidationRun(s, stage), aws, onprem, sameUrl: !!aws && cleanUrl(aws).url === cleanUrl(onprem).url };
+        out[s] = { ...state[s], locked: prodLocked(s, stage, device), lastValidationRun: lastValidationRun(s, stage, device), aws, onprem, sameUrl: !!aws && cleanUrl(aws).url === cleanUrl(onprem).url };
     }
     return out;
 }
@@ -364,8 +379,10 @@ function ignoreFailure(body) {
     const site = body && body.site, stage = (body && body.stage) || 'prod';
     if (!REGRESSION_PROJECTS.includes(site)) return { status: 400, body: { error: 'site must be medical, dental or vision.' } };
     if (!STAGES.includes(stage)) return { status: 400, body: { error: 'stage must be staging or prod.' } };
-    if (readWizardState(stage)[site].signOff) return { status: 409, body: { error: 'Already signed off. Sign-offs are read-only.' } };
-    const cmp = latestAwsComparison(site, stage);
+    const device = body.device || 'desktop';
+    if (!DEVICES.includes(device)) return { status: 400, body: { error: 'device must be desktop or phone.' } };
+    if (readWizardState(stage, device)[site].signOff) return { status: 409, body: { error: 'Already signed off. Sign-offs are read-only.' } };
+    const cmp = latestAwsComparison(site, stage, device);
     const result = cmp && cmp.results.find((r) => r.id === body.resultId);
     if (!result || !result.failed) return { status: 409, body: { error: 'That failure is not part of the latest validation run. Reload the page.' } };
     if (body.undo === true) bdb.withDb(ROOT, (d) => bdb.unignoreResult(d, result.id));
@@ -384,31 +401,33 @@ function wizardAction(kind, body) {
     if (!STAGES.includes(stage)) return { status: 400, body: { error: 'stage must be staging or prod.' } };
     const by = typeof body.by === 'string' ? body.by.trim() : '';
     if (!by || by.length > 80 || /[\r\n]/.test(by)) return { status: 400, body: { error: 'Enter your name (one line, up to 80 characters).' } };
-    const done = () => ({ status: 200, body: wizardView(stage)[site] });
+    const device = body.device || 'desktop';
+    if (!DEVICES.includes(device)) return { status: 400, body: { error: 'device must be desktop or phone.' } };
+    const done = () => ({ status: 200, body: wizardView(stage, device)[site] });
     if (kind === 'override') {
         const reason = typeof body.reason === 'string' ? body.reason.trim() : '';
         if (stage !== 'prod') return { status: 400, body: { error: 'Only Production is locked.' } };
         if (!reason || reason.length > 500) return { status: 400, body: { error: 'Give a reason for the override (up to 500 characters).' } };
-        if (prodLocked(site, stage)) withWizardDb((d) => d.prepare('INSERT INTO overrides (site, reason, created_by, created_at) VALUES (?, ?, ?, ?)').run(site, reason, by, new Date().toISOString()));
+        if (prodLocked(site, stage, device)) withWizardDb((d) => d.prepare('INSERT INTO overrides (site, device, reason, created_by, created_at) VALUES (?, ?, ?, ?, ?)').run(site, device, reason, by, new Date().toISOString()));
         return done();
     }
-    const state = readWizardState(stage);
+    const state = readWizardState(stage, device);
     if (kind === 'migration') {
         if (state[site].signOff) return { status: 409, body: { error: 'This plan finder is already signed off.' } };
-        if (!state[site].migrationConfirmed) withWizardDb((d) => d.prepare('INSERT INTO migrations (site, stage, confirmed_at, confirmed_by) VALUES (?, ?, ?, ?)').run(site, stage, new Date().toISOString(), by));
+        if (!state[site].migrationConfirmed) withWizardDb((d) => d.prepare('INSERT INTO migrations (site, stage, device, confirmed_at, confirmed_by) VALUES (?, ?, ?, ?, ?)').run(site, stage, device, new Date().toISOString(), by));
         return done();
     }
     if (state[site].signOff) return { status: 409, body: { error: 'Already signed off. Sign-offs are read-only.' } };
-    if (prodLocked(site, stage)) return { status: 409, body: { error: 'Production sign-off is locked until staging is signed off, or an override is recorded.' } };
+    if (prodLocked(site, stage, device)) return { status: 409, body: { error: 'Production sign-off is locked until staging is signed off, or an override is recorded.' } };
     if (!state[site].migrationConfirmed) return { status: 409, body: { error: 'Mark the migration complete first.' } };
     if (body.reviewed !== true || body.plansMatch !== true) return { status: 400, body: { error: 'Tick both confirmations to sign off.' } };
     const notes = typeof body.notes === 'string' ? body.notes.trim() : '';
     if (notes.length > 2000) return { status: 400, body: { error: 'Notes must be at most 2000 characters.' } };
-    const run = lastValidationRun(site, stage);
-    const cmp = latestAwsComparison(site, stage);
+    const run = lastValidationRun(site, stage, device);
+    const cmp = latestAwsComparison(site, stage, device);
     if (!run || !cmp || !cmp.capture) return { status: 409, body: { error: 'Run post validation (all tests) for this plan finder before signing off.' } };
     if (cmp.comparedAt < state[site].migrationConfirmed.at) return { status: 409, body: { error: 'The latest AWS run is from before the migration was marked complete. Run post validation again.' } };
-    withWizardDb((d) => d.prepare('UPDATE migrations SET signed_off_at = ?, signed_off_by = ?, notes = ?, run_dir = ?, capture_folder = ? WHERE id = (SELECT MAX(id) FROM migrations WHERE site = ? AND stage = ?)').run(new Date().toISOString(), by, notes, run.dir, cmp.capture.folder, site, stage));
+    withWizardDb((d) => d.prepare('UPDATE migrations SET signed_off_at = ?, signed_off_by = ?, notes = ?, run_dir = ?, capture_folder = ? WHERE id = (SELECT MAX(id) FROM migrations WHERE site = ? AND stage = ? AND device = ?)').run(new Date().toISOString(), by, notes, run.dir, cmp.capture.folder, site, stage, device));
     return done();
 }
 
@@ -416,8 +435,8 @@ const sameMachine = (req) => /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(req.header
 
 function describeRun({ project, testFilter, location, title, device, env, updateSnapshots, headed, capture, label, stage = 'prod' }) {
     const what = title ? `"${title}"` : location || testFilter || (project ? `all ${project} tests` : 'full regression suite');
-    const base = (project && (title || location || testFilter) ? `${what} on ${project}` : what) + (device ? ` (${device})` : '');
-    return project && project.startsWith('baseline-') ? `${base} [${updateSnapshots ? `capture new baseline${label ? ` "${String(label).trim()}"` : ''}` : `compare to ${capture ? `capture ${capture}` : 'latest capture'}`}, ${STAGE_NAMES[stage]} ${env === 'aws' ? 'AWS' : 'On-Prem'}${headed ? ', browser visible' : ''}]` : base;
+    const base = (project && (title || location || testFilter) ? `${what} on ${project}` : what) ;
+    return project && project.startsWith('baseline-') ? `${base} [${updateSnapshots ? `capture new baseline${label ? ` "${String(label).trim()}"` : ''}` : `compare to ${capture ? `capture ${capture}` : 'latest capture'}`}, ${STAGE_NAMES[stage]} ${env === 'aws' ? 'AWS' : 'On-Prem'}${headed ? ', browser visible' : ''}, ${device === 'phone' ? 'Mobile' : 'Desktop'}]` : base;
 }
 
 function startRun(body) {
@@ -432,12 +451,12 @@ function startRun(body) {
     fs.rmSync(stats, { force: true });
 
     const { project, testFilter, location, title, device, env, updateSnapshots, headed, capture, label } = body;
-    current = { label: describeRun(body), params: { project, testFilter, location, title, device, env, updateSnapshots, headed, capture, stage }, startedAt: new Date().toISOString(), lastLine: 'Starting…', results: {} };
+    current = { label: describeRun(body), params: { project, testFilter, location, title, device: baselineEnv ? (device || 'desktop') : device, env, updateSnapshots, headed, capture, stage }, startedAt: new Date().toISOString(), lastLine: 'Starting…', results: {} };
     console.log(`\n▶ ${current.label}\n  playwright ${args.slice(1).join(' ')}`);
     const log = fs.createWriteStream(path.join(WORK, 'last-run.log'));
     const child = spawn(process.execPath, args, {
         cwd: ROOT,
-        env: { ...process.env, ...(baselineEnv ? { BASELINE_ENV: baselineEnv, BASELINE_STAGE: stage, BASELINE_FULL: full ? '1' : '', PW_BASELINE_PROJECTS: '1', BASELINE_MODE: updateSnapshots ? 'capture' : 'compare', BASELINE_CAPTURE: !updateSnapshots && capture ? capture : '', BASELINE_LABEL: updateSnapshots && label ? label.trim() : '' } : {}), PLAYWRIGHT_HTML_OUTPUT_DIR: report, PLAYWRIGHT_HTML_OPEN: 'never', PLAYWRIGHT_JSON_OUTPUT_NAME: stats, FORCE_COLOR: '0' },
+        env: { ...process.env, ...(baselineEnv ? { BASELINE_MOBILE_SCREEN: readSettings().mobileScreen, BASELINE_ENV: baselineEnv, BASELINE_STAGE: stage, BASELINE_FULL: full ? '1' : '', PW_BASELINE_PROJECTS: '1', BASELINE_MODE: updateSnapshots ? 'capture' : 'compare', BASELINE_CAPTURE: !updateSnapshots && capture ? capture : '', BASELINE_LABEL: updateSnapshots && label ? label.trim() : '' } : {}), PLAYWRIGHT_HTML_OUTPUT_DIR: report, PLAYWRIGHT_HTML_OPEN: 'never', PLAYWRIGHT_JSON_OUTPUT_NAME: stats, FORCE_COLOR: '0' },
     });
     activeChild = child;
     const onData = (chunk) => {
@@ -463,7 +482,7 @@ function startRun(body) {
         let captureRef = '';
         if (updateSnapshots && site) {
             try {
-                const made = bdb.withDb(ROOT, (d) => d.prepare('SELECT folder FROM captures WHERE site = ? AND captured_at >= ? ORDER BY captured_at DESC LIMIT 1').get(site, current.startedAt));
+                const made = bdb.withDb(ROOT, (d) => d.prepare('SELECT folder FROM captures WHERE site = ? AND device = ? AND captured_at >= ? ORDER BY captured_at DESC LIMIT 1').get(site, current.params.device || 'desktop', current.startedAt));
                 if (made) captureRef = `${site}/${made.folder}`;
             } catch { }
         }
@@ -506,7 +525,7 @@ function baselineApi(req, res) {
     const site = url.searchParams.get('site');
     if (site && !REGRESSION_PROJECTS.includes(site)) return json(res, 400, { error: 'site must be medical, dental or vision.' });
     try {
-        if (url.pathname === '/api/baseline/captures') return json(res, 200, bdb.withDb(ROOT, (d) => bdb.listCaptures(d, site || undefined).map(({ id, site: st, folder, environment, stage, label, captured_at, shot_count, commit_sha }) => ({ id, site: st, folder, environment, stage, label, captured_at, shot_count, commit_sha }))));
+        if (url.pathname === '/api/baseline/captures') return json(res, 200, bdb.withDb(ROOT, (d) => bdb.listCaptures(d, site || undefined).map(({ id, site: st, folder, environment, stage, label, captured_at, shot_count, commit_sha, device, screen }) => ({ id, site: st, folder, environment, stage, label, captured_at, shot_count, commit_sha, device, screen }))));
         if (url.pathname === '/api/baseline/comparisons') return json(res, 200, bdb.withDb(ROOT, (d) => bdb.listComparisons(d, site || undefined)));
     } catch (e) { return json(res, 500, { error: e.message }); }
     return json(res, 404, { error: 'Not found.' });
@@ -573,23 +592,24 @@ http.createServer((req, res) => {
     if (req.url === '/api/environments' && req.method === 'GET') return json(res, 200, allEnvs());
     if (req.url === '/api/settings' && req.method === 'GET') return json(res, 200, settingsView());
     const stageOf = () => (new URL(req.url, 'http://x').searchParams.get('stage') === 'staging' ? 'staging' : 'prod');
-    if (req.method === 'GET' && new URL(req.url, 'http://x').pathname === '/api/wizard') return json(res, 200, wizardView(stageOf()));
+    const deviceOf = () => (new URL(req.url, 'http://x').searchParams.get('device') === 'phone' ? 'phone' : 'desktop');
+    if (req.method === 'GET' && new URL(req.url, 'http://x').pathname === '/api/wizard') return json(res, 200, wizardView(stageOf(), deviceOf()));
     if (req.method === 'GET' && req.url.startsWith('/api/wizard/results')) {
         const site = new URL(req.url, 'http://x').searchParams.get('site');
         if (!REGRESSION_PROJECTS.includes(site)) return json(res, 400, { error: 'site must be medical, dental or vision.' });
-        try { return json(res, 200, { comparison: latestAwsComparison(site, stageOf()), run: lastValidationRun(site, stageOf()) }); } catch (e) { return json(res, 500, { error: e.message }); }
+        try { return json(res, 200, { comparison: latestAwsComparison(site, stageOf(), deviceOf()), run: lastValidationRun(site, stageOf(), deviceOf()) }); } catch (e) { return json(res, 500, { error: e.message }); }
     }
     if (req.method === 'GET' && req.url.startsWith('/api/wizard/report.pdf')) {
         const site = new URL(req.url, 'http://x').searchParams.get('site');
         if (!REGRESSION_PROJECTS.includes(site)) return json(res, 400, { error: 'site must be medical, dental or vision.' });
         if (new URL(req.url, 'http://x').searchParams.get('format') === 'html') {
-            const data = buildReportData(site, stageOf());
+            const data = buildReportData(site, stageOf(), deviceOf());
             if (!data) return json(res, 404, { error: 'There is no completed AWS post validation for this plan finder yet.' });
             res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
             return res.end(require('./wizard/report.js').buildHtml(data));
         }
-        wizardReportPdf(site, stageOf()).then((r) => {
-            if (r.pdf) { res.writeHead(200, { 'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="askblue-${site}-${stageOf()}-post-validation-${new Date().toISOString().slice(0, 10)}.pdf"`, 'Cache-Control': 'no-store' }); res.end(r.pdf); }
+        wizardReportPdf(site, stageOf(), deviceOf()).then((r) => {
+            if (r.pdf) { res.writeHead(200, { 'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="askblue-${site}-${deviceOf() === 'phone' ? 'mobile' : 'desktop'}-${stageOf()}-post-validation-${new Date().toISOString().slice(0, 10)}.pdf"`, 'Cache-Control': 'no-store' }); res.end(r.pdf); }
             else json(res, r.status, r.body);
         }).catch((e) => json(res, 500, { error: `Could not build the PDF: ${e.message}` }));
         return;
@@ -662,7 +682,7 @@ http.createServer((req, res) => {
         return;
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405).end(); return; }
-    if (req.url === '/baselines' || req.url.startsWith('/baselines/')) return serveBaselines(req, res);
+    if (/^\/baselines([/?]|$)/.test(req.url)) return serveBaselines(req, res);
     serveFile(req, res);
 }).listen(PORT, '127.0.0.1', () => {
     console.log(`\nDXUAT-Automation dashboard (local): http://localhost:${PORT}\nRuns execute on this computer; reports are kept in .dashboard/runs/. Ctrl+C to stop.`);

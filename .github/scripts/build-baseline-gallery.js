@@ -16,7 +16,7 @@ const words = (s) => s.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice
 function describe(site, file) {
     const phone = file.startsWith('phone/');
     const d = describeSize(site, phone ? file.slice(6) : file);
-    return phone ? { ...d, group: `Phone · ${d.group}`, key: [d.key[0] + 10, ...d.key.slice(1)] } : d;
+    return phone ? { ...d, group: `Mobile · ${d.group}`, key: [d.key[0] + 10, ...d.key.slice(1)] } : d;
 }
 
 function describeSize(site, name) {
@@ -44,8 +44,10 @@ function build(root, base = '', query = {}) {
     let total = 0;
     const caps = bdb.withDb(root, (d) => Object.fromEntries(SITES.map(([site]) => [site, bdb.listCaptures(d, site)])));
     const live = !!base;
+    const device = query.device === 'phone' ? 'phone' : 'desktop';
     const sections = SITES.map(([site, label]) => {
-        const all = caps[site];
+        // Desktop and mobile captures are listed apart.
+        const all = caps[site].filter((c) => !live || c.device === device);
         const chosen = all.find((c) => c.folder === query[site]) || all.find((c) => c.environment === 'onprem') || all[0];
         const sdir = chosen ? bdb.captureDir(root, site, chosen.folder) : path.join(root, 'baselines', `baseline-${site}`, 'none');
         const pngs = ['', 'phone/'].flatMap((sub) => (fs.existsSync(path.join(sdir, sub)) ? fs.readdirSync(path.join(sdir, sub)).filter((f) => f.endsWith('.png')).map((f) => sub + f.slice(0, -4)) : []));
@@ -73,7 +75,7 @@ function build(root, base = '', query = {}) {
         const body = groups.length
             ? groups.map((g) => `<h3>${esc(g.name)} <span class="count">${g.items.length}</span></h3><div class="grid">${cards(g)}</div>`).join('\n')
             : '<p class="empty">No baseline captured yet. On the dashboard, capture it in step 1 of AWS Migration Tests.</p>';
-        const picker = live && all.length ? `<form class="pick" method="get" action="${base}">${SITES.filter(([o]) => o !== site).map(([o]) => (query[o] ? `<input type="hidden" name="${o}" value="${esc(query[o])}">` : '')).join('')}<label>Capture <select name="${site}" onchange="this.form.submit()">${all.map((c) => `<option value="${c.folder}"${chosen && c.folder === chosen.folder ? ' selected' : ''}>${esc(c.captured_at.slice(0, 16).replace('T', ' '))} UTC &middot; ${c.stage === 'staging' ? 'Staging' : 'Production'} &middot; ${c.environment === 'aws' ? 'AWS' : 'On-Prem'}${c.label ? ' &middot; ' + esc(c.label) : ''} (${c.shot_count})</option>`).join('')}</select></label></form>` : '';
+        const picker = live && all.length ? `<form class="pick" method="get" action="${base}"><input type="hidden" name="device" value="${device}">${SITES.filter(([o]) => o !== site).map(([o]) => (query[o] ? `<input type="hidden" name="${o}" value="${esc(query[o])}">` : '')).join('')}<label>Capture <select name="${site}" onchange="this.form.submit()">${all.map((c) => `<option value="${c.folder}"${chosen && c.folder === chosen.folder ? ' selected' : ''}>${esc(c.captured_at.slice(0, 16).replace('T', ' '))} UTC &middot; ${c.stage === 'staging' ? 'Staging' : 'Production'} &middot; ${c.environment === 'aws' ? 'AWS' : 'On-Prem'}${c.label ? ' &middot; ' + esc(c.label) : ''} (${c.shot_count})</option>`).join('')}</select></label></form>` : '';
         const when = chosen ? `<p class="meta">Captured ${esc(chosen.captured_at.slice(0, 16).replace('T', ' '))} UTC from ${chosen.environment === 'aws' ? 'AWS' : 'On-Prem'}${chosen.base_url ? ` (${esc(chosen.base_url)})` : ''}${chosen.label ? ` &middot; ${esc(chosen.label)}` : ''} &middot; folder <code>${chosen.folder}</code></p>` : '';
         return { site, label, count: items.length, html: `<section id="${site}"><h2>${label} <span class="count">${items.length} pages</span></h2>${picker}${when}${body}</section>` };
     });
@@ -104,7 +106,7 @@ function build(root, base = '', query = {}) {
 </style></head><body>
 <header><h1>AskBlue baseline screenshots</h1>
 ${sections.map((s) => `<a href="#${s.site}">${s.label} (${s.count})</a>`).join('\n')}
-${live ? `<a href="${base}history">All captures &amp; comparisons</a>` : ''}
+${live ? `<a href="${base}?device=${device === 'phone' ? 'desktop' : 'phone'}">Show ${device === 'phone' ? 'desktop' : 'mobile'} captures</a><a href="${base}history">All captures &amp; comparisons</a>` : ''}
 <label><input type="checkbox" onchange="document.body.classList.toggle('full', this.checked)"> Show full-length pages</label></header>
 <main>
 ${sections.map((s) => s.html).join('\n')}

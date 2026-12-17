@@ -3,7 +3,7 @@ const NAMES = { medical: 'Medical', dental: 'Dental', vision: 'Vision' };
 const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const when = (iso) => (iso ? `${iso.slice(0, 10)} ${iso.slice(11, 16)} UTC` : '—');
 const isPhone = (n) => n.startsWith('phone-');
-const pretty = (n) => { const t = n.replace(/^phone-/, '').replace(/-/g, ' '); return (isPhone(n) ? 'Phone · ' : '') + t.charAt(0).toUpperCase() + t.slice(1); };
+const pretty = (n) => { const t = n.replace(/^phone-/, '').replace(/-/g, ' '); return t.charAt(0).toUpperCase() + t.slice(1); };
 const SHOTS = [['On-Prem capture', 'expected'], ['AWS', 'actual'], ['Differences (markup)', 'diff']];
 
 // A phone page is about twenty times taller than it is wide, so cut it into columns that fit one sheet.
@@ -33,7 +33,7 @@ function metricsRow(label, m) {
 }
 
 function buildHtml(d) {
-    const name = NAMES[d.site];
+    const name = NAMES[d.site], size = d.device === 'phone' ? 'Mobile' : 'Desktop';
     const c = d.cmp, o = d.overall;
     const open = d.failures.filter((f) => !f.ignored), ignored = d.failures.filter((f) => f.ignored);
     const verdict = (open.length ? `${open.length} difference${open.length === 1 ? '' : 's'} found` : 'No differences found') + (ignored.length ? ` (${ignored.length} ignored after review)` : '');
@@ -50,7 +50,7 @@ function buildHtml(d) {
         SHOTS.map(([label, k]) => `<figure><figcaption>${label}</figcaption>${s[k] ? `<img src="${s[k]}" alt="${esc(label)}">` : '<div class="none">No image</div>'}</figure>`).join('') +
         '</div></section>').join('');
     const screens = desktop + d.screens.filter((s) => isPhone(s.name)).map(phoneScreen).join('');
-    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(name)} post validation report</title><style>
+    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(name)} ${size.toLowerCase()} post validation report</title><style>
 *{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#14202E;font-size:11px;margin:0}
 h1{font-size:22px;margin:0 0 4px}h2{font-size:15px;margin:22px 0 8px;border-bottom:2px solid #D9E0E8;padding-bottom:4px}h3{font-size:12px;margin:0 0 6px}
 .muted{color:#4A5868}.eyebrow{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0B5CAD}
@@ -64,10 +64,10 @@ table{width:100%;border-collapse:collapse;font-size:10.5px}th{text-align:left;co
 figure.ph{flex:1}.slices{display:flex;gap:1mm}.slice{background-repeat:no-repeat;border:1px solid #D9E0E8;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 img{width:100%;height:auto;max-height:150mm;object-fit:contain;object-position:top;border:1px solid #D9E0E8}.none{border:1px dashed #8A97A8;padding:20px;text-align:center;color:#4A5868}
 </style></head><body>
-<div class="eyebrow">AskBlue plan finders · Migration validation</div><h1>${esc(name)} plan finder: post validation report</h1>
+<div class="eyebrow">AskBlue plan finders · Migration validation</div><h1>${esc(name)} plan finder, ${size}: post validation report</h1>
 <div class="muted">${d.stage === 'staging' ? 'Staging' : 'Production'} · Generated ${esc(when(d.generatedAt))}</div>
 <div class="meta"><div><b>Result</b><span class="verdict ${open.length ? 'bad' : ''}">${esc(verdict)}</span></div><div><b>AWS run</b>${esc(when(c.comparedAt))}${d.run ? ` · ${esc(d.run.dir)}` : ''}</div>
-<div><b>On-Prem URL</b>${esc(d.urls.onprem)}</div><div><b>AWS URL</b>${esc(d.urls.aws)}</div>
+${d.device === 'phone' && c.capture ? `<div><b>Screen size</b>${esc((c.capture.screen || '390x844').replace('x', ' × '))}</div>` : ''}<div><b>On-Prem URL</b>${esc(d.urls.onprem)}</div><div><b>AWS URL</b>${esc(d.urls.aws)}</div>
 <div><b>Compared against</b>${c.capture ? `${esc(when(c.capture.captured_at))} · ${esc(c.capture.label || `${name} baseline`)} (${c.capture.shot_count} pages)` : '—'}</div><div><b>Migration</b>${migration}</div>
 <div><b>Sign-off</b>${signed}</div>${d.override ? `<div><b>Staging override</b>${esc(d.override.by)}, ${esc(when(d.override.at))}: ${esc(d.override.reason)}</div>` : ''}${d.urls.aws === d.urls.onprem ? '<div class="bad"><b>Warning</b>On-Prem and AWS URLs are identical.</div>' : ''}</div>
 <h2>Metrics: ${esc(name)} plan finder</h2>

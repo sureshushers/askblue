@@ -136,9 +136,8 @@ function indexCaptureFiles(db, root, row, since) {
         const same = since !== undefined && fs.statSync(file).mtimeMs < since;
         insert.run(row.id, name, kind, path.relative(baselinesDir(root), file), hash, fs.statSync(file).size, size.width ?? null, size.height ?? null, same ? 1 : 0);
         if (kind === 'screenshot') screenshots++;
-        if (kind === 'screenshot' && !f.includes('/')) pages++;
+        if (kind === 'screenshot' && f.startsWith('phone/') === (row.device === 'phone')) pages++;
     }
-    // shot_count is the number of pages; the phone screenshots are the same pages again.
     db.prepare('UPDATE captures SET shot_count = ? WHERE id = ?').run(pages, row.id);
     return screenshots;
 }
@@ -172,6 +171,10 @@ function open(root) {
     addColumn(db, 'captures', 'stage', "TEXT NOT NULL DEFAULT 'prod'");
     addColumn(db, 'comparisons', 'stage', "TEXT NOT NULL DEFAULT 'prod'");
     addColumn(db, 'comparisons', 'full_run', 'INTEGER NOT NULL DEFAULT 0');
+    // Desktop and mobile are captured, compared and signed off separately. Earlier runs count as desktop.
+    addColumn(db, 'captures', 'device', "TEXT NOT NULL DEFAULT 'desktop'");
+    addColumn(db, 'captures', 'screen', 'TEXT'); // mobile captures: width x height
+    addColumn(db, 'comparisons', 'device', "TEXT NOT NULL DEFAULT 'desktop'");
     addColumn(db, 'comparison_results', 'device', "TEXT NOT NULL DEFAULT 'desktop'");
     importLegacyBaselines(db, root);
     return db;
@@ -187,8 +190,20 @@ function withDb(root, fn, fallback) {
     try { db = open(root); return fn(db); } catch (e) { if (fallback !== undefined) return fallback; throw e; } finally { try { db && db.close(); } catch { } }
 }
 
-function latestCapture(db, site, environment = 'onprem', stage = currentStage()) {
-    return db.prepare(`SELECT * FROM captures WHERE site = ? AND environment = ? AND stage = ? AND status != 'empty' ORDER BY captured_at DESC, id DESC LIMIT 1`).get(site, environment, stage);
+const DEFAULT_MOBILE_SCREEN = '390x844';
+
+// A new mobile capture uses the size chosen under Admin. A comparison uses the size its capture was taken at,
+// because screenshots of two different sizes can never match.
+function resolveMobileScreen(root, site, folder, { capture }) {
+    const key = `BASELINE_SCREEN_${site.toUpperCase()}`;
+    if (process.env[key]) return process.env[key];
+    const taken = capture ? undefined : withDb(root, (db) => { const row = getCapture(db, site, folder); return row && (row.screen || DEFAULT_MOBILE_SCREEN); }, null);
+    const wanted = taken || process.env.BASELINE_MOBILE_SCREEN || DEFAULT_MOBILE_SCREEN;
+    return (process.env[key] = /^\d{3}x\d{3,4}$/.test(wanted) ? wanted : DEFAULT_MOBILE_SCREEN);
+}
+
+function latestCapture(db, site, environment = 'onprem', stage = currentStage(), device = 'desktop') {
+    return db.prepare(`SELECT * FROM captures WHERE site = ? AND environment = ? AND stage = ? AND device = ? AND status != 'empty' ORDER BY captured_at DESC, id DESC LIMIT 1`).get(site, environment, stage, device);
 }
 
 function listCaptures(db, site) {
@@ -199,23 +214,24 @@ function getCapture(db, site, folder) {
     return db.prepare('SELECT * FROM captures WHERE site = ? AND folder = ?').get(site, folder);
 }
 
-function startCapture(db, root, { site, folder, environment, baseUrl, label, commit, stage = currentStage() }) {
+function startCapture(db, root, { site, folder, environment, baseUrl, label, commit, stage = currentStage(), device = 'desktop', screen = null }) {
     const dir = captureDir(root, site, folder);
     fs.mkdirSync(dir, { recursive: true });
-    const previous = latestCapture(db, site, environment, stage);
+    const previous = latestCapture(db, site, environment, stage, device);
     const startedMs = Date.now();
-    if (previous) {
+    // Screenshots of another screen size are not carried into this capture.
+    if (previous && (device !== 'phone' || (previous.screen || DEFAULT_MOBILE_SCREEN) === screen)) {
         const from = captureDir(root, site, previous.folder);
-        for (const f of captureFiles(from)) {
+        for (const f of captureFiles(from).filter((x) => x.startsWith('phone/') === (device === 'phone'))) {
             fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true });
             fs.copyFileSync(path.join(from, f), path.join(dir, f));
             const t = fs.statSync(path.join(from, f)).mtime;
             fs.utimesSync(path.join(dir, f), t, t);
         }
     }
-    const info = db.prepare('INSERT INTO captures (site, folder, environment, stage, base_url, label, captured_at, commit_sha, platform, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-        .run(site, folder, environment, stage, baseUrl ?? null, label ? String(label).slice(0, MAX_LABEL) : null, new Date().toISOString(), commit ?? null, `${process.platform}/${process.arch}`, 'running');
-    return { row: { id: Number(info.lastInsertRowid), site, folder }, startedMs: startedMs - 1000 };
+    const info = db.prepare('INSERT INTO captures (site, folder, environment, stage, base_url, label, captured_at, commit_sha, platform, status, device, screen) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        .run(site, folder, environment, stage, baseUrl ?? null, label ? String(label).slice(0, MAX_LABEL) : null, new Date().toISOString(), commit ?? null, `${process.platform}/${process.arch}`, 'running', device, screen);
+    return { row: { id: Number(info.lastInsertRowid), site, folder, device }, startedMs: startedMs - 1000 };
 }
 
 function finishCapture(db, root, started, status) {
@@ -238,10 +254,10 @@ function deleteCapture(db, root, site, folder) {
     return true;
 }
 
-function startComparison(db, root, { site, folder, environment, baseUrl, baselineCaptureId, stage = currentStage() }) {
+function startComparison(db, root, { site, folder, environment, baseUrl, baselineCaptureId, stage = currentStage(), device = 'desktop' }) {
     fs.mkdirSync(comparisonDir(root, site, folder), { recursive: true });
-    const info = db.prepare('INSERT INTO comparisons (site, folder, environment, stage, base_url, baseline_capture_id, compared_at, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-        .run(site, folder, environment, stage, baseUrl ?? null, baselineCaptureId ?? null, new Date().toISOString(), 'running');
+    const info = db.prepare('INSERT INTO comparisons (site, folder, environment, stage, base_url, baseline_capture_id, compared_at, status, device) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        .run(site, folder, environment, stage, baseUrl ?? null, baselineCaptureId ?? null, new Date().toISOString(), 'running', device);
     return { id: Number(info.lastInsertRowid), site, folder };
 }
 
@@ -291,18 +307,19 @@ function deleteComparison(db, root, site, folder) {
     return true;
 }
 
-function resolveCaptureFolder(root, site, { capture }) {
-    const key = `BASELINE_FOLDER_${site.toUpperCase()}`;
+function resolveCaptureFolder(root, site, device, { capture }) {
+    const key = `BASELINE_FOLDER_${site.toUpperCase()}_${device.toUpperCase()}`;
     if (process.env[key]) return process.env[key];
     let folder;
     if (capture) {
         folder = process.env.BASELINE_NEW_CAPTURE || (process.env.BASELINE_NEW_CAPTURE = stamp());
+        if (device === 'phone') folder = `${folder}-1`; // its own folder, even when both sizes are captured at once
         const parent = path.join(baselinesDir(root), `baseline-${site}`);
         if (fs.existsSync(path.join(parent, folder))) folder = uniqueFolder(parent, folder);
     } else {
         const wanted = process.env.BASELINE_CAPTURE;
         if (wanted && !FOLDER_PATTERN.test(wanted)) throw new Error(`BASELINE_CAPTURE must look like 20261215-103000, got "${wanted}".`);
-        folder = wanted || withDb(root, (db) => (latestCapture(db, site) || {}).folder, undefined) || 'no-baseline';
+        folder = wanted || withDb(root, (db) => (latestCapture(db, site, 'onprem', currentStage(), device) || {}).folder, undefined) || 'no-baseline';
     }
     process.env[key] = folder;
     return folder;
@@ -310,7 +327,7 @@ function resolveCaptureFolder(root, site, { capture }) {
 
 module.exports = {
     SITES, FOLDER_PATTERN, MAX_LABEL, stamp, uniqueFolder, baselinesDir, dbFile, captureDir, comparisonDir,
-    open, openIfExists, withDb, resolveCaptureFolder, addColumn, currentStage,
+    open, openIfExists, withDb, resolveCaptureFolder, resolveMobileScreen, DEFAULT_MOBILE_SCREEN, addColumn, currentStage,
     latestCapture, listCaptures, getCapture, startCapture, finishCapture, deleteCapture,
     isFailure, ignoreResult, unignoreResult,
     startComparison, finishComparison, listComparisons, comparisonResults, deleteComparison, indexCaptureFiles,

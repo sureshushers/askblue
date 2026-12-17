@@ -19,25 +19,22 @@ class BaselineDbReporter {
         for (const project of config.projects) {
             const m = /^baseline-(medical|dental|vision)(-phone)?$/.exec(project.name);
             if (!m || !withTests.has(project.name)) continue;
-            const site = m[1];
-            if (this.sites.has(site)) continue; // desktop and phone share one capture and one comparison
-            const names = [`baseline-${site}`, `baseline-${site}-phone`];
-            const expected = suite.allTests().filter((t) => names.includes(t.parent.project()?.name)).length;
-            const bothSizes = names.every((n) => withTests.has(n));
-            const entry = { site, env, expected, bothSizes, baseUrl: project.use && project.use.baseURL, folder: process.env[`BASELINE_FOLDER_${site.toUpperCase()}`], results: new Map() };
+            const site = m[1], device = m[2] ? 'phone' : 'desktop';
+            const expected = suite.allTests().filter((t) => t.parent.project()?.name === project.name).length;
+            const entry = { site, device, env, expected, baseUrl: project.use && project.use.baseURL, folder: process.env[`BASELINE_FOLDER_${site.toUpperCase()}_${device.toUpperCase()}`], results: new Map() };
             try {
                 db.withDb(this.root, (d) => {
                     if (this.capture) {
-                        entry.started = db.startCapture(d, this.root, { site, folder: entry.folder, environment: env, baseUrl: entry.baseUrl, label: process.env.BASELINE_LABEL, commit });
+                        entry.started = db.startCapture(d, this.root, { site, device, screen: device === 'phone' ? process.env[`BASELINE_SCREEN_${site.toUpperCase()}`] : null, folder: entry.folder, environment: env, baseUrl: entry.baseUrl, label: process.env.BASELINE_LABEL, commit });
                     } else {
                         const baseline = db.getCapture(d, site, entry.folder);
-                        entry.compareFolder = db.stamp();
+                        entry.compareFolder = db.stamp() + (device === 'phone' ? '-1' : '');
                         entry.compareFolder = db.uniqueFolder(path.join(db.baselinesDir(this.root), 'comparisons', `baseline-${site}`), entry.compareFolder);
-                        entry.started = db.startComparison(d, this.root, { site, folder: entry.compareFolder, environment: env, baseUrl: entry.baseUrl, baselineCaptureId: baseline && baseline.id });
+                        entry.started = db.startComparison(d, this.root, { site, device, folder: entry.compareFolder, environment: env, baseUrl: entry.baseUrl, baselineCaptureId: baseline && baseline.id });
                     }
                 });
             } catch (e) { this.errors.push(`${site}: ${e.message}`); }
-            this.sites.set(site, entry);
+            this.sites.set(`${site}|${device}`, entry);
         }
     }
 
@@ -45,7 +42,7 @@ class BaselineDbReporter {
         const project = test.parent.project();
         const m = project && /^baseline-(medical|dental|vision)(-phone)?$/.exec(project.name);
         const phone = !!(m && m[2]);
-        const entry = m && this.sites.get(m[1]);
+        const entry = m && this.sites.get(`${m[1]}|${phone ? 'phone' : 'desktop'}`);
         if (!entry || !entry.started) return;
         if (this.capture) {
             entry.results.set(test.id, { status: result.status });
@@ -74,16 +71,16 @@ class BaselineDbReporter {
                         const failed = [...(entry.results.values())].some((r) => r.status === 'failed');
                         const out = db.finishCapture(d, this.root, entry.started, 'complete');
                         console.log(out.kept
-                            ? `\nBaseline capture saved: baseline-${entry.site} ${entry.started.row.folder} (${out.count} screenshots, ${out.fresh} newly taken)${failed ? ' - some tests failed' : ''}`
+                            ? `\nBaseline capture saved: baseline-${entry.site} (${entry.device === 'phone' ? 'mobile' : 'desktop'}) ${entry.started.row.folder} (${out.count} screenshots, ${out.fresh} newly taken)${failed ? ' - some tests failed' : ''}`
                             : `\nBaseline capture for ${entry.site} took no new screenshots, so nothing was saved.`);
                     } else if (!entry.results.size) {
                         db.deleteComparison(d, this.root, entry.site, entry.started.folder);
                     } else {
                         const results = [...entry.results.values()];
                         // Only a run of every test, finished without being stopped, can support a sign-off.
-                        const full = process.env.BASELINE_FULL === '1' && entry.bothSizes && results.length === entry.expected && !results.some((r) => r.status === 'interrupted');
+                        const full = process.env.BASELINE_FULL === '1' && results.length === entry.expected && !results.some((r) => r.status === 'interrupted');
                         db.finishComparison(d, this.root, entry.started, results, full);
-                        console.log(`\nComparison recorded: baseline-${entry.site} ${entry.started.folder} against capture ${entry.folder}`);
+                        console.log(`\nComparison recorded: baseline-${entry.site} (${entry.device === 'phone' ? 'mobile' : 'desktop'}) ${entry.started.folder} against capture ${entry.folder}`);
                     }
                 });
             } catch (e) { this.errors.push(`${entry.site}: ${e.message}`); }

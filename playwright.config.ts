@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 import { currentEnv, currentStage, resolveBaseUrl, type Site } from './utils/environments';
-import { resolveCaptureFolder } from './utils/baseline-db';
+import { resolveCaptureFolder, resolveMobileScreen } from './utils/baseline-db';
 
 if (process.argv.some(a => /baseline/.test(a))) process.env.PW_BASELINE_PROJECTS = '1';
 const includeBaseline = !!process.env.PW_BASELINE_PROJECTS;
@@ -17,7 +17,11 @@ const sharedProjectSettings = {
   video: 'off' as const,
 };
 
-const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
+// The mobile screen size is chosen under Admin (BASELINE_MOBILE_SCREEN), 390x844 otherwise.
+const mobile = (site: Site, folder: string) => {
+  const [width, height] = resolveMobileScreen(__dirname, site, folder, { capture: capturing }).split('x').map(Number);
+  return { viewport: { width, height }, isMobile: true, hasTouch: true };
+};
 
 // All three baseline projects are defined on every run, so a tool with no URL must not stop the others.
 const baselineUrl = (site: Site) => {
@@ -64,16 +68,19 @@ export default defineConfig({
       },
     },
 
-    // Each tool runs at desktop size and at phone size. Both save into the same capture, the phone's under phone/.
-    ...(includeBaseline ? (['medical', 'dental', 'vision'] as const) : []).flatMap(site => ([['', '', {}], ['-phone', '/phone', PHONE]] as const).map(([suffix, sub, screen]) => ({
-      name: `baseline-${site}${suffix}`,
-      testDir: './tests',
-      timeout: 90_000,
-      workers: 4,
-      testMatch: [`baseline/${site}/**/*.spec.ts`, `${site}/logic.spec.ts`],
-      snapshotPathTemplate: `baselines/baseline-${site}/${resolveCaptureFolder(__dirname, site, { capture: capturing })}${sub}/{arg}{ext}`,
-      use: { ...sharedProjectSettings, ...screen, baseURL: baselineUrl(site) },
-    }))),
+    // Each tool runs at desktop size and at phone size. Each size has its own captures; the phone's files sit under phone/.
+    ...(includeBaseline ? (['medical', 'dental', 'vision'] as const) : []).flatMap(site => (['desktop', 'phone'] as const).map(device => {
+      const folder = resolveCaptureFolder(__dirname, site, device, { capture: capturing });
+      return {
+        name: `baseline-${site}${device === 'phone' ? '-phone' : ''}`,
+        testDir: './tests',
+        timeout: 90_000,
+        workers: 4,
+        testMatch: [`baseline/${site}/**/*.spec.ts`, `${site}/logic.spec.ts`],
+        snapshotPathTemplate: `baselines/baseline-${site}/${folder}${device === 'phone' ? '/phone' : ''}/{arg}{ext}`,
+        use: { ...sharedProjectSettings, ...(device === 'phone' ? mobile(site, folder) : {}), baseURL: baselineUrl(site) },
+      };
+    })),
 
   ],
 

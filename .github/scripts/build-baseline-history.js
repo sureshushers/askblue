@@ -6,6 +6,7 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&':
 const when = (iso) => (iso ? esc(iso.slice(0, 16).replace('T', ' ')) + ' UTC' : '-');
 const envName = (e) => (e === 'aws' ? 'AWS' : 'On-Prem');
 const stageName = (s) => (s === 'staging' ? 'Staging' : 'Production');
+const sizeName = (d) => (d === 'phone' ? 'Mobile' : 'Desktop');
 
 const STYLE = `<style>
   :root { --navy:#00294b; --brand:#0d6fb8; --rule:#d7dee6; --bg:#f3f5f8; --muted:#5b6b7b; }
@@ -36,17 +37,17 @@ function history(root) {
         const caps = data.captures.filter((c) => c.site === site);
         const comps = data.comparisons.filter((c) => c.site === site);
         const capRows = caps.map((c) => `<tr>
-  <td>${when(c.captured_at)}</td><td>${stageName(c.stage)}</td><td>${envName(c.environment)}</td><td>${esc(c.label || '')}</td><td>${c.shot_count}</td>
+  <td>${when(c.captured_at)}</td><td>${sizeName(c.device)}${c.device === 'phone' ? ` ${esc((c.screen || '390x844').replace('x', '×'))}` : ''}</td><td>${stageName(c.stage)}</td><td>${envName(c.environment)}</td><td>${esc(c.label || '')}</td><td>${c.shot_count}</td>
   <td class="muted">${esc(c.commit_sha || '')}</td>
   <td><a href="/baselines/?${site}=${c.folder}">View</a> &middot; <button class="del" data-kind="capture" data-site="${site}" data-folder="${c.folder}">Delete</button></td></tr>`).join('');
         const compRows = comps.map((c) => `<tr>
-  <td>${when(c.compared_at)}</td><td>${stageName(c.stage)}</td><td>${envName(c.environment)}</td>
+  <td>${when(c.compared_at)}</td><td>${sizeName(c.device)}</td><td>${stageName(c.stage)}</td><td>${envName(c.environment)}</td>
   <td>${c.baseline_folder ? `${when(c.baseline_captured_at)}${c.baseline_label ? ' &middot; ' + esc(c.baseline_label) : ''}` : '<span class="muted">capture deleted</span>'}</td>
   <td><span class="pill ${c.status}">${c.status}</span> ${c.passed} passed, ${c.failed} failed${c.skipped ? `, ${c.skipped} skipped` : ''}</td>
   <td><a href="/baselines/comparison?site=${site}&folder=${c.folder}">Side by side</a> &middot; <button class="del" data-kind="comparison" data-site="${site}" data-folder="${c.folder}">Delete</button></td></tr>`).join('');
         return `<h2>${label}</h2>
-<h3>Baseline captures</h3>${caps.length ? `<table><tr><th>Captured</th><th>Stage</th><th>Environment</th><th>Label</th><th>Screenshots</th><th>Commit</th><th></th></tr>${capRows}</table>` : '<p class="empty">None yet. On the dashboard, capture it in step 1 of AWS Migration Tests.</p>'}
-<h3>Post-migration comparisons</h3>${comps.length ? `<table><tr><th>Compared</th><th>Stage</th><th>Environment</th><th>Against baseline captured</th><th>Result</th><th></th></tr>${compRows}</table>` : '<p class="empty">No comparison runs yet.</p>'}`;
+<h3>Baseline captures</h3>${caps.length ? `<table><tr><th>Captured</th><th>Size</th><th>Stage</th><th>Environment</th><th>Label</th><th>Screenshots</th><th>Commit</th><th></th></tr>${capRows}</table>` : '<p class="empty">None yet. On the dashboard, capture it in step 1 of AWS Migration Tests.</p>'}
+<h3>Post-migration comparisons</h3>${comps.length ? `<table><tr><th>Compared</th><th>Size</th><th>Stage</th><th>Environment</th><th>Against baseline captured</th><th>Result</th><th></th></tr>${compRows}</table>` : '<p class="empty">No comparison runs yet.</p>'}`;
     }).join('\n');
     return `${head('Baseline captures & comparisons', NAV)}${sections}
 <p class="muted" style="margin-top:36px">Indexed in <code>baselines/baselines.db</code>. A comparison can use any capture, so the baseline and the post-migration run do not have to happen together.
@@ -82,11 +83,11 @@ function comparison(root, site, folder) {
         const figs = pairs.map((p) => `<h3>${esc(p.name)}</h3><div class="pair${r.device === 'phone' ? ' phone' : ''}">
   <figure><figcaption>Baseline${base ? ` &middot; captured ${when(base.captured_at)}` : ''}</figcaption><a href="${url(p.expected.rel_path)}" target="_blank" rel="noopener"><img loading="lazy" src="${url(p.expected.rel_path)}" alt="baseline ${esc(p.name)}"></a></figure>
   <figure><figcaption>${envName(row.environment)} &middot; compared ${when(row.compared_at)}</figcaption><a href="${url(p.actual.rel_path)}" target="_blank" rel="noopener"><img loading="lazy" src="${url(p.actual.rel_path)}" alt="current ${esc(p.name)}"></a></figure></div>`).join('');
-        return `<div class="res"><strong>${r.device === 'phone' ? 'Phone &middot; ' : ''}${esc(r.test_title)}</strong> <span class="pill ${r.status}">${r.status}</span>${r.ignored ? ` <span class="pill skipped">ignored</span> <span class="muted">by ${esc(r.ignored.by)}, ${when(r.ignored.at)}: ${esc(r.ignored.reason)}</span>` : ''}
+        return `<div class="res"><strong>${r.device === 'phone' ? 'Mobile &middot; ' : ''}${esc(r.test_title)}</strong> <span class="pill ${r.status}">${r.status}</span>${r.ignored ? ` <span class="pill skipped">ignored</span> <span class="muted">by ${esc(r.ignored.by)}, ${when(r.ignored.at)}: ${esc(r.ignored.reason)}</span>` : ''}
 ${r.notes ? `<pre>${esc(r.notes)}</pre>` : ''}${r.error ? `<pre>${esc(r.error)}</pre>` : ''}${figs}</div>`;
     }).join('');
     const title = `${site} comparison, ${row.compared_at.slice(0, 16).replace('T', ' ')} UTC`;
-    return `${head(title, NAV)}<h2>${esc(site)} on ${stageName(row.stage)} ${envName(row.environment)}${row.base_url ? ` <span class="muted">${esc(row.base_url)}</span>` : ''}</h2>
+    return `${head(title, NAV)}<h2>${esc(site)} ${sizeName(row.device).toLowerCase()} on ${stageName(row.stage)} ${envName(row.environment)}${row.base_url ? ` <span class="muted">${esc(row.base_url)}</span>` : ''}</h2>
 <p>Compared ${when(row.compared_at)} against the baseline ${base ? `captured ${when(base.captured_at)}${base.label ? ' (' + esc(base.label) + ')' : ''}` : '<span class="muted">(capture deleted)</span>'}.
 <span class="pill ${row.status}">${row.status}</span> ${row.passed} passed, ${row.failed} failed${row.skipped ? `, ${row.skipped} skipped` : ''}.</p>
 ${items || '<p class="empty">No test results were recorded for this run.</p>'}</main></body></html>`;

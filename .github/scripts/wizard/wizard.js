@@ -17,7 +17,7 @@
   var STAGES = [['staging', 'Staging'], ['prod', 'Production']];
 
   var root = null, onRunStarted = null, onPlanShown = null;
-  var S = { stage: 'staging', overrideOpen: false, plan: 'medical', step: {}, signOpen: false, ignoreOpen: 0, W: null, caps: {}, results: {}, catalog: [], running: false, check: {}, screen: {}, diff: false, error: '', busy: false };
+  var S = { device: 'desktop', stage: 'staging', overrideOpen: false, plan: 'medical', step: {}, signOpen: false, ignoreOpen: 0, W: null, caps: {}, results: {}, catalog: [], running: false, check: {}, screen: {}, diff: false, error: '', busy: false };
 
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function host(u) { return String(u || '').replace(/^https?:\/\//, '').replace(/\/$/, ''); }
@@ -27,16 +27,18 @@
     return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().then(function (b) { if (!r.ok) throw new Error(b.error || 'Request failed.'); return b; }); });
   }
-  function stepKey() { return S.stage === 'prod' ? STEP_KEY : STEP_KEY + '-' + S.stage; }
+  function stepKey() { return (S.stage === 'prod' ? STEP_KEY : STEP_KEY + '-' + S.stage) + (S.device === 'phone' ? '-phone' : ''); }
   function readSteps() { try { return JSON.parse(localStorage.getItem(stepKey()) || '{}') || {}; } catch (e) { return {}; } }
   function saveSteps() { try { localStorage.setItem(stepKey(), JSON.stringify(S.step)); } catch (e) { } }
   function userName() { try { return localStorage.getItem(NAME_KEY) || ''; } catch (e) { return ''; } }
   function setUserName(v) { try { localStorage.setItem(NAME_KEY, v); } catch (e) { } }
 
-  function planCatalog(site) { return S.catalog.filter(function (t) { return t.plan === 'baseline-' + site; }); }
+  function planCatalog(site) { return S.catalog.filter(function (t) { return t.plan === 'baseline-' + site && t.device === S.device; }); }
+  function screenText(v) { return (v || '390x844').replace('x', ' × '); }
+  function sizeName() { return S.device === 'phone' ? 'Mobile' : 'Desktop'; }
   function captures(site) { return S.caps[site] || []; }
-  function capName(c, site) { return c.label || (NAMES[site] + ' baseline ' + c.captured_at.slice(0, 10)); }
-  function capLine(c, site) { return when(c.captured_at) + ' · On-Prem · ' + capName(c, site) + ' (' + c.shot_count + ' pages)'; }
+  function capName(c, site) { return c.label || (NAMES[site] + (S.device === 'phone' ? ' mobile' : '') + ' baseline ' + c.captured_at.slice(0, 10)); }
+  function capLine(c, site) { return when(c.captured_at) + ' · On-Prem · ' + capName(c, site) + ' (' + c.shot_count + ' pages' + (S.device === 'phone' ? ', ' + screenText(c.screen) : '') + ')'; }
 
   function defaultStep(site) {
     var w = S.W[site];
@@ -70,17 +72,13 @@
     });
   }
 
-  function isPhone(n) { return n.indexOf('phone-') === 0; }
-  function prettyScreen(n) { var t = n.replace(/^phone-/, '').replace(/-/g, ' '); return (isPhone(n) ? 'Phone · ' : '') + t.charAt(0).toUpperCase() + t.slice(1); }
+  function prettyScreen(n) { var t = n.replace(/^phone-/, '').replace(/-/g, ' '); return t.charAt(0).toUpperCase() + t.slice(1); }
   function shotsHtml(plan, cmp) {
     var list = cmp && cmp.screens || [];
     if (!list.length) return '<div class="row"><div class="shot">On-Prem · summary screen for a chosen set of answers</div><div class="shot">AWS · same answers, same screen</div></div>';
     var cur = list.filter(function (x) { return x.name === S.screen[plan]; })[0] || list[0];
-    var opts = [['Desktop', false], ['Phone', true]].map(function (size) {
-      var these = list.filter(function (x) { return isPhone(x.name) === size[1]; });
-      return these.length ? '<optgroup label="' + size[0] + '">' + these.map(function (x) { return '<option value="' + esc(x.name) + '"' + (x === cur ? ' selected' : '') + '>' + esc(prettyScreen(x.name)) + '</option>'; }).join('') + '</optgroup>' : '';
-    }).join('');
-    var phone = isPhone(cur.name);
+    var opts = list.map(function (x) { return '<option value="' + esc(x.name) + '"' + (x === cur ? ' selected' : '') + '>' + esc(prettyScreen(x.name)) + '</option>'; }).join('');
+    var phone = S.device === 'phone';
     var img = function (label, src) {
       var frame = phone ? 'max-width:392px;max-height:640px;overflow-y:auto;border:1px solid var(--line);border-radius:10px' : '';
       var fit = phone ? 'display:block;width:100%;height:auto;background:#fff' : 'width:100%;height:auto;max-height:640px;object-fit:contain;object-position:top;border:1px solid var(--line);border-radius:10px;background:#fff';
@@ -100,7 +98,7 @@
     var ignored = list.length - openFailures(cmp);
     var link = function (label, src) { return src ? '<a class="lnk" href="' + esc(src) + '" target="_blank" rel="noopener">' + label + '</a>' : ''; };
     var rows = list.map(function (x) {
-      var title = (x.device === 'phone' ? 'Phone · ' : '') + x.title;
+      var title = x.title;
       var why = String(x.error || 'No error text was recorded.').replace(/\u001b\[[0-9;]*m/g, '').split('\n').filter(function (l) { return l.trim(); }).slice(0, 10).join('\n');
       var shots = x.screens.map(function (sc) { return '<div style="display:flex;gap:10px;flex-wrap:wrap;font-size:13px"><span>' + esc(prettyScreen(sc.name)) + ':</span>' + link('On-Prem', sc.expected) + link('AWS', sc.actual) + link('Differences', sc.diff) + '</div>'; }).join('');
       var action = x.ignored
@@ -149,18 +147,18 @@
       body = '<div class="row" style="align-items:flex-start"><section class="card main"><div><h2>Step 1 · Capture the On-Prem baseline</h2>' +
         '<p class="muted" style="margin-top:8px;line-height:1.55">Run this on the current On-Prem site, before migration. Playwright answers the plan finder\'s questions and saves what it sees: pages, headers and footers, images, links and the plan recommended for each set of answers. Earlier captures are kept, never overwritten.</p></div>' +
         '<div class="row"><div class="field"><div class="l">Environment</div><div class="ro">On-Prem · capture is On-Prem only</div></div>' +
-        '<div class="field"><div class="l">Scope</div><div class="ro">' + name + ' plan finder · ' + (pages ? pages + ' pages, desktop and phone' : 'pages counted on first capture') + '</div></div>' +
+        '<div class="field"><div class="l">Scope</div><div class="ro">' + name + ' plan finder · ' + (pages ? pages + ' pages' : 'pages counted on first capture') + (S.device === 'phone' ? ' at ' + screenText(S.mobileScreen) + ', chosen under Admin' : ' at desktop size') + '</div></div>' +
         '<div class="field full"><div class="l">Site</div><div class="ro">' + esc(onprem) + ' · URL for each environment is set under Admin</div></div></div>' +
         (onprem ? '' : '<div class="err">No ' + stageName + ' On-Prem URL is set. Add it under Admin first.</div>') +
         '<div class="row" style="align-items:center;gap:12px"><button type="button" class="btn primary" data-act="capture"' + (onprem ? runDis : ' disabled') + '>Capture new ' + name + ' baseline</button>' +
-        '<a class="lnk" href="/baselines#' + plan + '" target="_blank" rel="noopener">View baseline screenshots</a>' + runNote + '</div>' +
+        '<a class="lnk" href="/baselines?device=' + S.device + '#' + plan + '" target="_blank" rel="noopener">View baseline screenshots</a>' + runNote + '</div>' +
         '<p class="muted" style="font-size:13px">The capture is named and dated automatically. You can rename it later from the run history.</p></section>' +
         '<aside class="card aside side" style="gap:16px"><h3>Saved ' + name + ' captures</h3>' +
         (has ? '' : '<div class="empty">No capture yet. Capture the ' + name + ' baseline while the site is still On-Prem.</div>') +
         (has ? '<div class="cap-list" tabindex="0" role="region" aria-label="Saved ' + name + ' captures">' : '') +
         caps.map(function (c, i) {
           return '<div class="cap ' + (i === 0 ? 'latest' : '') + '"><div class="top"><span style="font-size:14px;font-weight:600">' + esc(capName(c, plan)) + '</span>' + (i === 0 ? '<span class="badge">Latest</span>' : '') + '</div>' +
-            '<div class="muted" style="font-size:13px">' + esc(when(c.captured_at)) + ' · On-Prem · ' + c.shot_count + ' pages</div></div>';
+            '<div class="muted" style="font-size:13px">' + esc(when(c.captured_at)) + ' · On-Prem · ' + c.shot_count + ' pages' + (S.device === 'phone' ? ' · ' + esc(screenText(c.screen)) : '') + '</div></div>';
         }).join('') + (has ? '</div>' : '') +
         '<p class="muted" style="font-size:13px;line-height:1.5">Capture as often as you like. You choose which one to compare against in step 3. <a href="/baselines/history" target="_blank" rel="noopener">Captures &amp; comparisons</a></p></aside></div>';
     } else if (cur === 2) {
@@ -187,7 +185,7 @@
         '<div class="row"><div class="field"><div class="l">Environment</div><div class="ro aws">AWS' + (aws ? ' · ' + esc(aws) : '') + '</div></div>' +
         '<div class="field" style="flex:2 1 300px"><label class="l" for="wzCmp">Compare against</label><select id="wzCmp"><option value="">' + (has ? 'Latest On-Prem capture' : 'No capture yet') + '</option>' +
         caps.map(function (c) { return '<option value="' + esc(c.folder) + '"' + (S.pick === c.folder ? ' selected' : '') + '>' + esc(capLine(c, plan)) + '</option>'; }).join('') + '</select></div></div>' +
-        '<div class="prog"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:14px"><span style="font-weight:600">' + (tests ? tests + ' tests ready' : 'Tests ready after first capture') + '</span><span class="muted">Pages and recommendation logic, desktop and phone</span></div>' +
+        '<div class="prog"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:14px"><span style="font-weight:600">' + (tests ? tests + ' tests ready' : 'Tests ready after first capture') + '</span><span class="muted">Pages and recommendation logic, ' + sizeName().toLowerCase() + ' only</span></div>' +
         '<div class="track"><i style="width:' + (S.running ? '8' : '0') + '%"></i></div><div class="muted" style="font-size:13px">' + (S.running ? 'A run is in progress. Counts show in the progress window.' : 'Not started') + ' · workers and Show browser are set under Admin</div></div>' +
         '<div class="row" style="align-items:center;gap:12px"><button type="button" class="btn primary" data-act="validate"' + (canRun ? '' : ' disabled') + '>Run post validation</button>' +
         (!has ? '<span class="muted" style="font-size:13px">Needs a baseline capture first.</span>' : waiting ? '<span class="muted" style="font-size:13px">Mark the migration complete in step 2 first.</span>' : locked ? '<span class="muted" style="font-size:13px">Locked until staging is signed off.</span>' : (!aws ? '<span class="muted" style="font-size:13px">Set the AWS URL under Admin first.</span>' : runNote)) + '</div></section>' +
@@ -201,10 +199,10 @@
       body = '<section class="card"><div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-start"><div><h2>Step 4 · Compare and sign off ' + name + '</h2>' +
         '<p class="muted" style="margin-top:8px;line-height:1.55">' + (cmp ? 'Results of the latest AWS run, ' + esc(when(cmp.comparedAt)) + '.' : 'Results appear here after step 3 runs all the tests. Single-test and tag runs do not count.') + '</p></div>' +
         '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">' + (reportHref ? '<a class="btn" style="display:flex;align-items:center;text-decoration:none;color:var(--ink)" href="' + reportHref + '" target="_blank" rel="noopener">Open full report</a>' : '<button type="button" class="btn" disabled>Open full report</button>') +
-        (cmp ? '<a class="btn" style="display:flex;align-items:center;text-decoration:none;color:var(--ink)" href="/api/wizard/report.pdf?site=' + plan + '&stage=' + S.stage + '" download>Export PDF</a>' : '<button type="button" class="btn" disabled>Export PDF</button>') + (signed ? '<span class="badge-ok">✓ Signed off</span>' : '<button type="button" class="btn primary" data-sign="open"' + (canSign ? '' : ' disabled') + '>Sign off migration</button>') + '</div></div>' +
+        (cmp ? '<a class="btn" style="display:flex;align-items:center;text-decoration:none;color:var(--ink)" href="/api/wizard/report.pdf?site=' + plan + '&stage=' + S.stage + '&device=' + S.device + '" download>Export PDF</a>' : '<button type="button" class="btn" disabled>Export PDF</button>') + (signed ? '<span class="badge-ok">✓ Signed off</span>' : '<button type="button" class="btn primary" data-sign="open"' + (canSign ? '' : ' disabled') + '>Sign off migration</button>') + '</div></div>' +
         '<div class="tiles"><div class="tile"><div class="k">Pages compared</div><div class="v">' + (cmp && cmp.capture ? cmp.capture.shot_count : '—') + '</div></div><div class="tile"><div class="k">Tests run</div><div class="v">' + (cmp ? cmp.total : '—') + '</div></div>' +
         '<div class="tile"><div class="k">Differences found</div><div class="v ' + (cmp ? '' : 'muted') + '"' + (cmp && openFailures(cmp) ? ' style="color:var(--red)"' : '') + '>' + (cmp ? openFailures(cmp) : 'Pending') + '</div>' + (cmp && cmp.failed > openFailures(cmp) ? '<div class="muted" style="font-size:13px">plus ' + (cmp.failed - openFailures(cmp)) + ' ignored</div>' : '') + '</div>' +
-        '<div class="tile"><div class="k">Compared against</div><div style="font-size:15px;font-weight:600;padding-top:8px">' + (cmp && cmp.capture ? esc(when(cmp.capture.captured_at)) + ' · ' + esc(cmp.capture.label || (name + ' baseline')) : (has ? 'Latest On-Prem capture' : 'No capture yet')) + '</div></div></div>' +
+        '<div class="tile"><div class="k">Compared against</div><div style="font-size:15px;font-weight:600;padding-top:8px">' + (cmp && cmp.capture ? esc(when(cmp.capture.captured_at)) + ' · ' + esc(cmp.capture.label || (name + ' baseline')) + (S.device === 'phone' ? ' · ' + esc(screenText(cmp.capture.screen)) : '') : (has ? 'Latest On-Prem capture' : 'No capture yet')) + '</div></div></div>' +
         '<div style="overflow-x:auto"><table><thead><tr><th>Check group</th><th>Tests</th><th>Result</th></tr></thead><tbody>' +
         (gs.length ? gs.map(function (g) {
           return '<tr><td style="font-weight:600">' + esc(g.name) + '</td><td>' + (g.count || '—') + '</td><td><span class="status ' + g.state + '">' + (g.state === 'ok' ? 'Passed' : g.state === 'bad' ? 'Differences (' + g.failed + ')' : 'Awaiting run') + '</span>' + (g.ignored ? ' <span class="muted" style="font-size:13px">' + g.ignored + ' ignored</span>' : '') + '</td></tr>';
@@ -219,7 +217,7 @@
           '<div class="row" style="gap:12px"><button type="button" class="btn go" id="wzConfirm" data-sign="confirm" disabled>Confirm sign-off</button><button type="button" class="btn" data-sign="cancel">Cancel</button></div></div>' : '') +
         (signed ? '<div class="signed">' + name + ' plan finder signed off on AWS by ' + esc(w.signOff.by) + ', ' + esc(when(w.signOff.at)) + '. The sign-off is saved and can\'t be edited.' + (w.signOff.notes ? '<div style="font-weight:400;margin-top:6px;white-space:pre-wrap">' + esc(w.signOff.notes) + '</div>' : '') + '</div>' : '') + '</section>';
     }
-    return '<div class="wz"><div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between"><div style="display:flex;flex-direction:column;gap:6px"><div class="eyebrow">AskBlue plan finders · Medical, Dental, Vision</div><h1>Migration validation</h1>' +
+    return '<div class="wz"><div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between"><div style="display:flex;flex-direction:column;gap:6px"><div class="eyebrow">AskBlue plan finders · Medical, Dental, Vision</div><h1>Migration validation · ' + sizeName() + '</h1>' +
       '<p class="muted" style="font-size:16px">Prove each plan finder asks the same questions and recommends the same plans on AWS as it did On-Prem.</p></div>' +
       '<div style="display:flex;align-items:center;gap:10px"><span class="pill">On-Prem (rack and stack)</span><span aria-hidden="true" class="muted">→</span><span class="pill aws">AWS</span></div></div>' +
       '<div class="row" role="group" aria-label="Stage" style="gap:10px">' + STAGES.map(function (s, i) {
@@ -240,21 +238,23 @@
 
   function load() {
     S.error = '';
-    var stage = S.stage;
+    var stage = S.stage, device = S.device, size = '&device=' + S.device;
     return Promise.all([
-      getJson('/api/wizard?stage=' + S.stage),
+      getJson('/api/wizard?stage=' + S.stage + size),
       getJson('/test-catalog.json').catch(function () { return []; }),
       getJson('/api/status').catch(function () { return { running: false }; }),
-      Promise.all(SITES.map(function (s) { return getJson('/api/baseline/captures?site=' + s).then(function (l) { return l.filter(function (c) { return c.environment === 'onprem' && (c.stage || 'prod') === stage; }); }); })),
-      Promise.all(SITES.map(function (s) { return getJson('/api/wizard/results?site=' + s + '&stage=' + stage).catch(function () { return null; }); })),
+      Promise.all(SITES.map(function (s) { return getJson('/api/baseline/captures?site=' + s).then(function (l) { return l.filter(function (c) { return c.environment === 'onprem' && (c.stage || 'prod') === stage && c.device === device; }); }); })),
+      getJson('/api/settings').catch(function () { return {}; }),
+      Promise.all(SITES.map(function (s) { return getJson('/api/wizard/results?site=' + s + '&stage=' + stage + size).catch(function () { return null; }); })),
     ]).then(function (r) {
-      if (stage !== S.stage) return; // the other stage was picked while this one loaded
+      if (stage !== S.stage || device !== S.device) return; // another stage or size was picked while this one loaded
       S.W = r[0]; S.catalog = r[1]; S.running = !!r[2].running;
-      SITES.forEach(function (s, i) { S.caps[s] = r[3][i]; S.results[s] = r[4][i]; });
+      SITES.forEach(function (s, i) { S.caps[s] = r[3][i]; S.results[s] = r[5][i]; });
+      S.mobileScreen = r[4].mobileScreen;
       S.step = readSteps();
       try {
         var pend = JSON.parse(sessionStorage.getItem(PENDING_KEY) || 'null');
-        if (pend && !S.running && (pend.stage || 'prod') === S.stage) { sessionStorage.removeItem(PENDING_KEY); S.step[pend.site] = pend.step; saveSteps(); S.plan = pend.site; }
+        if (pend && !S.running && (pend.stage || 'prod') === S.stage && (pend.device || 'desktop') === S.device) { sessionStorage.removeItem(PENDING_KEY); S.step[pend.site] = pend.step; saveSteps(); S.plan = pend.site; }
       } catch (e) { }
       draw();
     }).catch(function (e) {
@@ -266,18 +266,18 @@
     var plan = S.plan, name = NAMES[plan];
     S.error = '';
     if (kind === 'capture') {
-      var label = name + ' baseline ' + new Date().toISOString().slice(0, 10);
+      var label = name + (S.device === 'phone' ? ' mobile' : '') + ' baseline ' + new Date().toISOString().slice(0, 10);
       S.busy = true; draw();
-      postJson('/api/trigger', { project: 'baseline-' + plan, stage: S.stage, env: 'onprem', updateSnapshots: true, label: label })
-        .then(function () { sessionStorage.setItem(PENDING_KEY, JSON.stringify({ site: plan, stage: S.stage, step: 1 })); if (onRunStarted) onRunStarted(); })
+      postJson('/api/trigger', { project: 'baseline-' + plan, device: S.device, stage: S.stage, env: 'onprem', updateSnapshots: true, label: label })
+        .then(function () { sessionStorage.setItem(PENDING_KEY, JSON.stringify({ site: plan, stage: S.stage, device: S.device, step: 1 })); if (onRunStarted) onRunStarted(); })
         .catch(function (e) { S.error = e.message; })
         .then(function () { S.busy = false; draw(); });
     } else if (kind === 'validate') {
-      var sel = root.querySelector('#wzCmp'), body = { project: 'baseline-' + plan, stage: S.stage, env: 'aws', wizard: true };
+      var sel = root.querySelector('#wzCmp'), body = { project: 'baseline-' + plan, device: S.device, stage: S.stage, env: 'aws', wizard: true };
       if (sel && sel.value) body.capture = sel.value;
       S.busy = true; draw();
       postJson('/api/trigger', body)
-        .then(function () { sessionStorage.setItem(PENDING_KEY, JSON.stringify({ site: plan, stage: S.stage, step: 4 })); if (onRunStarted) onRunStarted(); })
+        .then(function () { sessionStorage.setItem(PENDING_KEY, JSON.stringify({ site: plan, stage: S.stage, device: S.device, step: 4 })); if (onRunStarted) onRunStarted(); })
         .catch(function (e) { S.error = e.message; })
         .then(function () { S.busy = false; draw(); });
     } else if (kind === 'check') {
@@ -290,7 +290,7 @@
       var who = root.querySelector('#wzOvBy').value.trim(), why = root.querySelector('#wzOvWhy').value.trim();
       if (!who || !why) { S.error = 'Enter your name and a reason to override the lock.'; draw(); return; }
       setUserName(who); S.busy = true;
-      postJson('/api/wizard/override', { site: plan, stage: S.stage, by: who, reason: why })
+      postJson('/api/wizard/override', { site: plan, device: S.device, stage: S.stage, by: who, reason: why })
         .then(function (w) { S.W[plan] = w; S.overrideOpen = false; })
         .catch(function (e) { S.error = e.message; })
         .then(function () { S.busy = false; draw(); });
@@ -298,7 +298,7 @@
       var inp = root.querySelector('#wzName'), by = inp ? inp.value.trim() : userName();
       if (!by) { S.error = 'Enter your name to mark the migration complete.'; draw(); return; }
       setUserName(by); S.busy = true; draw();
-      postJson('/api/wizard/migration', { site: plan, stage: S.stage, by: by })
+      postJson('/api/wizard/migration', { site: plan, device: S.device, stage: S.stage, by: by })
         .then(function (w) { S.W[plan] = w; setStep(plan, 3); })
         .catch(function (e) { S.error = e.message; })
         .then(function () { S.busy = false; draw(); });
@@ -306,7 +306,7 @@
   }
 
   function ignore(resultId, undo) {
-    var plan = S.plan, body = { site: plan, stage: S.stage, resultId: resultId, undo: undo };
+    var plan = S.plan, body = { site: plan, device: S.device, stage: S.stage, resultId: resultId, undo: undo };
     if (!undo) {
       body.by = root.querySelector('#wzIgBy').value.trim(); body.reason = root.querySelector('#wzIgWhy').value.trim();
       // Say so next to the form, keeping what was typed.
@@ -323,7 +323,7 @@
     var plan = S.plan, by = root.querySelector('#wzBy').value.trim();
     if (!by) { S.error = 'Enter your name to sign off.'; draw(); return; }
     setUserName(by); S.busy = true;
-    postJson('/api/wizard/signoff', { site: plan, stage: S.stage, by: by, notes: root.querySelector('#wzNotes').value, reviewed: root.querySelector('#wzC1').checked, plansMatch: root.querySelector('#wzC2').checked })
+    postJson('/api/wizard/signoff', { site: plan, device: S.device, stage: S.stage, by: by, notes: root.querySelector('#wzNotes').value, reviewed: root.querySelector('#wzC1').checked, plansMatch: root.querySelector('#wzC2').checked })
       .then(function (w) { S.W[plan] = w; S.signOpen = false; S.error = ''; })
       .catch(function (e) { S.error = e.message; })
       .then(function () { S.busy = false; draw(); });
@@ -372,6 +372,9 @@
       root.addEventListener('change', onChange);
       try { var kept = sessionStorage.getItem(PLAN_KEY); if (SITES.indexOf(kept) >= 0) S.plan = kept; if (sessionStorage.getItem(STAGE_KEY) === 'prod') S.stage = 'prod'; } catch (e) { }
     },
-    show: load,
+    show: function (device) {
+      if (device !== S.device) { S.device = device; S.W = null; S.signOpen = false; S.overrideOpen = false; S.ignoreOpen = 0; S.error = ''; S.pick = ''; S.check = {}; S.screen = {}; root.innerHTML = ''; }
+      return load();
+    },
   };
 })();

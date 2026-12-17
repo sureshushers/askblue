@@ -119,6 +119,8 @@ if (newRunDir) {
               }
             : null,
         projects: report ? summarizeProjects(testsFromJsonReport(report)) : null,
+        // 'phone' when every migration test in the run was a mobile one.
+        device: report && testsFromJsonReport(report).some((t) => /^baseline-.*-phone$/.test(t.project)) && !testsFromJsonReport(report).some((t) => /^baseline-(medical|dental|vision)$/.test(t.project)) ? 'phone' : undefined,
     };
     fs.writeFileSync(path.join(pagesDir, newRunDir, 'meta.json'), JSON.stringify(meta, null, 2));
 }
@@ -217,7 +219,7 @@ function historyTable(project) {
             const status = project ? s.status : r.status;
             const report = `runs/${encodeURIComponent(r.dir)}/index.html${project ? `#?q=${encodeURIComponent(`p:${project}`)}` : ''}`;
             return `
-        <tr${typed ? ` data-stage="${r.stage === 'staging' ? 'staging' : 'prod'}"` : ''} class="border-b border-rule last:border-0 hover:bg-canvas">
+        <tr${typed ? ` data-stage="${r.stage === 'staging' ? 'staging' : 'prod'}" data-device="${r.device === 'phone' ? 'phone' : 'desktop'}"` : ''} class="border-b border-rule last:border-0 hover:bg-canvas">
           <td class="py-3 pl-4 pr-2">${statusPill(status)}</td>
           <td class="py-3 px-2 font-mono text-xs text-muted">#${escapeHtml(r.dir.split('-')[0])}</td>${typed ? `
           <td class="py-3 px-2 whitespace-nowrap">${r.stage === 'staging' ? 'Staging' : 'Production'}</td>
@@ -256,7 +258,7 @@ ${project ? '' : `
             </tr>
           </thead>
           <tbody>${typed ? `
-<tr data-stage-empty class="hidden"><td colspan="${cols}" class="py-8 text-center text-muted">No runs in this stage yet.</td></tr>` : ''}
+<tr data-stage-empty class="hidden"><td colspan="${cols}" class="py-8 text-center text-muted">No runs in this stage yet for this screen size.</td></tr>` : ''}
 ${body || `<tr><td colspan="${cols}" class="py-8 text-center text-muted">${project ? `No runs have included ${name} tests yet.` : 'No runs yet.'}</td></tr>`}
           </tbody>
         </table>
@@ -474,6 +476,17 @@ const html = `<!doctype html>
           <span id="workersMsg" class="text-xs text-muted" role="status"></span>
         </div>
         <p id="workersHint" class="text-xs text-muted">How many tests run at the same time on this computer. Leave blank for Playwright's default. The number is ignored while Show browser is ticked (see Headless). Applies to every run started from this dashboard.</p>
+      </div>
+      <div class="px-5 py-4 border-y border-rule"><h2 class="font-display text-lg text-navy">Mobile screen size</h2></div>
+      <div class="p-5 space-y-3">
+        <div class="flex flex-wrap items-center gap-3 text-sm text-navy">
+          <label class="flex items-center gap-2">Screen
+            <select id="mobileScreenInput" class="rounded-md border border-rule bg-white px-2 py-1 text-sm"></select>
+          </label>
+          <button id="screenSave" type="button" class="rounded-md bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-navy disabled:opacity-50">Save</button>
+          <span id="screenMsg" class="text-xs text-muted" role="status"></span>
+        </div>
+        <p class="text-xs text-muted">Phone sizes from Chrome's device toolbar, used by the next mobile capture. A mobile validation always runs at the size its capture was taken at, so capture again after changing this.</p>
       </div>
       <div class="px-5 py-4 border-y border-rule"><h2 class="font-display text-lg text-navy">Headless</h2></div>
       <div class="p-5 space-y-3">
@@ -720,6 +733,7 @@ ${siteHistorySections}
     Object.keys(params || {}).forEach(function (k) { if (params[k]) body[k] = params[k]; });
     if (isBaseline(params && params.project)) {
       body.stage = wizardStage;
+      body.device = wizardDevice();
       body.env = document.getElementById('baselineEnv').value;
       var pick = document.getElementById('baselineCapturePick').value;
       if (pick) body.capture = pick;
@@ -757,14 +771,14 @@ ${siteHistorySections}
   // The page reloads itself when a local run finishes, so the chosen environment is kept in sessionStorage.
   // Saved captures of the selected tool, newest first, for "Compare against".
   function loadCaptures() {
-    var stage = wizardStage;
+    var stage = wizardStage, device = wizardDevice();
     var pick = document.getElementById('baselineCapturePick');
     var keep = pick.value;
     fetch('/api/baseline/captures?site=' + encodeURIComponent(String(viewSite()).replace('baseline-', '')))
       .then(function (r) { return r.ok ? r.json() : []; })
       .then(function (all) {
-        if (stage !== wizardStage) return;
-        var list = all.filter(function (c) { return (c.stage || 'prod') === stage; });
+        if (stage !== wizardStage || device !== wizardDevice()) return;
+        var list = all.filter(function (c) { return (c.stage || 'prod') === stage && c.device === wizardDevice(); });
         pick.innerHTML = '<option value="">Latest On-Prem capture</option>' + list.map(function (c) {
           var when = c.captured_at.slice(0, 16).replace('T', ' ') + ' UTC';
           var text = when + ' · ' + (c.environment === 'aws' ? 'AWS' : 'On-Prem') + (c.label ? ' · ' + c.label : '') + ' (' + c.shot_count + ' pages)';
@@ -871,6 +885,14 @@ ${siteHistorySections}
     }).then(function (cfg) {
       document.getElementById('workersInput').value = cfg.workers || '';
       document.getElementById('showBrowserInput').checked = !!cfg.showBrowser;
+      var screens = document.getElementById('mobileScreenInput');
+      screens.innerHTML = '';
+      (cfg.screens || []).forEach(function (s) {
+        var o = el('option', '', s[1] + ' (' + s[0].replace('x', ' × ') + ')');
+        o.value = s[0];
+        screens.appendChild(o);
+      });
+      screens.value = cfg.mobileScreen;
       document.getElementById('workersHint').textContent = 'How many tests run at the same time on this computer (' + cfg.cpus + ' CPU cores here; blank = Playwright default of ' + cfg.defaultWorkers + '). The number is ignored while Show browser is ticked (see Headless). Applies to every run started from this dashboard.';
     }).catch(function (e) {
       var msg = e && e.message === 'stale' ? 'The dashboard server is older than this page: stop it (Ctrl+C) and run npm run dashboard again.' : 'Could not load the settings.';
@@ -882,20 +904,22 @@ ${siteHistorySections}
   function saveRunSettings(msgId) {
     var raw = document.getElementById('workersInput').value.trim();
     settingMessage(msgId, 'Saving…');
-    fetch('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ workers: raw === '' ? null : Number(raw), showBrowser: document.getElementById('showBrowserInput').checked }) })
+    fetch('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ workers: raw === '' ? null : Number(raw), showBrowser: document.getElementById('showBrowserInput').checked, mobileScreen: document.getElementById('mobileScreenInput').value || undefined }) })
       .then(function (r) { return r.json().then(function (b) { return { ok: r.ok, body: b }; }); })
       .then(function (res) {
         if (!res.ok) { settingMessage(msgId, res.body.error || 'Save failed.', false); return; }
         document.getElementById('workersInput').value = res.body.workers || '';
         document.getElementById('showBrowserInput').checked = !!res.body.showBrowser;
+        if (msgId === 'screenMsg') { settingMessage(msgId, 'Saved. Capture the mobile baselines again to use this size.', true); return; }
         settingMessage(msgId, res.body.showBrowser ? 'Saved. New runs show the browser, one test at a time.' : msgId === 'headlessMsg' ? 'Saved. New runs are headless (no browser window).' : res.body.workers ? 'Saved. New runs use ' + res.body.workers + ' worker' + (res.body.workers === 1 ? '' : 's') + '.' : 'Saved. New runs use the Playwright default.', true);
       })
       .catch(function () { settingMessage(msgId, 'Save failed.', false); });
   }
   document.getElementById('workersSave').addEventListener('click', function () { saveRunSettings('workersMsg'); });
+  document.getElementById('screenSave').addEventListener('click', function () { saveRunSettings('screenMsg'); });
   document.getElementById('headlessSave').addEventListener('click', function () { saveRunSettings('headlessMsg'); });
 
-  var SITES = [['', 'Overview'], ['wizard', 'AWS Migration Tests'], ['medical', 'Medical'], ['dental', 'Dental'], ['vision', 'Vision'],
+  var SITES = [['', 'Overview'], ['wizard', 'Desktop'], ['wizard-mobile', 'Mobile'], ['medical', 'Medical'], ['dental', 'Dental'], ['vision', 'Vision'],
     ['admin', 'Admin']];
   var isLocal = false; // migration runs need a local runner (on-prem is not reachable from the hosted dashboard)
   function isBaseline(p) { return !!p && p.indexOf('baseline-') === 0; }
@@ -923,19 +947,27 @@ ${siteHistorySections}
   function siteName(p) { if (isBaseline(p)) p = p.slice('baseline-'.length); return (SITES.filter(function (s) { return s[0] === p; })[0] || [p, p])[1]; }
   var wizardPlan = null; // the tool selected in AWS Migration Tests, once that page has loaded
   var wizardStage = 'staging';
+  // AWS Migration Tests has a page for each screen size.
+  function isWizard(s) { return s === 'wizard' || s === 'wizard-mobile'; }
+  function wizardDevice() { return site === 'wizard-mobile' ? 'phone' : 'desktop'; }
   // The site whose tests are listed: the open page, or in AWS Migration Tests the selected tool's baseline tests.
-  function viewSite() { return site !== 'wizard' ? site : wizardPlan ? 'baseline-' + wizardPlan : ''; }
-  function toolName() { return siteName(site === 'wizard' ? wizardPlan : site); }
-  function inSite(t) { return !viewSite() || t.plan === viewSite(); }
+  function viewSite() { return !isWizard(site) ? site : wizardPlan ? 'baseline-' + wizardPlan : ''; }
+  function toolName() { return siteName(isWizard(site) ? wizardPlan : site) + (site === 'wizard-mobile' ? ' mobile' : ''); }
+  function inSite(t) { return !viewSite() || (t.plan === viewSite() && (!isWizard(site) || t.device === wizardDevice())); }
 
   var FUNCTIONAL_SITES = ['medical', 'dental', 'vision'];
   var NAV_OPEN_KEY = 'askblue-dashboard-functional-open';
-  var functionalOpen = true;
-  try { functionalOpen = sessionStorage.getItem(NAV_OPEN_KEY) !== 'false'; } catch (e) { functionalOpen = true; }
+  var NAV_GROUPS = [
+    { id: 'migrationNav', title: 'AWS Migration Tests', sites: ['wizard', 'wizard-mobile'], key: 'askblue-dashboard-migration-open' },
+    { id: 'functionalNav', title: 'Functional Test Cases', sites: FUNCTIONAL_SITES, key: NAV_OPEN_KEY },
+  ];
+  NAV_GROUPS.forEach(function (g) {
+    try { g.open = sessionStorage.getItem(g.key) !== 'false'; } catch (e) { g.open = true; }
+  });
 
   function navButton(s) {
     var b = el('button', 'tab-btn' + (site === s[0] ? ' active' : ''), s[1]);
-    if (s[0] && s[0] !== 'wizard' && catalog.length) b.appendChild(el('span', 'tab-count', String(catalog.filter(function (t) { return t.plan === s[0]; }).length)));
+    if (s[0] && !isWizard(s[0]) && catalog.length) b.appendChild(el('span', 'tab-count', String(catalog.filter(function (t) { return t.plan === s[0]; }).length)));
     if (site === s[0]) b.setAttribute('aria-current', 'page');
     b.addEventListener('click', function () {
       site = s[0];
@@ -950,31 +982,32 @@ ${siteHistorySections}
   function renderNav() {
     var nav = document.getElementById('sidebar');
     nav.innerHTML = '';
-    var children = null;
+    var made = {};
     SITES.forEach(function (s) {
-      if ((s[0] === 'admin' || s[0] === 'wizard') && !isLocal) return; // migration runs and settings need the local dashboard
-      if (FUNCTIONAL_SITES.indexOf(s[0]) === -1) { nav.appendChild(navButton(s)); return; }
-      if (!children) {
-        var toggle = el('button', 'tab-btn nav-toggle' + (!functionalOpen && FUNCTIONAL_SITES.indexOf(site) !== -1 ? ' active' : ''), 'Functional Test Cases');
+      if ((s[0] === 'admin' || isWizard(s[0])) && !isLocal) return; // migration runs and settings need the local dashboard
+      var group = NAV_GROUPS.filter(function (g) { return g.sites.indexOf(s[0]) !== -1; })[0];
+      if (!group) { nav.appendChild(navButton(s)); return; }
+      if (!made[group.id]) {
+        var toggle = el('button', 'tab-btn nav-toggle' + (!group.open && group.sites.indexOf(site) !== -1 ? ' active' : ''), group.title);
         toggle.type = 'button';
-        toggle.setAttribute('aria-expanded', String(functionalOpen));
-        toggle.setAttribute('aria-controls', 'functionalNav');
+        toggle.setAttribute('aria-expanded', String(group.open));
+        toggle.setAttribute('aria-controls', group.id);
         var chevron = el('span', 'nav-chevron', '▶');
         chevron.setAttribute('aria-hidden', 'true');
         toggle.appendChild(chevron);
         toggle.addEventListener('click', function () {
-          functionalOpen = !functionalOpen;
-          try { sessionStorage.setItem(NAV_OPEN_KEY, String(functionalOpen)); } catch (e) { /* storage unavailable */ }
+          group.open = !group.open;
+          try { sessionStorage.setItem(group.key, String(group.open)); } catch (e) { /* storage unavailable */ }
           renderNav();
-          nav.querySelector('.nav-toggle').focus();
+          nav.querySelector('[aria-controls="' + group.id + '"]').focus();
         });
         nav.appendChild(toggle);
-        children = el('div', 'nav-children');
-        children.id = 'functionalNav';
-        children.hidden = !functionalOpen;
-        nav.appendChild(children);
+        made[group.id] = el('div', 'nav-children');
+        made[group.id].id = group.id;
+        made[group.id].hidden = !group.open;
+        nav.appendChild(made[group.id]);
       }
-      children.appendChild(navButton(s));
+      made[group.id].appendChild(navButton(s));
     });
   }
 
@@ -984,7 +1017,7 @@ ${siteHistorySections}
       // Only the wizard's current stage is listed.
       var rows = e.querySelectorAll('tr[data-stage]'), shown = 0;
       Array.prototype.forEach.call(rows, function (r) {
-        var other = r.getAttribute('data-stage') !== wizardStage;
+        var other = r.getAttribute('data-stage') !== wizardStage || r.getAttribute('data-device') !== wizardDevice();
         r.classList.toggle('hidden', other);
         if (!other) shown++;
       });
@@ -1002,17 +1035,17 @@ ${siteHistorySections}
     var admin = site === 'admin' && isLocal;
     if (admin) document.getElementById('pageSub').textContent = 'Settings for runs on this computer: environment URLs and the number of workers.';
     document.getElementById('adminPanel').classList.toggle('hidden', !admin);
-    var wizard = site === 'wizard' && isLocal;
+    var wizard = isWizard(site) && isLocal;
     document.getElementById('pageHead').classList.toggle('hidden', wizard);
     document.getElementById('wizardPanel').classList.toggle('hidden', !wizard);
-    if (wizard) window.AskBlueWizard.show();
+    if (wizard) window.AskBlueWizard.show(wizardDevice());
     Array.prototype.forEach.call(document.querySelectorAll('[data-overview]'), function (e) { e.classList.toggle('hidden', !!site); });
     if (admin) { loadEnvs(); loadSettings(); }
     renderRunSection();
   }
 
   function renderRunSection() {
-    var view = viewSite(), wizard = site === 'wizard';
+    var view = viewSite(), wizard = isWizard(site);
     document.getElementById('runSection').classList.toggle('hidden', site === 'admin' || (wizard && !view));
     document.getElementById('runTestsHeading').textContent = !view ? 'Run tests' : 'Run ' + toolName() + ' tests';
     document.getElementById('baselineControls').classList.toggle('hidden', !isBaseline(view));
@@ -1022,7 +1055,7 @@ ${siteHistorySections}
   }
 
   function showWizardPlan(plan, stage) {
-    if (site !== 'wizard') return; // the wizard finished loading after another page was opened
+    if (!isWizard(site)) return; // the wizard finished loading after another page was opened
     if (plan !== wizardPlan || stage !== wizardStage) {
       wizardPlan = plan;
       wizardStage = stage;
