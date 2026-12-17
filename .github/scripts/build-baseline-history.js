@@ -19,7 +19,7 @@ const STYLE = `<style>
   .pill { font-size:11px; font-weight:600; padding:1px 8px; border-radius:999px } .passed { background:#dff3e4; color:#17683a } .failed, .timedOut, .interrupted { background:#fbe0dd; color:#9a2a1c } .running, .skipped { background:#fdecc8; color:#7a5300 }
   button.del { font:inherit; font-size:12px; color:#9a2a1c; background:none; border:1px solid #e8b9b3; border-radius:6px; padding:1px 8px; cursor:pointer } button.del:hover { background:#fbe0dd }
   .pair { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:8px } .pair figure { margin:0; background:#fff; border:1px solid var(--rule); border-radius:8px; overflow:hidden }
-  .pair figcaption { padding:6px 10px; font-size:12px; color:var(--muted); border-bottom:1px solid var(--rule) } .pair img { display:block; width:100%; height:auto }
+  .pair figcaption { padding:6px 10px; font-size:12px; color:var(--muted); border-bottom:1px solid var(--rule) } .pair img { display:block; width:100%; height:auto } .pair.phone { max-width:800px }
   .res { background:#fff; border:1px solid var(--rule); border-radius:8px; padding:10px 14px; margin:10px 0 } pre { white-space:pre-wrap; font:12px/1.4 ui-monospace,Menlo,monospace; background:#f6f8fa; padding:8px; border-radius:6px; margin:6px 0 0 }
 </style>`;
 
@@ -79,10 +79,10 @@ function comparison(root, site, folder) {
             const actual = r.images.find((i) => i.name === `${m[1]}-side-by-side-actual.png`);
             if (actual) pairs.push({ name: m[1], expected: img, actual });
         }
-        const figs = pairs.map((p) => `<h3>${esc(p.name)}</h3><div class="pair">
+        const figs = pairs.map((p) => `<h3>${esc(p.name)}</h3><div class="pair${r.device === 'phone' ? ' phone' : ''}">
   <figure><figcaption>Baseline${base ? ` &middot; captured ${when(base.captured_at)}` : ''}</figcaption><a href="${url(p.expected.rel_path)}" target="_blank" rel="noopener"><img loading="lazy" src="${url(p.expected.rel_path)}" alt="baseline ${esc(p.name)}"></a></figure>
   <figure><figcaption>${envName(row.environment)} &middot; compared ${when(row.compared_at)}</figcaption><a href="${url(p.actual.rel_path)}" target="_blank" rel="noopener"><img loading="lazy" src="${url(p.actual.rel_path)}" alt="current ${esc(p.name)}"></a></figure></div>`).join('');
-        return `<div class="res"><strong>${esc(r.test_title)}</strong> <span class="pill ${r.status}">${r.status}</span>
+        return `<div class="res"><strong>${r.device === 'phone' ? 'Phone &middot; ' : ''}${esc(r.test_title)}</strong> <span class="pill ${r.status}">${r.status}</span>${r.ignored ? ` <span class="pill skipped">ignored</span> <span class="muted">by ${esc(r.ignored.by)}, ${when(r.ignored.at)}: ${esc(r.ignored.reason)}</span>` : ''}
 ${r.notes ? `<pre>${esc(r.notes)}</pre>` : ''}${r.error ? `<pre>${esc(r.error)}</pre>` : ''}${figs}</div>`;
     }).join('');
     const title = `${site} comparison, ${row.compared_at.slice(0, 16).replace('T', ' ')} UTC`;

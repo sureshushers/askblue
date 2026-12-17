@@ -262,7 +262,23 @@ and open `baselines/index.html`.
 
 Each `baseline-<site>` project also runs that tool's `tests/<site>/logic.spec.ts` (`@RecommendationFlow`), against the
 environment you choose, so post validation checks that AWS recommends the same plans as On-Prem. They take no screenshots,
-but capture runs include them too, so before and after migration run the same tests. The regular `medical` / `dental` / `vision`
+but capture runs include them too, so before and after migration run the same tests.
+
+### Phone view in the baseline projects
+
+Each tool also has a `baseline-<site>-phone` project: the same tests at 390×844 with touch. Run both together
+(the dashboard does) so they share one capture, with the phone screenshots under `phone/`, and one comparison.
+A run of only one size does not count towards a sign-off. From the command line:
+
+```
+npx playwright test --project=baseline-medical --project=baseline-medical-phone
+```
+
+### Failures that do not count
+
+A font file that fails to load is noted in the report but does not fail a test. In step 4, a failed test that
+you have inspected can be marked **Ignore it** with your name and a reason. It applies to that run only, can be
+undone until sign-off, and is listed in the PDF. The Playwright report itself is not changed. The regular `medical` / `dental` / `vision`
 projects still run them too.
 
 ### Captures and comparisons (SQLite index)

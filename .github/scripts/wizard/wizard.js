@@ -17,7 +17,7 @@
   var STAGES = [['staging', 'Staging'], ['prod', 'Production']];
 
   var root = null, onRunStarted = null, onPlanShown = null;
-  var S = { stage: 'staging', overrideOpen: false, plan: 'medical', step: {}, signOpen: false, W: null, caps: {}, results: {}, catalog: [], running: false, check: {}, screen: {}, diff: false, error: '', busy: false };
+  var S = { stage: 'staging', overrideOpen: false, plan: 'medical', step: {}, signOpen: false, ignoreOpen: 0, W: null, caps: {}, results: {}, catalog: [], running: false, check: {}, screen: {}, diff: false, error: '', busy: false };
 
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function host(u) { return String(u || '').replace(/^https?:\/\//, '').replace(/\/$/, ''); }
@@ -58,28 +58,60 @@
   function groups(site) {
     var tests = planCatalog(site), r = validation(site);
     var byTitle = {};
-    if (r) r.comparison.results.forEach(function (x) { byTitle[x.title] = x.status; });
+    var id = function (x) { return (x.device || 'desktop') + '|' + x.title; }; // the same test runs on desktop and phone
+    if (r) r.comparison.results.forEach(function (x) { byTitle[id(x)] = x; });
     var tags = {};
     tests.forEach(function (t) { t.tags.forEach(function (g) { if (GROUP_ORDER.indexOf(g) >= 0) tags[g] = 1; }); });
     return GROUP_ORDER.filter(function (g) { return tags[g]; }).map(function (g) {
       var members = tests.filter(function (t) { return t.tags.indexOf(g) >= 0; });
-      var seen = 0, failed = 0;
-      members.forEach(function (t) { var st = byTitle[t.title]; if (st) { seen++; if (st === 'failed') failed++; } });
-      return { name: GROUP_LABEL[g] || g, count: members.length, state: !seen ? 'wait' : failed ? 'bad' : 'ok', failed: failed };
+      var seen = 0, failed = 0, ignored = 0;
+      members.forEach(function (t) { var x = byTitle[id(t)]; if (x) { seen++; if (x.failed) { if (x.ignored) ignored++; else failed++; } } });
+      return { name: GROUP_LABEL[g] || g, count: members.length, state: !seen ? 'wait' : failed ? 'bad' : 'ok', failed: failed, ignored: ignored };
     });
   }
 
-  function prettyScreen(n) { var t = n.replace(/-/g, ' '); return t.charAt(0).toUpperCase() + t.slice(1); }
+  function isPhone(n) { return n.indexOf('phone-') === 0; }
+  function prettyScreen(n) { var t = n.replace(/^phone-/, '').replace(/-/g, ' '); return (isPhone(n) ? 'Phone · ' : '') + t.charAt(0).toUpperCase() + t.slice(1); }
   function shotsHtml(plan, cmp) {
     var list = cmp && cmp.screens || [];
     if (!list.length) return '<div class="row"><div class="shot">On-Prem · summary screen for a chosen set of answers</div><div class="shot">AWS · same answers, same screen</div></div>';
     var cur = list.filter(function (x) { return x.name === S.screen[plan]; })[0] || list[0];
-    var opts = list.map(function (x) { return '<option value="' + esc(x.name) + '"' + (x === cur ? ' selected' : '') + '>' + esc(prettyScreen(x.name)) + '</option>'; }).join('');
-    var img = function (label, src) { return '<figure style="flex:1 1 320px;margin:0;display:flex;flex-direction:column;gap:8px;min-width:0"><figcaption style="font-size:14px;font-weight:600">' + label + '</figcaption><a href="' + esc(src) + '" target="_blank" rel="noopener"><img src="' + esc(src) + '" alt="' + esc(label + ' · ' + prettyScreen(cur.name)) + '" style="width:100%;height:auto;max-height:640px;object-fit:contain;object-position:top;border:1px solid var(--line);border-radius:10px;background:#fff"></a></figure>'; };
+    var opts = [['Desktop', false], ['Phone', true]].map(function (size) {
+      var these = list.filter(function (x) { return isPhone(x.name) === size[1]; });
+      return these.length ? '<optgroup label="' + size[0] + '">' + these.map(function (x) { return '<option value="' + esc(x.name) + '"' + (x === cur ? ' selected' : '') + '>' + esc(prettyScreen(x.name)) + '</option>'; }).join('') + '</optgroup>' : '';
+    }).join('');
+    var phone = isPhone(cur.name);
+    var img = function (label, src) {
+      var frame = phone ? 'max-width:392px;max-height:640px;overflow-y:auto;border:1px solid var(--line);border-radius:10px' : '';
+      var fit = phone ? 'display:block;width:100%;height:auto;background:#fff' : 'width:100%;height:auto;max-height:640px;object-fit:contain;object-position:top;border:1px solid var(--line);border-radius:10px;background:#fff';
+      return '<figure style="flex:1 1 ' + (phone ? '240px' : '320px') + ';margin:0;display:flex;flex-direction:column;gap:8px;min-width:0"><figcaption style="font-size:14px;font-weight:600">' + label + '</figcaption><div style="' + frame + '"' + (phone ? ' tabindex="0"' : '') + '><a href="' + esc(src) + '" target="_blank" rel="noopener"><img src="' + esc(src) + '" alt="' + esc(label + ' · ' + prettyScreen(cur.name)) + '" style="' + fit + '"></a></div></figure>';
+    };
     return '<div style="display:flex;flex-direction:column;gap:12px"><div class="row" style="align-items:flex-end"><div class="field" style="flex:2 1 300px"><label class="l" for="wzScreen">Summary screen (same answers on both sites)</label><select id="wzScreen">' + opts + '</select></div>' +
       (cur.diff ? '<button type="button" class="btn sm" data-act="diff" aria-pressed="' + !!S.diff + '">' + (S.diff ? 'Hide differences' : 'Show differences') + '</button>' : '') + '</div>' +
       '<div class="row">' + img('On-Prem capture', cur.expected) + img('AWS', cur.actual) + (S.diff && cur.diff ? img('Differences', cur.diff) : '') + '</div>' +
       '<p class="muted" style="font-size:13px">Click an image to open it full size.</p></div>';
+  }
+
+  function openFailures(cmp) { return cmp.results.filter(function (x) { return x.failed && !x.ignored; }).length; }
+
+  function failuresHtml(plan, cmp, signed) {
+    var list = cmp ? cmp.results.filter(function (x) { return x.failed; }) : [];
+    if (!list.length) return '';
+    var ignored = list.length - openFailures(cmp);
+    var link = function (label, src) { return src ? '<a class="lnk" href="' + esc(src) + '" target="_blank" rel="noopener">' + label + '</a>' : ''; };
+    var rows = list.map(function (x) {
+      var title = (x.device === 'phone' ? 'Phone · ' : '') + x.title;
+      var why = String(x.error || 'No error text was recorded.').replace(/\u001b\[[0-9;]*m/g, '').split('\n').filter(function (l) { return l.trim(); }).slice(0, 10).join('\n');
+      var shots = x.screens.map(function (sc) { return '<div style="display:flex;gap:10px;flex-wrap:wrap;font-size:13px"><span>' + esc(prettyScreen(sc.name)) + ':</span>' + link('On-Prem', sc.expected) + link('AWS', sc.actual) + link('Differences', sc.diff) + '</div>'; }).join('');
+      var action = x.ignored
+        ? '<div style="font-size:13px"><span class="status ok">Ignored</span> by ' + esc(x.ignored.by) + ', ' + esc(when(x.ignored.at)) + ': ' + esc(x.ignored.reason) + (signed ? '' : ' <button type="button" class="btn sm" data-ignore-undo="' + x.id + '">Undo</button>') + '</div>'
+        : signed ? ''
+        : S.ignoreOpen === x.id
+          ? '<div class="field" style="max-width:320px"><label class="l" for="wzIgBy">Your name</label><input type="text" id="wzIgBy" maxlength="80" value="' + esc(userName()) + '"></div><div class="field"><label class="l" for="wzIgWhy">What you checked, and why it is not a problem</label><textarea id="wzIgWhy" rows="2" maxlength="500"></textarea></div><div class="row" style="gap:12px"><button type="button" class="btn primary" data-ignore-confirm="' + x.id + '">Ignore this failure</button><button type="button" class="btn" data-ignore-cancel>Cancel</button></div>'
+          : '<div><button type="button" class="btn sm" data-ignore-open="' + x.id + '">Ignore it…</button></div>';
+      return '<div style="display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:10px;padding:12px"><div style="font-weight:600">' + esc(title) + '</div><pre style="margin:0;white-space:pre-wrap;word-break:break-word;font-size:12px;max-height:120px;overflow:auto" tabindex="0">' + esc(why) + '</pre>' + shots + action + '</div>';
+    }).join('');
+    return '<div style="display:flex;flex-direction:column;gap:10px"><h3>Failed tests · ' + (list.length - ignored) + ' to review' + (ignored ? ' · ' + ignored + ' ignored' : '') + '</h3><p class="muted" style="font-size:13px">Look at the screens first. Ignoring applies to this run only, and is listed in the PDF.</p>' + rows + '</div>';
   }
 
   function html() {
@@ -117,7 +149,7 @@
       body = '<div class="row" style="align-items:flex-start"><section class="card main"><div><h2>Step 1 · Capture the On-Prem baseline</h2>' +
         '<p class="muted" style="margin-top:8px;line-height:1.55">Run this on the current On-Prem site, before migration. Playwright answers the plan finder\'s questions and saves what it sees: pages, headers and footers, images, links and the plan recommended for each set of answers. Earlier captures are kept, never overwritten.</p></div>' +
         '<div class="row"><div class="field"><div class="l">Environment</div><div class="ro">On-Prem · capture is On-Prem only</div></div>' +
-        '<div class="field"><div class="l">Scope</div><div class="ro">' + name + ' plan finder · ' + (pages ? pages + ' pages' : 'pages counted on first capture') + '</div></div>' +
+        '<div class="field"><div class="l">Scope</div><div class="ro">' + name + ' plan finder · ' + (pages ? pages + ' pages, desktop and phone' : 'pages counted on first capture') + '</div></div>' +
         '<div class="field full"><div class="l">Site</div><div class="ro">' + esc(onprem) + ' · URL for each environment is set under Admin</div></div></div>' +
         (onprem ? '' : '<div class="err">No ' + stageName + ' On-Prem URL is set. Add it under Admin first.</div>') +
         '<div class="row" style="align-items:center;gap:12px"><button type="button" class="btn primary" data-act="capture"' + (onprem ? runDis : ' disabled') + '>Capture new ' + name + ' baseline</button>' +
@@ -155,7 +187,7 @@
         '<div class="row"><div class="field"><div class="l">Environment</div><div class="ro aws">AWS' + (aws ? ' · ' + esc(aws) : '') + '</div></div>' +
         '<div class="field" style="flex:2 1 300px"><label class="l" for="wzCmp">Compare against</label><select id="wzCmp"><option value="">' + (has ? 'Latest On-Prem capture' : 'No capture yet') + '</option>' +
         caps.map(function (c) { return '<option value="' + esc(c.folder) + '"' + (S.pick === c.folder ? ' selected' : '') + '>' + esc(capLine(c, plan)) + '</option>'; }).join('') + '</select></div></div>' +
-        '<div class="prog"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:14px"><span style="font-weight:600">' + (tests ? tests + ' tests ready' : 'Tests ready after first capture') + '</span><span class="muted">Pages and recommendation logic</span></div>' +
+        '<div class="prog"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:14px"><span style="font-weight:600">' + (tests ? tests + ' tests ready' : 'Tests ready after first capture') + '</span><span class="muted">Pages and recommendation logic, desktop and phone</span></div>' +
         '<div class="track"><i style="width:' + (S.running ? '8' : '0') + '%"></i></div><div class="muted" style="font-size:13px">' + (S.running ? 'A run is in progress. Counts show in the progress window.' : 'Not started') + ' · workers and Show browser are set under Admin</div></div>' +
         '<div class="row" style="align-items:center;gap:12px"><button type="button" class="btn primary" data-act="validate"' + (canRun ? '' : ' disabled') + '>Run post validation</button>' +
         (!has ? '<span class="muted" style="font-size:13px">Needs a baseline capture first.</span>' : waiting ? '<span class="muted" style="font-size:13px">Mark the migration complete in step 2 first.</span>' : locked ? '<span class="muted" style="font-size:13px">Locked until staging is signed off.</span>' : (!aws ? '<span class="muted" style="font-size:13px">Set the AWS URL under Admin first.</span>' : runNote)) + '</div></section>' +
@@ -171,13 +203,14 @@
         '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">' + (reportHref ? '<a class="btn" style="display:flex;align-items:center;text-decoration:none;color:var(--ink)" href="' + reportHref + '" target="_blank" rel="noopener">Open full report</a>' : '<button type="button" class="btn" disabled>Open full report</button>') +
         (cmp ? '<a class="btn" style="display:flex;align-items:center;text-decoration:none;color:var(--ink)" href="/api/wizard/report.pdf?site=' + plan + '&stage=' + S.stage + '" download>Export PDF</a>' : '<button type="button" class="btn" disabled>Export PDF</button>') + (signed ? '<span class="badge-ok">✓ Signed off</span>' : '<button type="button" class="btn primary" data-sign="open"' + (canSign ? '' : ' disabled') + '>Sign off migration</button>') + '</div></div>' +
         '<div class="tiles"><div class="tile"><div class="k">Pages compared</div><div class="v">' + (cmp && cmp.capture ? cmp.capture.shot_count : '—') + '</div></div><div class="tile"><div class="k">Tests run</div><div class="v">' + (cmp ? cmp.total : '—') + '</div></div>' +
-        '<div class="tile"><div class="k">Differences found</div><div class="v ' + (cmp ? '' : 'muted') + '"' + (cmp && cmp.failed ? ' style="color:var(--red)"' : '') + '>' + (cmp ? cmp.failed : 'Pending') + '</div></div>' +
+        '<div class="tile"><div class="k">Differences found</div><div class="v ' + (cmp ? '' : 'muted') + '"' + (cmp && openFailures(cmp) ? ' style="color:var(--red)"' : '') + '>' + (cmp ? openFailures(cmp) : 'Pending') + '</div>' + (cmp && cmp.failed > openFailures(cmp) ? '<div class="muted" style="font-size:13px">plus ' + (cmp.failed - openFailures(cmp)) + ' ignored</div>' : '') + '</div>' +
         '<div class="tile"><div class="k">Compared against</div><div style="font-size:15px;font-weight:600;padding-top:8px">' + (cmp && cmp.capture ? esc(when(cmp.capture.captured_at)) + ' · ' + esc(cmp.capture.label || (name + ' baseline')) : (has ? 'Latest On-Prem capture' : 'No capture yet')) + '</div></div></div>' +
         '<div style="overflow-x:auto"><table><thead><tr><th>Check group</th><th>Tests</th><th>Result</th></tr></thead><tbody>' +
         (gs.length ? gs.map(function (g) {
-          return '<tr><td style="font-weight:600">' + esc(g.name) + '</td><td>' + (g.count || '—') + '</td><td><span class="status ' + g.state + '">' + (g.state === 'ok' ? 'Passed' : g.state === 'bad' ? 'Differences (' + g.failed + ')' : 'Awaiting run') + '</span></td></tr>';
+          return '<tr><td style="font-weight:600">' + esc(g.name) + '</td><td>' + (g.count || '—') + '</td><td><span class="status ' + g.state + '">' + (g.state === 'ok' ? 'Passed' : g.state === 'bad' ? 'Differences (' + g.failed + ')' : 'Awaiting run') + '</span>' + (g.ignored ? ' <span class="muted" style="font-size:13px">' + g.ignored + ' ignored</span>' : '') + '</td></tr>';
         }).join('') : '<tr><td colspan="3" class="muted">Check groups appear after the first capture.</td></tr>') + '</tbody></table></div>' +
         shotsHtml(plan, cmp) +
+        failuresHtml(plan, cmp, signed) +
         (S.signOpen && !signed ? '<div class="signbox"><h3 style="font-size:18px">Sign off the ' + name + ' plan finder on AWS</h3>' +
           '<label class="c"><input type="checkbox" id="wzC1"> I reviewed every difference in the report.</label>' +
           '<label class="c"><input type="checkbox" id="wzC2"> Recommended plans match the On-Prem baseline, or any difference is accepted.</label>' +
@@ -272,6 +305,20 @@
     }
   }
 
+  function ignore(resultId, undo) {
+    var plan = S.plan, body = { site: plan, stage: S.stage, resultId: resultId, undo: undo };
+    if (!undo) {
+      body.by = root.querySelector('#wzIgBy').value.trim(); body.reason = root.querySelector('#wzIgWhy').value.trim();
+      // Say so next to the form, keeping what was typed.
+      if (!body.by || !body.reason) { root.querySelector(body.by ? '#wzIgWhy' : '#wzIgBy').focus(); return; }
+      setUserName(body.by);
+    }
+    S.error = '';
+    postJson('/api/wizard/ignore', body)
+      .then(function () { S.ignoreOpen = 0; return load(); })
+      .catch(function (e) { S.error = e.message; draw(); });
+  }
+
   function confirmSignOff() {
     var plan = S.plan, by = root.querySelector('#wzBy').value.trim();
     if (!by) { S.error = 'Enter your name to sign off.'; draw(); return; }
@@ -291,7 +338,11 @@
       try { sessionStorage.setItem(STAGE_KEY, S.stage); } catch (e2) { }
       return load();
     }
-    if (t.dataset.override) { S.overrideOpen = t.dataset.override === 'open'; S.error = ''; }
+    if (t.dataset.ignoreOpen) { S.ignoreOpen = +t.dataset.ignoreOpen; S.error = ''; }
+    else if ('ignoreCancel' in t.dataset) { S.ignoreOpen = 0; S.error = ''; }
+    else if (t.dataset.ignoreConfirm) { return ignore(+t.dataset.ignoreConfirm, false); }
+    else if (t.dataset.ignoreUndo) { return ignore(+t.dataset.ignoreUndo, true); }
+    else if (t.dataset.override) { S.overrideOpen = t.dataset.override === 'open'; S.error = ''; }
     else if (t.dataset.plan) { S.plan = t.dataset.plan; S.signOpen = false; S.overrideOpen = false; S.error = ''; }
     else if (t.dataset.go) { setStep(p, +t.dataset.go); S.signOpen = false; S.error = ''; }
     else if (t.dataset.set) { setStep(p, +t.dataset.set); }

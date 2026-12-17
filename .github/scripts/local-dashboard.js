@@ -59,11 +59,17 @@ function buildCatalog() {
     spawnSync(process.execPath, [path.join(SCRIPTS, 'build-test-catalog.js'), listFile, path.join(SITE, 'test-catalog.json')], { stdio: 'inherit' });
 }
 
-function playwrightArgs({ project, testFilter, location, title, env, updateSnapshots, headed, capture, label, wizard, stage = 'prod' }) {
+function playwrightArgs({ project, testFilter, location, title, device, env, updateSnapshots, headed, capture, label, wizard, stage = 'prod' }) {
     const args = [PLAYWRIGHT_CLI, 'test', `--reporter=${project && project.startsWith('baseline-') ? './utils/baseline-db-reporter.js,' : ''}list,html,json,./utils/collapse-steps-reporter.js`];
     if (project) {
         if (!PROJECTS.includes(project)) return { error: `project must be one of ${PROJECTS.join(', ')}.` };
-        args.push(`--project=${project}`);
+        // Each migration tool has a desktop and a phone project; both run unless one size is asked for.
+        if (device !== undefined && !['desktop', 'phone'].includes(device)) return { error: 'device must be desktop or phone.' };
+        if (!project.startsWith('baseline-')) args.push(`--project=${project}`);
+        else {
+            if (device !== 'phone') args.push(`--project=${project}`);
+            if (device !== 'desktop') args.push(`--project=${project}-phone`);
+        }
     } else {
         REGRESSION_PROJECTS.forEach((p) => args.push(`--project=${p}`));
     }
@@ -105,7 +111,8 @@ function playwrightArgs({ project, testFilter, location, title, env, updateSnaps
     if (headed) args.push('--headed', '--workers=1');
     else if (baseline && stage === 'prod') args.push('--workers=1'); // keep the load on the live site low
     else if (readSettings().workers) args.push(`--workers=${readSettings().workers}`);
-    const full = baseline && !updateSnapshots && !testFilter && !location && !title;
+    else if (baseline) args.push('--workers=4'); // desktop and phone together would otherwise run up to 8
+    const full = baseline && !updateSnapshots && !testFilter && !location && !title && !device;
     return { args, baselineEnv: baseline ? (env || 'onprem') : undefined, stage: baseline ? stage : undefined, full };
 }
 
@@ -267,11 +274,21 @@ function latestAwsComparison(site, stage, allScreens) {
         const row = bdb.listComparisons(d, site).find((c) => c.environment === 'aws' && c.stage === stage && c.full_run && c.status !== 'running');
         if (!row) return null;
         const cap = row.baseline_capture_id ? d.prepare('SELECT folder, label, captured_at, shot_count FROM captures WHERE id = ?').get(row.baseline_capture_id) : null;
-        const results = bdb.comparisonResults(d, row.id).map((r) => ({ title: r.test_title, status: r.status, error: allScreens ? (r.error || '') : undefined }));
+        const stored = bdb.comparisonResults(d, row.id);
+        const url = (i) => '/baselines/' + i.rel_path.replace(/\\/g, '/');
+        const results = stored.map((r) => {
+            const failed = bdb.isFailure(r.status);
+            const screens = {};
+            if (failed) for (const i of r.images) {
+                const m = /^(.+)-side-by-side-(expected|actual|diff)\.png$/.exec(i.name);
+                if (m) (screens[m[1]] = screens[m[1]] || { name: m[1] })[m[2]] = url(i);
+            }
+            return { id: r.id, title: r.test_title, device: r.device, status: r.status, failed, ignored: r.ignored, error: failed || allScreens ? (r.error || '') : undefined, screens: Object.values(screens) };
+        });
         const shots = {};
         for (const i of d.prepare('SELECT name, rel_path FROM comparison_images WHERE comparison_id = ? ORDER BY rowid').all(row.id)) {
             const rel = i.rel_path.replace(/\\/g, '/'); // saved with backslashes on Windows
-            const m = (allScreens ? /^(.+)-side-by-side-(expected|actual|diff)\.png$/ : /^(summary-.+)-side-by-side-(expected|actual|diff)\.png$/).exec(i.name);
+            const m = (allScreens ? /^(.+)-side-by-side-(expected|actual|diff)\.png$/ : /^((?:phone-)?summary-.+)-side-by-side-(expected|actual|diff)\.png$/).exec(i.name);
             if (!m || !/^comparisons\/[A-Za-z0-9_.\/-]+\.png$/.test(rel) || rel.includes('..')) continue;
             (shots[m[1]] = shots[m[1]] || { name: m[1] })[m[2]] = '/baselines/' + rel;
             if (allScreens) shots[m[1]].order = parseInt(path.basename(rel), 10) || 0;
@@ -290,10 +307,11 @@ function buildReportData(site, stage) {
     try { catalog = JSON.parse(fs.readFileSync(path.join(SITE, 'test-catalog.json'), 'utf8')); } catch { }
     const tests = catalog.filter((t) => t.plan === `baseline-${site}`);
     const byTitle = {};
-    cmp.results.forEach((r) => { byTitle[r.title] = r; });
+    const testId = (t) => `${t.device || 'desktop'}|${t.title}`;
+    cmp.results.forEach((r) => { byTitle[testId(r)] = r; });
     const count = (list) => {
-        const m = { total: list.length, passed: 0, failed: 0, skipped: 0, flaky: 0, notRun: 0 };
-        list.forEach((t) => { const r = byTitle[t.title]; if (!r) m.notRun++; else if (m[r.status] !== undefined) m[r.status]++; else m.notRun++; });
+        const m = { total: list.length, passed: 0, failed: 0, ignored: 0, skipped: 0, flaky: 0, notRun: 0 };
+        list.forEach((t) => { const r = byTitle[testId(t)]; if (!r) m.notRun++; else if (r.failed) m[r.ignored ? 'ignored' : 'failed']++; else if (m[r.status] !== undefined) m[r.status]++; else m.notRun++; });
         return m;
     };
     const groups = REPORT_GROUPS.filter((g) => tests.some((t) => t.tags.includes(g))).map((g) => ({ name: g === '@RecommendationFlow' ? 'Recommendation logic' : g, ...count(tests.filter((t) => t.tags.includes(g))) }));
@@ -302,12 +320,15 @@ function buildReportData(site, stage) {
         const entry = { name: sc.name };
         for (const k of ['expected', 'actual', 'diff']) {
             const file = path.join(BASELINES, (sc[k] || '').slice('/baselines/'.length));
-            if (sc[k] && file.startsWith(BASELINES + path.sep) && fs.existsSync(file)) entry[k] = 'data:image/png;base64,' + fs.readFileSync(file).toString('base64');
+            if (!sc[k] || !file.startsWith(BASELINES + path.sep) || !fs.existsSync(file)) continue;
+            const png = fs.readFileSync(file);
+            entry[k] = 'data:image/png;base64,' + png.toString('base64');
+            if (png.length > 24) entry[`${k}Size`] = [png.readUInt32BE(16), png.readUInt32BE(20)];
         }
         if (entry.expected && entry.actual) screens.push(entry);
     }
     const w = wizardView(stage)[site];
-    return { site, stage, override: w.override, cmp, overall: count(tests), groups, failures: cmp.results.filter((r) => r.status === 'failed'), screens, run: lastValidationRun(site, stage), migration: w.migrationConfirmed, signOff: w.signOff, urls: { onprem: w.onprem, aws: w.aws }, generatedAt: new Date().toISOString() };
+    return { site, stage, override: w.override, cmp, overall: count(tests), groups, failures: cmp.results.filter((r) => r.failed).map((r) => (r.device === 'phone' ? { ...r, title: `Phone · ${r.title}` } : r)), screens, run: lastValidationRun(site, stage), migration: w.migrationConfirmed, signOff: w.signOff, urls: { onprem: w.onprem, aws: w.aws }, generatedAt: new Date().toISOString() };
 }
 
 async function wizardReportPdf(site, stage) {
@@ -336,6 +357,25 @@ function wizardView(stage) {
         out[s] = { ...state[s], locked: prodLocked(s, stage), lastValidationRun: lastValidationRun(s, stage), aws, onprem, sameUrl: !!aws && cleanUrl(aws).url === cleanUrl(onprem).url };
     }
     return out;
+}
+
+// A person looked at a failed test and decided it is not a problem. Kept with that run only.
+function ignoreFailure(body) {
+    const site = body && body.site, stage = (body && body.stage) || 'prod';
+    if (!REGRESSION_PROJECTS.includes(site)) return { status: 400, body: { error: 'site must be medical, dental or vision.' } };
+    if (!STAGES.includes(stage)) return { status: 400, body: { error: 'stage must be staging or prod.' } };
+    if (readWizardState(stage)[site].signOff) return { status: 409, body: { error: 'Already signed off. Sign-offs are read-only.' } };
+    const cmp = latestAwsComparison(site, stage);
+    const result = cmp && cmp.results.find((r) => r.id === body.resultId);
+    if (!result || !result.failed) return { status: 409, body: { error: 'That failure is not part of the latest validation run. Reload the page.' } };
+    if (body.undo === true) bdb.withDb(ROOT, (d) => bdb.unignoreResult(d, result.id));
+    else {
+        const by = typeof body.by === 'string' ? body.by.trim() : '', reason = typeof body.reason === 'string' ? body.reason.trim() : '';
+        if (!by || by.length > 80 || /[\r\n]/.test(by)) return { status: 400, body: { error: 'Enter your name (one line, up to 80 characters).' } };
+        if (!reason || reason.length > 500) return { status: 400, body: { error: 'Say what you checked (up to 500 characters).' } };
+        bdb.withDb(ROOT, (d) => bdb.ignoreResult(d, result.id, by, reason));
+    }
+    return { status: 200, body: { ok: true } };
 }
 
 function wizardAction(kind, body) {
@@ -374,9 +414,9 @@ function wizardAction(kind, body) {
 
 const sameMachine = (req) => /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(req.headers.host || '') && /^application\/json/.test(req.headers['content-type'] || '');
 
-function describeRun({ project, testFilter, location, title, env, updateSnapshots, headed, capture, label, stage = 'prod' }) {
+function describeRun({ project, testFilter, location, title, device, env, updateSnapshots, headed, capture, label, stage = 'prod' }) {
     const what = title ? `"${title}"` : location || testFilter || (project ? `all ${project} tests` : 'full regression suite');
-    const base = project && (title || location || testFilter) ? `${what} on ${project}` : what;
+    const base = (project && (title || location || testFilter) ? `${what} on ${project}` : what) + (device ? ` (${device})` : '');
     return project && project.startsWith('baseline-') ? `${base} [${updateSnapshots ? `capture new baseline${label ? ` "${String(label).trim()}"` : ''}` : `compare to ${capture ? `capture ${capture}` : 'latest capture'}`}, ${STAGE_NAMES[stage]} ${env === 'aws' ? 'AWS' : 'On-Prem'}${headed ? ', browser visible' : ''}]` : base;
 }
 
@@ -391,8 +431,8 @@ function startRun(body) {
     fs.rmSync(report, { recursive: true, force: true });
     fs.rmSync(stats, { force: true });
 
-    const { project, testFilter, location, title, env, updateSnapshots, headed, capture, label } = body;
-    current = { label: describeRun(body), params: { project, testFilter, location, title, env, updateSnapshots, headed, capture, stage }, startedAt: new Date().toISOString(), lastLine: 'Starting…', results: {} };
+    const { project, testFilter, location, title, device, env, updateSnapshots, headed, capture, label } = body;
+    current = { label: describeRun(body), params: { project, testFilter, location, title, device, env, updateSnapshots, headed, capture, stage }, startedAt: new Date().toISOString(), lastLine: 'Starting…', results: {} };
     console.log(`\n▶ ${current.label}\n  playwright ${args.slice(1).join(' ')}`);
     const log = fs.createWriteStream(path.join(WORK, 'last-run.log'));
     const child = spawn(process.execPath, args, {
@@ -554,14 +594,14 @@ http.createServer((req, res) => {
         }).catch((e) => json(res, 500, { error: `Could not build the PDF: ${e.message}` }));
         return;
     }
-    if (req.method === 'POST' && (['/api/wizard/migration', '/api/wizard/signoff', '/api/wizard/override'].includes(req.url))) {
+    if (req.method === 'POST' && (['/api/wizard/migration', '/api/wizard/signoff', '/api/wizard/override', '/api/wizard/ignore'].includes(req.url))) {
         if (!sameMachine(req)) return json(res, 403, { error: 'Forbidden.' });
         let data = '';
         req.on('data', (c) => { data += c; if (data.length > 1e5) req.destroy(); });
         req.on('end', () => {
             let body;
             try { body = JSON.parse(data || '{}'); } catch { return json(res, 400, { error: 'Invalid JSON.' }); }
-            const result = wizardAction(req.url.slice('/api/wizard/'.length), body);
+            const result = req.url === '/api/wizard/ignore' ? ignoreFailure(body) : wizardAction(req.url.slice('/api/wizard/'.length), body);
             json(res, result.status, result.body);
         });
         return;

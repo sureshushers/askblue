@@ -33,7 +33,7 @@ export function normalizeUrl(url: string): string {
 export type LinkKind = 'anchor' | 'mailto' | 'tel' | 'pdf' | 'crossapp' | 'internal' | 'external';
 export interface Link { where: string; name: string; kind: LinkKind; href: string; target: string; hasRel: boolean; host?: string }
 export interface Img { where: string; src: string; alt: string; hasAlt: boolean; loaded: boolean }
-export interface Inventory { page: string; title: string; h1: string; landmarks: string[]; images: Img[]; links: Link[]; requestFailures?: string[]; pageErrors?: string[] }
+export interface Inventory { page: string; title: string; h1: string; landmarks: string[]; images: Img[]; links: Link[]; cards?: string[]; menuReturns?: boolean; requestFailures?: string[]; pageErrors?: string[] }
 
 export async function settle(page: Page, timeoutMs = 8000) {
   const state = () => page.evaluate(() => JSON.stringify([document.title, document.querySelector('h1')?.textContent?.trim(), [...document.images].map(i => [i.currentSrc, i.complete && i.naturalWidth > 0])]));
@@ -59,6 +59,9 @@ export async function collectInventory(page: Page, name: string): Promise<Invent
       h1: document.querySelector('h1')?.textContent?.trim().replace(/\s+/g, ' ') ?? '',
       landmarks: [...document.querySelectorAll('header,nav,main,[role=banner],[role=navigation],[role=contentinfo],[role=main]')].map(e => e.tagName.toLowerCase() + (e.getAttribute('role') ? `[${e.getAttribute('role')}]` : '')),
       images: [...document.querySelectorAll('img')].map(i => ({ where: where(i), src: i.currentSrc, alt: i.alt, hasAlt: i.hasAttribute('alt'), loaded: i.complete && i.naturalWidth > 0 })),
+      // On a phone "Your Responses" is a slider showing one card, so read what every card says.
+      cards: [...document.querySelectorAll('.slick-slide:not(.slick-cloned)')].filter(s => [...s.querySelectorAll('a')].some(a => /^\s*Edit/.test(a.textContent ?? '')))
+        .map(s => (s.textContent ?? '').trim().replace(/\s+/g, ' ')),
       links: [...document.querySelectorAll('a[href]')].map(a => ({ where: where(a), name: label(a), href: a.getAttribute('href')!, abs: (a as HTMLAnchorElement).href, target: (a as HTMLAnchorElement).target, hasRel: !!(a as HTMLAnchorElement).rel })),
     };
   });
@@ -69,7 +72,7 @@ export async function collectInventory(page: Page, name: string): Promise<Invent
     return { where: l.where, name: l.name, kind, href: kind === 'anchor' ? h : kind === 'mailto' || kind === 'tel' ? h.split('?')[0] : normalizeUrl(l.abs), target: l.target, hasRel: l.hasRel, host: hostOf(l.abs) };
   });
   const images: Img[] = raw.images.map(i => ({ where: i.where, src: normalizeUrl(i.src).split('/').pop() ?? '', alt: i.alt, hasAlt: i.hasAlt, loaded: i.loaded }));
-  return { page: name, title: raw.title, h1: raw.h1, landmarks: raw.landmarks, images, links };
+  return { page: name, title: raw.title, h1: raw.h1, landmarks: raw.landmarks, images, links, ...(raw.cards.length ? { cards: raw.cards } : {}) };
 }
 
 const key = (parts: (string | undefined)[]) => parts.join(' | ');
@@ -86,8 +89,10 @@ export function diffInventory(base: Inventory, cur: Inventory, knownFailures: Se
   cmpSet('landmark', [...new Set(base.landmarks)].sort(), [...new Set(cur.landmarks)].sort());
   cmpSet('image', base.images.map(i => key([i.where, i.src, `alt=${i.alt}`])), cur.images.map(i => key([i.where, i.src, `alt=${i.alt}`])));
   cmpSet('link', base.links.map(l => key([l.where, l.kind, l.name, l.href, `target=${l.target}`])), cur.links.map(l => key([l.where, l.kind, l.name, l.href, `target=${l.target}`])));
+  cmpSet('response card', base.cards ?? [], cur.cards ?? []);
   const known = new Set([...knownFailures, ...(base.requestFailures ?? []), ...(base.pageErrors ?? [])]);
-  [...(cur.requestFailures ?? []), ...(cur.pageErrors ?? [])].filter(x => !known.has(x)).forEach(x => out.push(`NEW failure: ${x}`));
+  [...(cur.requestFailures ?? []), ...(cur.pageErrors ?? [])].filter(x => !known.has(x) && !/^(\d{3}|FAILED) font /.test(x)) // fonts are noted in the report, not failed
+    .forEach(x => out.push(`NEW failure: ${x}`));
   return out;
 }
 

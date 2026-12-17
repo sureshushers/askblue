@@ -1,4 +1,4 @@
-import { test as base, expect, request, type APIRequestContext, type Page } from "@playwright/test";
+import { test as base, expect, request, type APIRequestContext, type Page, type Locator } from "@playwright/test";
 import fs from "fs";
 import path from "path";
 import { highlightMismatch } from "./highlight";
@@ -120,18 +120,46 @@ function judge(url: string, problem: string | undefined) {
     return { verdict, problem };
 }
 
-async function checkSummaryActions(page: Page, name: string) {
-    test.info().setTimeout(test.info().timeout + 30000);
+// Turn the phone's "Your Responses" slider until the card is the one showing.
+async function showCard(page: Page, card: Locator, count: number) {
+    const next = page.getByRole('link', { name: 'Next Answer Section' }).first();
+    const showing = () => card.evaluate(e => e.classList.contains('slick-current'));
+    for (let i = 0; i < count && !(await showing()); i++) {
+        await next.click();
+        await page.waitForTimeout(500); // the slide animation
+    }
+    await card.scrollIntoViewIfNeeded();
+    await expect.soft(card, 'Each "Your Responses" card should be reachable on a phone').toBeInViewport();
+}
+
+// Returns, on a phone, whether the menu's "Recommendation" item leads back to the Summary.
+async function checkSummaryActions(page: Page, name: string): Promise<boolean | undefined> {
+    let menuReturns: boolean | undefined;
     const steps = new ProgressBarSection(page);
-    const edits = page.getByRole('link', { name: /^Edit\b/ });
+    test.info().setTimeout(test.info().timeout + (steps.phone ? 60000 : 30000));
+    // On a phone only the showing card's Edit link is exposed, so go card by card.
+    const editText = { hasText: /^\s*Edit/ };
+    const cards = page.locator('.slick-slide:not(.slick-cloned)').filter({ has: page.locator('a', editText) });
+    const edits = steps.phone ? cards.locator('a', editText) : page.getByRole('link', { name: /^Edit\b/ });
+    if (steps.phone) await cards.first().waitFor({ state: 'attached' }).catch(() => {});
     const count = await edits.count();
     expect.soft(count, `${name}: Summary should have Edit links`).toBeGreaterThan(0);
     for (let i = 0; i < count; i++) {
-        const section = (await edits.nth(i).locator('xpath=ancestor::*[.//h3][1]//h3').first().innerText()).trim();
+        const section = (await edits.nth(i).locator('xpath=ancestor::*[.//h3][1]//h3').first().textContent())!.trim();
         await test.step(`Edit link for "${section}" opens that step`, async () => {
+            if (steps.phone) await showCard(page, cards.nth(i), count);
             await edits.nth(i).click();
             await expect.soft(steps.step(section), `${name}: "Edit" under ${section} should open the ${section} step`).toHaveClass(/active-step/);
             await steps.goTo('Recommendation');
+            if (steps.phone) {
+                const returned = await page.waitForURL(/\/summary/, { timeout: 4000 }).then(() => true, () => false);
+                menuReturns = returned && menuReturns !== false;
+                // The dead menu item still adds a "#" history entry, so Back may be needed more than once.
+                for (let back = 0; back < 3 && !/\/summary/.test(page.url()); back++) {
+                    await page.evaluate(() => history.back()); // page.goBack() aborts on these in-page entries
+                    await page.waitForTimeout(1000);
+                }
+            }
             await expect(edits, `${name}: back on the Summary`).toHaveCount(count);
             await waitForRates(page);
         });
@@ -141,6 +169,8 @@ async function checkSummaryActions(page: Page, name: string) {
         await viewResponses.first().click();
         await expect.soft(page.getByRole('heading', { name: 'Your Responses' }), `${name}: "View or Edit Your Responses" should show the responses`).toBeInViewport();
     }
+    if (menuReturns === false) test.info().annotations.push({ type: 'defect-candidate', description: `${name}: on a phone, "Recommendation" in the menu does not return to the Summary after an Edit` });
+    return menuReturns;
 }
 
 export async function checkPage(page: Page, name: string, opts: { links?: boolean; header?: 'hero' | 'nav' } = {}) {
@@ -160,7 +190,7 @@ export async function checkPage(page: Page, name: string, opts: { links?: boolea
     }
 
     const social = Object.fromEntries(inv.links.filter(l => l.where === 'footer' && / icon$/.test(l.name)).map(l => [l.name, l.href]));
-    expect.soft(social, `${name}: footer social links should match baseline/social-links.json`).toEqual(socialLinks[info.project.name.replace('baseline-', '')]);
+    expect.soft(social, `${name}: footer social links should match baseline/social-links.json`).toEqual(socialLinks[info.project.name.replace(/^baseline-|-phone$/g, '')]);
 
     expect.soft(inv.images.filter(i => !i.loaded).map(i => `${i.where}:${i.src}`), `${name}: images that failed to load`).toEqual([]);
     expect.soft(inv.images.filter(i => !i.hasAlt).map(i => `${i.where}:${i.src}`), `${name}: images without an alt attribute`).toEqual([]);
@@ -205,11 +235,16 @@ export async function checkPage(page: Page, name: string, opts: { links?: boolea
     }
 
     const file = inventoryFile(path.dirname(info.snapshotPath(`${name}.png`, { kind: 'screenshot' })), name);
-    const summaryActions = async () => { if (opts.links && name.startsWith('summary-')) await checkSummaryActions(page, name); };
-    if (info.config.updateSnapshots === 'all' || info.config.updateSnapshots === 'changed') { writeInventory(file, inv); await summaryActions(); return inv; }
+    const summaryActions = async () => (opts.links && name.startsWith('summary-') ? checkSummaryActions(page, name) : undefined);
+    if (info.config.updateSnapshots === 'all' || info.config.updateSnapshots === 'changed') {
+        const menuReturns = await summaryActions();
+        writeInventory(file, { ...inv, menuReturns });
+        return inv;
+    }
     const base: Inventory | undefined = readInventory(file);
     expect.soft(base, `${name}: baseline inventory missing (${path.relative(info.config.rootDir, file)}); capture it with --update-snapshots`).toBeTruthy();
     if (base) expect.soft(diffInventory(base, inv, knownFailuresIn(path.dirname(file))), `${name}: differences from the baseline inventory`).toEqual([]);
-    await summaryActions();
+    const menuReturns = await summaryActions();
+    if (base?.menuReturns) expect.soft(menuReturns, `${name}: the phone menu returned to the Summary when the baseline was captured`).toBe(true);
     return inv;
 }

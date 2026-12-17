@@ -65,7 +65,8 @@ function summarizeProjects(tests) {
     const OUTCOME = { expected: 'passed', unexpected: 'failed', flaky: 'flaky', skipped: 'skipped' };
     tests.forEach((t) => {
         if (!t.project) return;
-        const s = (out[t.project] = out[t.project] || { passed: 0, failed: 0, flaky: 0, skipped: 0, start: Infinity, end: 0, sum: 0 });
+        const project = t.project.replace(/-phone$/, ''); // a tool's desktop and phone tests count together
+        const s = (out[project] = out[project] || { passed: 0, failed: 0, flaky: 0, skipped: 0, start: Infinity, end: 0, sum: 0 });
         if (OUTCOME[t.outcome]) s[OUTCOME[t.outcome]]++;
         (t.results || []).forEach((r) => {
             const start = Date.parse(r.startTime);
@@ -1068,7 +1069,7 @@ ${siteHistorySections}
     });
     document.getElementById('testCount').textContent = shown.length + ' test' + (shown.length === 1 ? '' : 's') + (q ? ' match "' + q + '"' : '');
     var sharedLocation = {};
-    catalog.forEach(function (t) { var k = t.plan + '|' + t.location; sharedLocation[k] = (sharedLocation[k] || 0) + 1; });
+    catalog.forEach(function (t) { var k = t.project + '|' + t.location; sharedLocation[k] = (sharedLocation[k] || 0) + 1; });
 
     var byFile = {};
     // One site per page, so group by file alone.
@@ -1117,7 +1118,8 @@ ${siteHistorySections}
         var btn = runButton('▶ Run');
         btn.addEventListener('click', function () {
           var params = { project: t.plan, location: t.location };
-          if (sharedLocation[t.plan + '|' + t.location] > 1) params.title = t.title;
+          if (t.device) params.device = t.device;
+          if (sharedLocation[t.project + '|' + t.location] > 1) params.title = t.title;
           triggerRun(params, btn, '"' + t.title + '" on ' + siteName(t.plan));
         });
         var actions = el('div', 'shrink-0 flex items-center gap-2');
@@ -1136,12 +1138,13 @@ ${siteHistorySections}
   // Is catalog test t part of the run started with these params? (Mirrors the Playwright filters.)
   function inRun(t, p) {
     if (p.project && t.plan !== p.project) return false;
+    if (p.device && t.device !== p.device) return false;
     if (p.location && (p.location.indexOf(':') >= 0 ? t.location !== p.location : t.file !== p.location)) return false;
     if (p.testFilter && t.tags.indexOf(p.testFilter) < 0) return false;
     if (p.title && t.title !== p.title) return false;
     return true;
   }
-  function testKey(t) { return t.plan + '|' + t.location + '|' + t.title; }
+  function testKey(t) { return t.project + '|' + t.location + '|' + t.title; }
 
   var RUN_ICONS = {
     passed: '<span class="text-ok" title="Passed">✓</span>',
@@ -1294,7 +1297,7 @@ ${siteHistorySections}
         catalog = data.map(function (t) {
           return {
             title: t.title, describe: t.describe || '', tags: t.tags || (t.tag ? [t.tag] : []),
-            plan: t.plan, file: t.file, location: t.location || t.file,
+            plan: t.plan, project: t.project || t.plan, device: t.device, file: t.file, location: t.location || t.file,
           };
         });
         render();

@@ -17,6 +17,8 @@ const sharedProjectSettings = {
   video: 'off' as const,
 };
 
+const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
+
 // All three baseline projects are defined on every run, so a tool with no URL must not stop the others.
 const baselineUrl = (site: Site) => {
   try { return resolveBaseUrl(site); } catch { return `http://no-${currentStage()}-${currentEnv()}-url-for-${site}.invalid/`; }
@@ -62,15 +64,16 @@ export default defineConfig({
       },
     },
 
-    ...(includeBaseline ? (['medical', 'dental', 'vision'] as const) : []).map(site => ({
-      name: `baseline-${site}`,
+    // Each tool runs at desktop size and at phone size. Both save into the same capture, the phone's under phone/.
+    ...(includeBaseline ? (['medical', 'dental', 'vision'] as const) : []).flatMap(site => ([['', '', {}], ['-phone', '/phone', PHONE]] as const).map(([suffix, sub, screen]) => ({
+      name: `baseline-${site}${suffix}`,
       testDir: './tests',
       timeout: 90_000,
       workers: 4,
       testMatch: [`baseline/${site}/**/*.spec.ts`, `${site}/logic.spec.ts`],
-      snapshotPathTemplate: `baselines/{projectName}/${resolveCaptureFolder(__dirname, site, { capture: capturing })}/{arg}{ext}`,
-      use: { ...sharedProjectSettings, baseURL: baselineUrl(site) },
-    })),
+      snapshotPathTemplate: `baselines/baseline-${site}/${resolveCaptureFolder(__dirname, site, { capture: capturing })}${sub}/{arg}{ext}`,
+      use: { ...sharedProjectSettings, ...screen, baseURL: baselineUrl(site) },
+    }))),
 
   ],
 

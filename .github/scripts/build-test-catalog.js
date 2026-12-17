@@ -10,11 +10,15 @@ function walk(suite, describe) {
     for (const spec of suite.specs || []) {
         const file = spec.file.replace(/^tests\//, '');
         for (const t of spec.tests) {
+            // A tool's desktop and phone projects are listed together, told apart by device.
+            const phone = /^baseline-\w+-phone$/.test(t.projectName);
             catalog.push({
                 title: spec.title,
-                describe: describe.join(' › '),
+                describe: [...(phone ? ['Phone'] : []), ...describe].join(' › '),
                 tags: (spec.tags || []).map((tag) => (tag.startsWith('@') ? tag : `@${tag}`)),
-                plan: t.projectName,
+                plan: t.projectName.replace(/-phone$/, ''),
+                project: t.projectName,
+                device: t.projectName.startsWith('baseline-') ? (phone ? 'phone' : 'desktop') : undefined,
                 file,
                 line: spec.line,
                 location: `${file}:${spec.line}`,

@@ -4,10 +4,13 @@ import { BasePage } from "../base.page"
 export class ProgressBarSection extends BasePage {
 
     readonly nav: Locator;
+    // Phones show the steps inside a menu instead of a bar.
+    readonly phone: boolean;
 
     constructor(page: Page) {
         super(page);
-        this.nav = page.locator('nav:not(#mobile-nav)').filter({ hasText: 'About You' });
+        this.phone = (page.viewportSize()?.width ?? 1500) < 768;
+        this.nav = page.locator(this.phone ? '#mobile-nav' : 'nav:not(#mobile-nav)').filter({ hasText: 'About You' });
     }
 
     step(name: string): Locator {
@@ -15,6 +18,8 @@ export class ProgressBarSection extends BasePage {
     }
 
     async goTo(name: string) {
+        const menu = this.nav.getByRole('button');
+        if (this.phone && (await menu.getAttribute('aria-expanded')) !== 'true') await this.click(menu, 'the menu button');
         await this.click(this.step(name), `the "${name}" step in the progress bar`);
     }
 

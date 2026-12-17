@@ -13,7 +13,13 @@ const PLAN_ORDER = ['standard', 'basic', 'focus', 'high'];
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const words = (s) => s.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 
-function describe(site, name) {
+function describe(site, file) {
+    const phone = file.startsWith('phone/');
+    const d = describeSize(site, phone ? file.slice(6) : file);
+    return phone ? { ...d, group: `Phone · ${d.group}`, key: [d.key[0] + 10, ...d.key.slice(1)] } : d;
+}
+
+function describeSize(site, name) {
     if (name.startsWith('wizard-')) {
         const page = name.slice(7);
         const i = WIZARD_ORDER[site].indexOf(page);
@@ -42,7 +48,7 @@ function build(root, base = '', query = {}) {
         const all = caps[site];
         const chosen = all.find((c) => c.folder === query[site]) || all.find((c) => c.environment === 'onprem') || all[0];
         const sdir = chosen ? bdb.captureDir(root, site, chosen.folder) : path.join(root, 'baselines', `baseline-${site}`, 'none');
-        const pngs = fs.existsSync(sdir) ? fs.readdirSync(sdir).filter((f) => f.endsWith('.png')).map((f) => f.slice(0, -4)) : [];
+        const pngs = ['', 'phone/'].flatMap((sub) => (fs.existsSync(path.join(sdir, sub)) ? fs.readdirSync(path.join(sdir, sub)).filter((f) => f.endsWith('.png')).map((f) => sub + f.slice(0, -4)) : []));
         const items = pngs.map((name) => {
             let inv = null;
             try { inv = JSON.parse(fs.readFileSync(path.join(sdir, `${name}.inventory.json`), 'utf8')); } catch { }
@@ -52,7 +58,7 @@ function build(root, base = '', query = {}) {
         const groups = [];
         items.forEach((it) => { let g = groups.find((x) => x.name === it.group); if (!g) groups.push(g = { name: it.group, items: [] }); g.items.push(it); });
         const cards = (g) => g.items.map((it) => {
-            const url = `${base}baseline-${site}/${chosen.folder}/${encodeURIComponent(it.name)}.png`;
+            const url = `${base}baseline-${site}/${chosen.folder}/${it.name.split('/').map(encodeURIComponent).join('/')}.png`;
             const stats = it.inv
                 ? `${it.inv.images.length} images &middot; ${it.inv.links.length} links (${it.inv.links.filter((l) => l.kind === 'external' || l.kind === 'pdf').length} external) &middot; h1: ${esc(it.inv.h1 || '-')}`
                 : 'no inventory file (screenshot only)';

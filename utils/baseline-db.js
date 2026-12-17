@@ -89,6 +89,12 @@ CREATE TABLE IF NOT EXISTS comparison_images (
     name           TEXT NOT NULL,
     rel_path       TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS ignored_results (
+    result_id   INTEGER PRIMARY KEY REFERENCES comparison_results(id) ON DELETE CASCADE,
+    reason      TEXT NOT NULL,
+    ignored_by  TEXT NOT NULL,
+    ignored_at  TEXT NOT NULL
+);
 CREATE INDEX IF NOT EXISTS captures_site_time ON captures (site, environment, captured_at);
 CREATE INDEX IF NOT EXISTS comparisons_site_time ON comparisons (site, compared_at);
 `;
@@ -106,12 +112,20 @@ function pngSize(file) {
 
 const sha256 = (file) => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 
+// A capture holds the desktop files at the top and the phone's under phone/.
+function captureFiles(dir) {
+    return ['', 'phone'].flatMap((sub) => {
+        const at = path.join(dir, sub);
+        return fs.existsSync(at) ? fs.readdirSync(at).filter((f) => f.endsWith('.png') || f.endsWith('.inventory.json')).map((f) => (sub ? `${sub}/${f}` : f)) : [];
+    });
+}
+
 function indexCaptureFiles(db, root, row, since) {
     const dir = captureDir(root, row.site, row.folder);
-    const files = fs.existsSync(dir) ? fs.readdirSync(dir) : [];
+    const files = captureFiles(dir);
     db.prepare('DELETE FROM shots WHERE capture_id = ?').run(row.id);
     const insert = db.prepare('INSERT INTO shots (capture_id, name, kind, rel_path, sha256, bytes, width, height, carried_over) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
-    let screenshots = 0;
+    let screenshots = 0, pages = 0;
     for (const f of files) {
         const kind = f.endsWith('.png') ? 'screenshot' : f.endsWith('.inventory.json') ? 'inventory' : '';
         if (!kind) continue;
@@ -122,8 +136,10 @@ function indexCaptureFiles(db, root, row, since) {
         const same = since !== undefined && fs.statSync(file).mtimeMs < since;
         insert.run(row.id, name, kind, path.relative(baselinesDir(root), file), hash, fs.statSync(file).size, size.width ?? null, size.height ?? null, same ? 1 : 0);
         if (kind === 'screenshot') screenshots++;
+        if (kind === 'screenshot' && !f.includes('/')) pages++;
     }
-    db.prepare('UPDATE captures SET shot_count = ? WHERE id = ?').run(screenshots, row.id);
+    // shot_count is the number of pages; the phone screenshots are the same pages again.
+    db.prepare('UPDATE captures SET shot_count = ? WHERE id = ?').run(pages, row.id);
     return screenshots;
 }
 
@@ -156,6 +172,7 @@ function open(root) {
     addColumn(db, 'captures', 'stage', "TEXT NOT NULL DEFAULT 'prod'");
     addColumn(db, 'comparisons', 'stage', "TEXT NOT NULL DEFAULT 'prod'");
     addColumn(db, 'comparisons', 'full_run', 'INTEGER NOT NULL DEFAULT 0');
+    addColumn(db, 'comparison_results', 'device', "TEXT NOT NULL DEFAULT 'desktop'");
     importLegacyBaselines(db, root);
     return db;
 }
@@ -189,8 +206,8 @@ function startCapture(db, root, { site, folder, environment, baseUrl, label, com
     const startedMs = Date.now();
     if (previous) {
         const from = captureDir(root, site, previous.folder);
-        for (const f of fs.existsSync(from) ? fs.readdirSync(from) : []) {
-            if (!f.endsWith('.png') && !f.endsWith('.inventory.json')) continue;
+        for (const f of captureFiles(from)) {
+            fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true });
             fs.copyFileSync(path.join(from, f), path.join(dir, f));
             const t = fs.statSync(path.join(from, f)).mtime;
             fs.utimesSync(path.join(dir, f), t, t);
@@ -233,10 +250,10 @@ function finishComparison(db, root, comparison, results, fullRun = false) {
     const failed = results.filter((r) => r.status === 'failed' || r.status === 'timedOut' || r.status === 'interrupted').length;
     const passed = count('passed') + count('flaky');
     const skipped = results.length - passed - failed;
-    const insertResult = db.prepare('INSERT INTO comparison_results (comparison_id, test_title, status, duration_ms, error, notes) VALUES (?, ?, ?, ?, ?, ?)');
+    const insertResult = db.prepare('INSERT INTO comparison_results (comparison_id, test_title, status, duration_ms, error, notes, device) VALUES (?, ?, ?, ?, ?, ?, ?)');
     const insertImage = db.prepare('INSERT INTO comparison_images (comparison_id, result_id, name, rel_path) VALUES (?, ?, ?, ?)');
     for (const r of results) {
-        const res = insertResult.run(comparison.id, r.title, r.status, r.durationMs ?? null, r.error ? String(r.error).slice(0, 2000) : null, r.notes || null);
+        const res = insertResult.run(comparison.id, r.title, r.status, r.durationMs ?? null, r.error ? String(r.error).slice(0, 2000) : null, r.notes || null, r.device || 'desktop');
         for (const img of r.images || []) insertImage.run(comparison.id, Number(res.lastInsertRowid), img.name, img.relPath);
     }
     db.prepare('UPDATE comparisons SET finished_at = ?, total = ?, passed = ?, failed = ?, skipped = ?, status = ?, full_run = ? WHERE id = ?')
@@ -253,8 +270,18 @@ function listComparisons(db, site) {
 function comparisonResults(db, comparisonId) {
     const results = db.prepare('SELECT * FROM comparison_results WHERE comparison_id = ? ORDER BY id').all(comparisonId);
     const images = db.prepare('SELECT * FROM comparison_images WHERE comparison_id = ? ORDER BY rowid').all(comparisonId);
-    return results.map((r) => ({ ...r, images: images.filter((i) => i.result_id === r.id) }));
+    // Failures a person inspected and chose to ignore.
+    const ignored = new Map(db.prepare('SELECT i.* FROM ignored_results i JOIN comparison_results r ON r.id = i.result_id WHERE r.comparison_id = ?').all(comparisonId)
+        .map((i) => [i.result_id, { by: i.ignored_by, at: i.ignored_at, reason: i.reason }]));
+    return results.map((r) => ({ ...r, images: images.filter((i) => i.result_id === r.id), ignored: ignored.get(r.id) || null }));
 }
+
+const isFailure = (status) => status === 'failed' || status === 'timedOut' || status === 'interrupted';
+
+function ignoreResult(db, resultId, by, reason) {
+    db.prepare('INSERT OR REPLACE INTO ignored_results (result_id, reason, ignored_by, ignored_at) VALUES (?, ?, ?, ?)').run(resultId, reason, by, new Date().toISOString());
+}
+const unignoreResult = (db, resultId) => db.prepare('DELETE FROM ignored_results WHERE result_id = ?').run(resultId);
 
 function deleteComparison(db, root, site, folder) {
     const row = db.prepare('SELECT * FROM comparisons WHERE site = ? AND folder = ?').get(site, folder);
@@ -285,5 +312,6 @@ module.exports = {
     SITES, FOLDER_PATTERN, MAX_LABEL, stamp, uniqueFolder, baselinesDir, dbFile, captureDir, comparisonDir,
     open, openIfExists, withDb, resolveCaptureFolder, addColumn, currentStage,
     latestCapture, listCaptures, getCapture, startCapture, finishCapture, deleteCapture,
+    isFailure, ignoreResult, unignoreResult,
     startComparison, finishComparison, listComparisons, comparisonResults, deleteComparison, indexCaptureFiles,
 };
