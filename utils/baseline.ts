@@ -49,6 +49,7 @@ async function captureScreenshot(page: Page, name: string, extra: { mask?: Retur
     const file = test.info().snapshotPath(`${name}.png`, { kind: 'screenshot' });
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, current);
+    await test.info().attach(`${name}.png`, { path: file, contentType: 'image/png' });
 }
 
 async function attachSideBySide(page: Page, name: string, extra: { mask?: ReturnType<Page['locator']>[] }) {
