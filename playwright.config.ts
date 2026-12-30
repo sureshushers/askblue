@@ -34,7 +34,7 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: 0,
   workers: process.env.CI ? 3 : undefined,
-  reporter: process.env.CI ? 'blob' : [['./utils/baseline-db-reporter.js'], ['html'], ['./utils/collapse-steps-reporter.js']],
+  reporter: process.env.CI ? 'blob' : [['list', { printSteps: true }], ['./utils/baseline-db-reporter.js'], ['html'], ['./utils/collapse-steps-reporter.js']],
   use: {
     trace: process.env.CI ? 'retain-on-failure' : 'on',
   },

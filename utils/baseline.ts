@@ -23,6 +23,10 @@ export async function showOpenSeason(page: Page) {
 }
 
 export async function shoot(page: Page, name: string, extra: { mask?: ReturnType<Page['locator']>[] } = {}) {
+    await test.step(`Screenshot ${name}`, () => takeShot(page, name, extra));
+}
+
+async function takeShot(page: Page, name: string, extra: { mask?: ReturnType<Page['locator']>[] }) {
     await page.evaluate(() => document.fonts.ready);
     await page.waitForLoadState('networkidle').catch(() => {});
     await settle(page);
@@ -157,8 +161,14 @@ async function checkSummaryActions(page: Page, name: string): Promise<boolean | 
                 menuReturns = returned && menuReturns !== false;
                 // The dead menu item still adds a "#" history entry, so Back may be needed more than once.
                 for (let back = 0; back < 3 && !/\/summary/.test(page.url()); back++) {
-                    await page.evaluate(() => history.back()); // page.goBack() aborts on these in-page entries
-                    await page.waitForTimeout(1000);
+                    // page.goBack() aborts on these in-page entries. Going Back can unload the page before evaluate returns, which is not a failure.
+                    await test.step(`Press Back to return to the Summary (try ${back + 1})`, async () => {
+                        await page.evaluate(() => history.back()).catch(e => {
+                            if (!/context was destroyed/i.test(String(e))) throw e;
+                            console.log(`${name}: the page reloaded while going Back, carrying on`);
+                        });
+                        await page.waitForURL(/\/summary/, { timeout: 3000 }).catch(() => {});
+                    });
                 }
             }
             await expect(edits, `${name}: back on the Summary`).toHaveCount(count);
@@ -175,6 +185,10 @@ async function checkSummaryActions(page: Page, name: string): Promise<boolean | 
 }
 
 export async function checkPage(page: Page, name: string, opts: { links?: boolean; header?: 'hero' | 'nav' } = {}) {
+    return test.step(`Check page ${name}`, () => inspectPage(page, name, opts));
+}
+
+async function inspectPage(page: Page, name: string, opts: { links?: boolean; header?: 'hero' | 'nav' }) {
     const info = test.info();
     const inv = await collectInventory(page, name);
     const env = currentEnv();
